@@ -369,6 +369,17 @@ const CASES = [
     summary:
       "Three TrendForge slides as the long twin of case 26: H4 BoS high, lower high, X sweep at the wick low; M15 supply tapped on the way down, demand tapped at 19:30 and answered by MSS and BoS; then SSS of the pullback low, the OB and blue zone the final push leaves, and a pullback entry aimed at the supply above."
   },
+  {
+    pair: "EUR/USD",
+    title: "Drawn on the 15m, Paid on the 4H",
+    href: "cases/eurusd-15m-supply-4h-entry.html",
+    thumb: "assets/img/eurusd-15m-supply-4h-entry/03-4h-delivery.png",
+    direction: "Short",
+    model: "15m ladder of supplies: sweep+shift x3 → 4H refined ticket → pool",
+    result: "TP paid · ≈ 4.9 R",
+    summary:
+      "The sweeps and shifts came from stacked 15m supplies (three Xs swept, three shifts answering); the 4H hosted the order - refined red 1.09893-1.10112, target 1.08816 under the crash wick. 21.9 pips against 107.7, about 1:4.9, paid around Dec 1 before the fall ran on to 1.08321."
+  },
 
 ];
 
@@ -737,6 +748,12 @@ const STUDY_PATH = [
   "q": "Which two taps appear on the M15 context slide, and why did only one of them become a trade?"
  },
  {
+  "href": "cases/eurusd-15m-supply-4h-entry.html",
+  "title": "EUR/USD: Drawn on the 15m, Paid on the 4H",
+  "part": "Part 3 · Case studies",
+  "q": "Which rung produced the sweeps and shifts, which hosted the order, and why was that allowed?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -751,7 +768,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "96" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "97" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
