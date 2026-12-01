@@ -754,6 +754,12 @@ const STUDY_PATH = [
   "q": "Which rung produced the sweeps and shifts, which hosted the order, and why was that allowed?"
  },
  {
+  "href": "results.html",
+  "title": "The results wall",
+  "part": "Part 3 · Case studies",
+  "q": "Name three things every paid shot on the wall shares."
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -768,7 +774,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "99" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "100" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -839,6 +845,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "99" };
           <a href="${root}key-points.html"${cur("key-points.html")}>Key points</a>
           <a href="${root}checklist.html"${cur("checklist.html")}>Checklist</a>
           <a href="${root}playbook.html"${cur("playbook.html")}>Playbook</a>
+          <a href="${root}results.html"${cur("results.html")}>Results</a>
           <details>
             <summary>Concepts</summary>
             <div class="menu">
