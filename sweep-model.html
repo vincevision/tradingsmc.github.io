@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=98">
+  <link rel="stylesheet" href="assets/css/style.css?v=99">
 </head>
 <body>
 <div class="preloader" aria-hidden="true"><div class="pl-chart"><i></i><i></i><i class="dn"></i><i class="dn"></i><i></i><i></i><i class="dn"></i><i></i><i></i></div><p>VinceVision SMC</p><span>Loading the charts…</span></div>
@@ -30,7 +30,7 @@
       </ul>
 
       <ul class="toc" aria-label="On this page">
-        <li><a href="#compare">The two models</a></li><li><a href="#s1">1 · Context</a></li><li><a href="#s2">2 · Liquidity &amp; target</a></li><li><a href="#s3">3 · Sweep</a></li><li><a href="#s4">4 · Shift</a></li><li><a href="#s5">5 · Zone &amp; order</a></li><li><a href="#s6">6 · Size, hold, exit</a></li><li><a href="#shorts">Shorts</a></li><li><a href="#whole">One page</a></li><li><a href="#examples">Examples</a></li>
+        <li><a href="#compare">The two models</a></li><li><a href="#s1">1 · Context</a></li><li><a href="#s2">2 · Liquidity &amp; target</a></li><li><a href="#s3">3 · Sweep</a></li><li><a href="#which-sweep">Which sweep?</a></li><li><a href="#s4">4 · Shift</a></li><li><a href="#s5">5 · Zone &amp; order</a></li><li><a href="#s6">6 · Size, hold, exit</a></li><li><a href="#shorts">Shorts</a></li><li><a href="#whole">One page</a></li><li><a href="#examples">Examples</a></li>
       </ul>
 
       <div class="callout info" style="margin-top:28px">
@@ -127,6 +127,33 @@
         <p>A liquidity sweep followed by a shift can be enough — but if that liquidity sweep came from a demand or supply zone, the shift that follows adds more probability. Seen three ways in <a href="key-points.html#mirror">Exhibit D</a>: two shorts on the euro, and the same gate in the mirror for longs.</p>
       </aside>
     </section>
+
+  <section id="which-sweep">
+    <div class="wrap">
+      <span class="step-no">House rule · Grading the fuel</span>
+      <h2>Which sweep do you trade?</h2>
+      <p class="lead">Step 3 asks whether a dip is a sweep or a break. This section asks the earlier question: <em>which sweeps are worth sequencing at all?</em> The site grades two kinds of fuel. <strong>A-fuel</strong> is the sweep that taps a supply or demand zone — tap and sweep in one event. <strong>B-fuel</strong> is the bare liquidity take: an old swing high or low, equal highs or lows, no zone at the level. Both can start a trade; only one carries the zone’s added probability, and the case ledger scores them that way.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th></th><th>A-fuel · sweep from the zone</th><th>B-fuel · bare sweep</th></tr></thead>
+          <tbody>
+            <tr><td>What it is</td><td>The X lands on a supply floor (shorts) or a demand ceiling (longs): the tap and the sweep are the same event</td><td>An old swing high or low, or equal highs or lows, taken with no zone at the level</td></tr>
+            <tr><td>What it gives you</td><td>The reason the stops were there (defenders at the origin), the protected level for your stop, and the entry address — the tap itself, or the block the shift leaves</td><td>The side and the fuel, nothing more. No protected level, no address: both must be borrowed from a lower rung</td></tr>
+            <tr><td>How it is traded</td><td>Shift after the tap, entry at the zone or at the block the shift leaves — the house confirmation entry</td><td>Only through the full chain: shift on a lower rung, the zone that shift leaves, inducement swept, stop beyond the protected level</td></tr>
+            <tr><td>Ledger score</td><td>The heavy prints: case 46 ≈ 9.1 R, 54 ≈ 7.2 R, 53 ≈ 6.2 R, 44 ≈ 5.9 R, 57 and 47 ≈ 4.9 R, 35 ≈ 4.2 R, 32 ≈ 1:4 — and the longs off tapped demand, 29 and 56</td><td>Paid, smaller, and always through a borrowed zone: 28 (1:3.8), 36 (1:3.8), 39 (1:3.4), 50, both TrendForge carousels, and the three-slide deck above</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h4 style="margin-top:28px">The rule, in four lines</h4>
+      <ol>
+        <li><strong>Mark the zone first.</strong> No zone, no sweep worth trading — context only. The zone is what turns a dip into a door.</li>
+        <li><strong>Prefer the sweep that taps it.</strong> The supply floor for shorts, the demand ceiling for longs: A-fuel, the heavier door in <a href="checklist.html">checklist</a> step 3.</li>
+        <li><strong>Trade a bare sweep only through the chain.</strong> B-fuel names the side; the shift, the zone it leaves and the swept inducement place the order. The four-timeframe carousel on the <a href="confirmation-model.html#entry-deck">confirmation model</a> page is the template: a plain rEQH sweep on the H4 paid only because the H1, M30 and M10 supplied the zone and the confirmation.</li>
+        <li><strong>Either way, the sequence decides survival.</strong> No shift, no order; inducement unswept, no order. The ledger’s one stop — <a href="cases/xauusd-inducement-stopout.html">XAU/USD, stopped by the inducement above</a> — entered a good zone out of order, not a bad sweep.</li>
+      </ol>
+      <p class="small muted">Sweep type picks the quality of the fuel; the sequence — sweep, shift, zone, inducement swept, entry — picks whether the trade survives. The memorised rule above is the same sentence in one line: the sweep from the zone is the sweep the shift vouches for hardest.</p>
+    </div>
+  </section>
 
   <section id="s4">
     <div class="wrap">
@@ -290,6 +317,6 @@
   </div>
 </footer>
 
-<script src="assets/js/site.js?v=98"></script>
+<script src="assets/js/site.js?v=99"></script>
 </body>
 </html>
