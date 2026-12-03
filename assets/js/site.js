@@ -774,7 +774,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "102" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "103" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -839,6 +839,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "102" };
               <a href="${root}notes.html"${cur("notes.html")}>Notes<small>The routine in ten short notes</small></a>
               <a href="${root}strategy.html"${cur("strategy.html")}>Zone model<small>Step by step: from a demand or supply zone</small></a>
               <a href="${root}sweep-model.html"${cur("sweep-model.html")}>Sweep model<small>Step by step: a swept low or high, then a shift</small></a>
+              <a href="${root}index.html#models">Both models &amp; their cases<small>Zone and sweep side by side, every case filed under the model that led</small></a>
               <a href="${root}assets/docs/trading-model-setup.pdf">Trading model setup<small>The owner’s document, exported as PDF</small></a>
             </div>
           </details>
