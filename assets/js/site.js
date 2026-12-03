@@ -774,7 +774,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "100" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "101" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";

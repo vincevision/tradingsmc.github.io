@@ -1,0 +1,3 @@
+0742850266@Vin
+# VinceVision SMC site access code. Kept in this folder only so the owner can retrieve it.
+# Not in readme.md, not linked from any page, not indexed by the site chat.
