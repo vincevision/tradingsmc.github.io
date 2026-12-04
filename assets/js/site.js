@@ -391,6 +391,17 @@ const CASES = [
     summary:
       "Paper short at the lowest of three 30m supplies (about 160.80) with the X and its inducement still unswept above the stop box: the Dec 4 wick swept both in one move and ran the stop, then fell through the entry toward the target without the ticket. Case 33's December twin - location right, order of operations wrong."
   },
+  {
+    pair: "AUD/USD",
+    title: "Three Sweeps, One Staircase, One Ticket",
+    href: "cases/audusd-2h-supply-staircase.html",
+    thumb: "assets/img/audusd-2h-supply-staircase/01-ticket-paid.png",
+    direction: "Short",
+    model: "2h supply staircase: X ladder + trendline sweep -> tap of the lowest floor",
+    result: "Target paid · printed 0.65855 · ≈ 1:7",
+    summary:
+      "Three stepped 2h supplies, each floor's X swept by the next rally and answered by an MSS, a rising support trendline swept as the last door - then the Dec 4 sell at the lowest tap about 0.66300, six-pip grey stop, target 0.65900 above the crash demand: crossed in body, printed 0.65855."
+  },
 
 ];
 
@@ -777,6 +788,12 @@ const STUDY_PATH = [
   "q": "Which two gates did the ticket skip, and where should the stop have sat?"
  },
  {
+  "href": "cases/audusd-2h-supply-staircase.html",
+  "title": "AUD/USD: three sweeps, one staircase, one ticket",
+  "part": "Part 3 · Case studies",
+  "q": "Which four takes graded as fuel here, and which one timed the entry?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -791,7 +808,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "105" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "106" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
