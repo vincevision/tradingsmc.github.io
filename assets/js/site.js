@@ -380,6 +380,17 @@ const CASES = [
     summary:
       "The sweeps and shifts came from stacked 15m supplies (three Xs swept, three shifts answering); the 4H hosted the order - refined red 1.09893-1.10112, target 1.08816 under the crash wick. 21.9 pips against 107.7, about 1:4.9, paid around Dec 1 before the fall ran on to 1.08321."
   },
+  {
+    pair: "USD/JPY",
+    title: "Right Idea, Wrong Order",
+    href: "cases/usdjpy-unconfirmed-short.html",
+    thumb: "assets/img/usdjpy-unconfirmed-short/01-paper-stop.png",
+    direction: "Short",
+    model: "30m supply entered with no LTF shift and inducement unswept above",
+    result: "Stopped · ≈ -1 R · idea paid without the ticket",
+    summary:
+      "Paper short at the lowest of three 30m supplies (about 160.80) with the X and its inducement still unswept above the stop box: the Dec 4 wick swept both in one move and ran the stop, then fell through the entry toward the target without the ticket. Case 33's December twin - location right, order of operations wrong."
+  },
 
 ];
 
@@ -760,6 +771,12 @@ const STUDY_PATH = [
   "q": "Name three things every paid shot on the wall shares."
  },
  {
+  "href": "cases/usdjpy-unconfirmed-short.html",
+  "title": "USD/JPY: right idea, wrong order",
+  "part": "Part 3 · Case studies",
+  "q": "Which two gates did the ticket skip, and where should the stop have sat?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -774,7 +791,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "104" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "105" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
