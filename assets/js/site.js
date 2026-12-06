@@ -402,6 +402,17 @@ const CASES = [
     summary:
       "Three stepped 2h supplies, each floor's X swept by the next rally and answered by an MSS, a rising support trendline swept as the last door - then the Dec 4 sell at the lowest tap about 0.66300, six-pip grey stop, target 0.65900 above the crash demand: crossed in body, printed 0.65855."
   },
+  {
+    pair: "GBP/JPY",
+    title: "The Replay Pays the Grammar",
+    href: "cases/gbpjpy-4h-replay-long.html",
+    thumb: "assets/img/gbpjpy-4h-replay-long/02-tap-and-tag.png",
+    direction: "Long",
+    model: "4h bar replay: two swept lows, two MSS, demand block, tap at the top edge",
+    result: "Target tagged · ≈ 1:4.2",
+    summary:
+      "GBP/JPY 4h replay on The Free Chart: Sep and Oct lows swept (protected), two MSS shifts, red demand 208.853-209.421 at the rally's origin, limit filled at the top edge on the 23-24 Oct tap, target 211.832 tagged on the rally to 31 Oct. The OB-quality grammar executed line by line, about 1:4.2."
+  },
 
 ];
 
@@ -794,6 +805,12 @@ const STUDY_PATH = [
   "q": "Which four takes graded as fuel here, and which one timed the entry?"
  },
  {
+  "href": "cases/gbpjpy-4h-replay-long.html",
+  "title": "GBP/JPY: the replay pays the grammar",
+  "part": "Part 3 · Case studies",
+  "q": "Which two sweeps made the block high-probability, and where does the ticket's stop differ from house default?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -808,7 +825,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "107" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "108" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
