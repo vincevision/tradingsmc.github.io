@@ -811,6 +811,12 @@ const STUDY_PATH = [
   "q": "Which two sweeps made the block high-probability, and where does the ticket's stop differ from house default?"
  },
  {
+  "href": "reels.html",
+  "title": "The reels wall",
+  "part": "Part 3 · Case studies",
+  "q": "How does a new reel join the wall without touching a page?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -825,7 +831,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "109" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "110" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -898,6 +904,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "109" };
           <a href="${root}checklist.html"${cur("checklist.html")}>Checklist</a>
           <a href="${root}playbook.html"${cur("playbook.html")}>Playbook</a>
           <a href="${root}results.html"${cur("results.html")}>Results</a>
+          <a href="${root}reels.html"${cur("reels.html")}>Reels</a>
           <details>
             <summary>Concepts</summary>
             <div class="menu">
