@@ -6,8 +6,35 @@
     "note": "The clip behind the key-points step-by-step: structure first, then the liquidity sweep, then the entry zone. Hosted on this site with TrendForge.FX's permission.",
     "credit": "TrendForge.FX · hosted with permission",
     "concepts": [
-      ["key-points.html#video", "Key points · the clip & its steps"],
-      ["sweep-model.html#three-steps", "Sweep model · the three steps"]
+      [
+        "key-points.html#video",
+        "Key points · the clip & its steps"
+      ],
+      [
+        "sweep-model.html#three-steps",
+        "Sweep model · the three steps"
+      ]
+    ]
+  },
+  {
+    "id": "owner-youtube-key-points",
+    "title": "The owner's YouTube cut of the key points",
+    "url": "https://youtu.be/rTVbU11ldhU",
+    "note": "Added by the owner and filed on the key-points page beside the hosted clip. Streams from YouTube - visitors' browsers load it there.",
+    "credit": "VinceVision SMC",
+    "concepts": [
+      [
+        "key-points.html#video-yt",
+        "Key points · the second cut"
+      ],
+      [
+        "key-points.html#sequence",
+        "Key points · the only sequence"
+      ],
+      [
+        "sweep-model.html#three-steps",
+        "Sweep model · the three steps"
+      ]
     ]
   }
 ]
