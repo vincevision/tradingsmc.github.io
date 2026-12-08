@@ -419,10 +419,10 @@ const CASES = [
     href: "cases/xauusd-10m-replay-short.html",
     thumb: "assets/img/xauusd-10m-replay-short/03-delivery-open.png",
     direction: "Short",
-    model: "1h sweep -> 10m shift after the tap -> supply-floor entry, next pool booked",
+    model: "Narrative -> sweep -> expectation -> confirmation -> execution (1h sweep, 10m shift, supply-floor entry)",
     result: "Open at capture · ≈ 1:5.2 ticket",
     summary:
-      "Bar replay on OANDA gold: the 1h sweeps the swing-high X at about 3,810, the 10m sweeps 3,788.5 twice at the supply floor and shifts at about 3,778, the sell sits at 3,789.96 with the stop above 3,796.10 and the book at the 3,758.09 pool - eight hours of chop survived, the fall seven points from the book at the capture."
+      "Bar replay on OANDA gold, told in the house five beats. Narrative: three weeks failing under a 3,810 ceiling. Sweep: the 1h takes it with the Dec 5 wick and closes back below, and the 10m sweeps 3,788.5 twice at the supply floor. Expectation: written before the market agrees - supply 3,789.96-3,796.10, sell the floor, stop above the top, book the pool at 3,758.09, about 1:5.2. Confirmation: the body close at about 3,778 after the sweep, then the tap. Execution: eight hours of chop survived with the stop untouched, the fall seven points from the book at the capture."
   },
 
 ];
@@ -831,7 +831,7 @@ const STUDY_PATH = [
   "href": "cases/xauusd-10m-replay-short.html",
   "title": "XAU/USD: the spine on gold",
   "part": "Part 3 · Case studies",
-  "q": "Which rung supplied the fuel, which supplied the shift, and where did the book sit?"
+  "q": "Which beat wrote the ticket before the market agreed, and what confirmed it afterwards?"
  },
  {
   "href": "checklist.html",
@@ -848,7 +848,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "112" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "113" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
