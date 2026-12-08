@@ -834,6 +834,12 @@ const STUDY_PATH = [
   "q": "Which beat wrote the ticket before the market agreed, and what confirmed it afterwards?"
  },
  {
+  "href": "rule-of-three.html",
+  "title": "The rule of three",
+  "part": "Part 3 · Case studies",
+  "q": "Which three marks does the chart need, which three beats does the write-up need, and why are they not pairs?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -848,7 +854,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "113" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "114" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -917,6 +923,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "113" };
               <a href="${root}assets/docs/trading-model-setup.pdf">Trading model setup<small>The owner’s document, exported as PDF</small></a>
             </div>
           </details>
+          <a href="${root}rule-of-three.html"${cur("rule-of-three.html")}>Rule of Three</a>
           <a href="${root}key-points.html"${cur("key-points.html")}>Key points</a>
           <a href="${root}checklist.html"${cur("checklist.html")}>Checklist</a>
           <a href="${root}playbook.html"${cur("playbook.html")}>Playbook</a>
