@@ -33,4 +33,8 @@ Same object but with `"url": "https://www.instagram.com/reel/XXXX/"`
 instead of `file`. The page loads the platform's official player for it —
 note that visitors' browsers then fetch from the platform.
 
+Supported `url` shapes: Instagram reels/posts, TikTok videos, and YouTube
+(`youtu.be/ID`, `youtube.com/watch?v=ID`, `/embed/ID`, `/shorts/ID` — all
+rendered in a 16:9 player). Any other URL renders as a plain link.
+
 Commit the file(s) and the edited `reels.json`; the wall updates itself.

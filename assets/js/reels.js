@@ -17,6 +17,13 @@
     });
   }
 
+  // YouTube: accept youtu.be/ID, watch?v=ID, /embed/ID, /shorts/ID.
+  function ytEmbed(url) {
+    var m = String(url).match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{6,})/);
+    var id = m ? m[1] : "";
+    return "https://www.youtube.com/embed/" + id;
+  }
+
   function card(d) {
     var media = "";
     if (d.file) {
@@ -29,6 +36,10 @@
       if (d.url.indexOf("instagram.com") >= 0) {
         media =
           '<div class="reel-embed" style="margin:0 0 14px"><blockquote class="instagram-media" data-instgrm-permalink="' + esc(d.url) + '" data-instgrm-version="14" style="margin:0 auto;max-width:100%"></blockquote></div>';
+      } else if (d.url.indexOf("youtube.com") >= 0 || d.url.indexOf("youtu.be") >= 0) {
+        media =
+          '<figure style="margin:0 0 14px"><div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000">' +
+          '<iframe src="' + esc(ytEmbed(d.url)) + '?rel=0" title="' + esc(d.title || "Reel") + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe></div></figure>';
       } else if (d.url.indexOf("tiktok.com") >= 0) {
         media =
           '<div class="reel-embed" style="margin:0 0 14px"><blockquote class="tiktok-embed" cite="' + esc(d.url) + '" style="max-width:100%;margin:0 auto"></blockquote></div>';
