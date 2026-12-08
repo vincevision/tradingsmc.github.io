@@ -413,6 +413,17 @@ const CASES = [
     summary:
       "GBP/JPY 4h replay on The Free Chart: Sep and Oct lows swept (protected), two MSS shifts, red demand 208.853-209.421 at the rally's origin, limit filled at the top edge on the 23-24 Oct tap, target 211.832 tagged on the rally to 31 Oct. The OB-quality grammar executed line by line, about 1:4.2."
   },
+  {
+    pair: "XAU/USD",
+    title: "The Spine on Gold",
+    href: "cases/xauusd-10m-replay-short.html",
+    thumb: "assets/img/xauusd-10m-replay-short/03-delivery-open.png",
+    direction: "Short",
+    model: "1h sweep -> 10m shift after the tap -> supply-floor entry, next pool booked",
+    result: "Open at capture · ≈ 1:5.2 ticket",
+    summary:
+      "Bar replay on OANDA gold: the 1h sweeps the swing-high X at about 3,810, the 10m sweeps 3,788.5 twice at the supply floor and shifts at about 3,778, the sell sits at 3,789.96 with the stop above 3,796.10 and the book at the 3,758.09 pool - eight hours of chop survived, the fall seven points from the book at the capture."
+  },
 
 ];
 
@@ -817,6 +828,12 @@ const STUDY_PATH = [
   "q": "How does a new reel join the wall without touching a page?"
  },
  {
+  "href": "cases/xauusd-10m-replay-short.html",
+  "title": "XAU/USD: the spine on gold",
+  "part": "Part 3 · Case studies",
+  "q": "Which rung supplied the fuel, which supplied the shift, and where did the book sit?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -831,7 +848,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "110" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "111" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
