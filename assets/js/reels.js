@@ -24,6 +24,14 @@
     return "https://www.youtube.com/embed/" + id;
   }
 
+  // Google Drive: /file/d/ID/... or open?id=ID -> the embeddable preview player.
+  // The file must be shared "anyone with the link" or visitors get a sign-in wall.
+  function drivePreview(url) {
+    var u = String(url);
+    var m = u.match(/\/file\/d\/([A-Za-z0-9_-]{10,})/) || u.match(/[?&]id=([A-Za-z0-9_-]{10,})/);
+    return m ? "https://drive.google.com/file/d/" + m[1] + "/preview" : u;
+  }
+
   function card(d) {
     var media = "";
     if (d.file) {
@@ -40,6 +48,10 @@
         media =
           '<figure style="margin:0 0 14px"><div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000">' +
           '<iframe src="' + esc(ytEmbed(d.url)) + '?rel=0" title="' + esc(d.title || "Reel") + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe></div></figure>';
+      } else if (d.url.indexOf("drive.google.com") >= 0) {
+        media =
+          '<figure style="margin:0 0 14px"><div style="position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000">' +
+          '<iframe src="' + esc(drivePreview(d.url)) + '" title="' + esc(d.title || "Reel") + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0"></iframe></div></figure>';
       } else if (d.url.indexOf("tiktok.com") >= 0) {
         media =
           '<div class="reel-embed" style="margin:0 0 14px"><blockquote class="tiktok-embed" cite="' + esc(d.url) + '" style="max-width:100%;margin:0 auto"></blockquote></div>';
