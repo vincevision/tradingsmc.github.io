@@ -424,6 +424,17 @@ const CASES = [
     summary:
       "Bar replay on OANDA gold, told in the house five beats. Narrative: three weeks failing under a 3,810 ceiling. Sweep: the 1h takes it with the Dec 5 wick and closes back below, and the 10m sweeps 3,788.5 twice at the supply floor. Expectation: written before the market agrees - supply 3,789.96-3,796.10, sell the floor, stop above the top, book the pool at 3,758.09, about 1:5.2. Confirmation: the body close at about 3,778 after the sweep, then the tap. Execution: eight hours of chop survived with the stop untouched, the fall seven points from the book at the capture."
   },
+  {
+    pair: "GBP/JPY",
+    title: "Swept Lows, Tapped Demand, Pool Paid",
+    href: "cases/gbpjpy-30m-replay-long.html",
+    thumb: "assets/img/gbpjpy-30m-replay-long/03-delivery.png",
+    direction: "Long",
+    model: "30m sweep of two low rows -> shift leaves demand -> tap fills, shift defends -> pool above booked",
+    result: "Paid · ≈ 1:3.9 · printed through",
+    summary:
+      "Bar replay on the yen cross, five stations: the wick to about 207.85 sweeps both rows of lows, the shift at about 208.60 leaves demand 208.40-208.55, the 8th's tap wick fills 208.510 and the body closes above 208.62 defend it, the book sits at the 209.189 pool under the second supply, and the rally pays it - alert on the cross, wick to about 209.28 printing through."
+  },
 
 ];
 
@@ -840,6 +851,12 @@ const STUDY_PATH = [
   "q": "Which three marks does the chart need, which three beats does the write-up need, and why are they not pairs?"
  },
  {
+  "href": "cases/gbpjpy-30m-replay-long.html",
+  "title": "GBP/JPY: swept lows, tapped demand, pool paid",
+  "part": "Part 3 · Case studies",
+  "q": "Which pool funded the long, which tap filled it, and why does the book sit under the ceiling rather than above it?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -854,7 +871,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "118" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "119" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
