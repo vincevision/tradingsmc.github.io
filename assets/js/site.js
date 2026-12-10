@@ -468,6 +468,17 @@ const CASES = [
     summary:
       "TrendForge.FX deck on gold, five of six slides: the bigger picture sweeps the X row and shifts with the BoS, leaving a demand band; the return taps the band and marks the tap's SSL; one rung down the MSS and an FVG answer the tap and leave the confirmation block; the rally runs the column and the wick prints through its top - target hit, structure proven, ratio unread."
   },
+  {
+    pair: "USD/JPY",
+    title: "Every Rule Kept but One",
+    href: "cases/usdjpy-1h-15m-replay-long.html",
+    thumb: "assets/img/usdjpy-1h-15m-replay-long/03-ticket-delivery-15m.png",
+    direction: "Long",
+    model: "1h sweep of the 160.800 row -> MSS 161.18 -> 15m green demand tapped -> brown confirmation block -> book under the $$$ pool",
+    result: "Paid · ≈ 1:1.8 on the tags - under the house floor, flagged on the page",
+    summary:
+      "Bar replay on the yen: the 1h wick to about 160.73-160.77 sweeps the X row at about 160.800, the MSS at about 161.18 shifts after it; on the 15m the green demand about 161.005-161.080 is tapped at about 161.03-161.05 and the shift leaves the brown block 160.992-161.075; the ticket 161.075 / 160.992 / 161.227 pays on a wick to 161.238 - every line in its house place, the ratio about 1:1.8 under the floor, and the page leads with that fact."
+  },
 
 ];
 
@@ -914,6 +925,12 @@ const STUDY_PATH = [
   "q": "Which rung hosts the tap and which hosts the confirmation, and what does the deck refuse to draw?"
  },
  {
+  "href": "cases/usdjpy-1h-15m-replay-long.html",
+  "title": "USD/JPY: every rule kept but one",
+  "part": "Part 3 · Case studies",
+  "q": "Which station should have refused this order, and what three doors would have kept the floor?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -928,7 +945,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "129" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "130" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
