@@ -435,6 +435,17 @@ const CASES = [
     summary:
       "Bar replay on the yen cross, five stations: the wick to about 207.85 sweeps both rows of lows, the shift at about 208.60 leaves demand 208.40-208.55, the 8th's tap wick fills 208.510 and the body closes above 208.62 defend it, the book sits at the 209.189 pool under the second supply, and the rally pays it - alert on the cross, wick to about 209.28 printing through."
   },
+  {
+    pair: "EUR/USD",
+    title: "Four Steps, One Confirmation Shift",
+    href: "cases/eurusd-10m-replay-long.html",
+    thumb: "assets/img/eurusd-10m-replay-long/09-delivery-strong-high.png",
+    direction: "Long",
+    model: "10m trend and leg as range -> sweep of the internal low leaves demand -> tap, then the 5m shift after it -> entry on the confirmation block",
+    result: "Paid · ≈ 1:2.5 · wick through the strong high",
+    summary:
+      "Bar replay on the euro, the owner's four steps verbatim: trend in three bos lines, the leg 1.16779-1.17002 marked as the trading range, the internal low at about 1.16790 swept by the wick that prints the strong low leaving demand 1.16779-1.16842, the tap of the zone top and the 5m MSS after it at about 1.16865, entry on the confirmation shift order block at 1.16842 with stop 1.16779 and book 1.17002 - paid, wick to 1.17016 through the tag."
+  },
 
 ];
 
@@ -863,6 +874,12 @@ const STUDY_PATH = [
   "q": "What are the three things done before the bell, and which station writes the ticket?"
  },
  {
+  "href": "cases/eurusd-10m-replay-long.html",
+  "title": "EUR/USD: four steps, one confirmation shift",
+  "part": "Part 3 · Case studies",
+  "q": "Which two marks come before the sweep, and which rung hosts the confirmation shift the entry sits on?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -877,7 +894,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "122" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "123" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
