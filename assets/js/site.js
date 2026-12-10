@@ -457,6 +457,17 @@ const CASES = [
     summary:
       "Bar replay on the aussie: the 1h wick to about 0.65505 sweeps the X row at about 0.65530, the 1h body close at about 0.65820 shifts after it; on the 15m the supply at about 0.66020-0.66060 caps the book, the green demand at about 0.65740-0.65780 is tapped at X about 0.65750, the shift after the tap leaves the brown block 0.65723-0.65771, and the ticket 0.65771 / 0.65723 / 0.66023 pays at about 1:5.3 with a wick to 0.66122 through the band."
   },
+  {
+    pair: "TrendForge deck",
+    title: "The Confirmation-Entry Deck, Target Hit",
+    href: "cases/tf-xauusd-confirmation-deck.html",
+    thumb: "assets/img/tf-xauusd-confirmation-deck/05-target-hit.png",
+    direction: "Long",
+    model: "HTF sweep of the X row -> BoS shift leaves the band -> tap with its SSL -> LTF MSS and FVG leave the block -> column top taken",
+    result: "Target hit · no tags drawn",
+    summary:
+      "TrendForge.FX deck on gold, five of six slides: the bigger picture sweeps the X row and shifts with the BoS, leaving a demand band; the return taps the band and marks the tap's SSL; one rung down the MSS and an FVG answer the tap and leave the confirmation block; the rally runs the column and the wick prints through its top - target hit, structure proven, ratio unread."
+  },
 
 ];
 
@@ -897,6 +908,12 @@ const STUDY_PATH = [
   "q": "Which rung collected the fuel, which rung drew the addresses, and why does the book sit at the supply's floor?"
  },
  {
+  "href": "cases/tf-xauusd-confirmation-deck.html",
+  "title": "XAU/USD: the confirmation-entry deck",
+  "part": "Part 3 · Case studies",
+  "q": "Which rung hosts the tap and which hosts the confirmation, and what does the deck refuse to draw?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -911,7 +928,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "126" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "127" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
