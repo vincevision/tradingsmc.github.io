@@ -935,8 +935,15 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "122" };
         <a class="brand" href="${root}index.html">VinceVision <span>SMC</span></a>
         <nav class="nav" aria-label="Main">
           <a class="hide-sm" href="${root}index.html"${cur("index.html")}>Home</a>
-          <a href="${root}guide.html"${cur("guide.html")}>Start here</a>
-          <a href="${root}everyday.html"${cur("everyday.html")}>How to Trade Everyday</a>
+          <details>
+            <summary>Start</summary>
+            <div class="menu">
+              <a href="${root}guide.html"${cur("guide.html")}>Start here<small>How to use this site, step by step</small></a>
+              <a href="${root}everyday.html"${cur("everyday.html")}>How to Trade Everyday<small>The daily nine steps, from model to journal</small></a>
+              <a href="${root}rule-of-three.html"${cur("rule-of-three.html")}>Rule of Three<small>Three marks on the chart, three beats in the telling</small></a>
+              <a href="${root}key-points.html"${cur("key-points.html")}>Key points<small>The method in one page, with the clips</small></a>
+            </div>
+          </details>
           <details>
             <summary>Strategy</summary>
             <div class="menu">
@@ -947,12 +954,15 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "122" };
               <a href="${root}assets/docs/trading-model-setup.pdf">Trading model setup<small>The owner’s document, exported as PDF</small></a>
             </div>
           </details>
-          <a href="${root}rule-of-three.html"${cur("rule-of-three.html")}>Rule of Three</a>
-          <a href="${root}key-points.html"${cur("key-points.html")}>Key points</a>
-          <a href="${root}checklist.html"${cur("checklist.html")}>Checklist</a>
-          <a href="${root}playbook.html"${cur("playbook.html")}>Playbook</a>
-          <a href="${root}results.html"${cur("results.html")}>Results</a>
-          <a href="${root}reels.html"${cur("reels.html")}>Reels</a>
+          <details>
+            <summary>Practice</summary>
+            <div class="menu">
+              <a href="${root}checklist.html"${cur("checklist.html")}>Checklist<small>Ten steps, live, with the optional AI check</small></a>
+              <a href="${root}playbook.html"${cur("playbook.html")}>Playbook<small>The house rules in one document</small></a>
+              <a href="${root}results.html"${cur("results.html")}>Results<small>The wall: what paid, what stopped, what it taught</small></a>
+              <a href="${root}reels.html"${cur("reels.html")}>Reels<small>Clips wired to the pages that teach them</small></a>
+            </div>
+          </details>
           <details>
             <summary>Concepts</summary>
             <div class="menu">
