@@ -149,6 +149,9 @@ section + section { border-top: 1px solid var(--line); }
 /* ---------- Slides (screenshot + explanation) ---------- */
 .slide { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 40px; align-items: start; }
 .slide figure { margin: 0; position: sticky; top: 88px; }
+.slide > .figs { display: grid; gap: 26px; align-content: start; }
+.slide > .figs figure { position: static; margin: 0; }
+.slide > .txt { min-width: 0; }
 .shot { border-radius: var(--radius); overflow: hidden; background: var(--plate); aspect-ratio: 723 / 866; box-shadow: 0 14px 36px rgba(31, 29, 27, .15); cursor: zoom-in; border: 0; padding: 0; width: 100%; display: block; }
 .shot img { width: 100%; }
 figure > img { cursor: zoom-in; }
