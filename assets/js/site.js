@@ -446,6 +446,17 @@ const CASES = [
     summary:
       "Bar replay on the euro, the owner's four steps verbatim: trend in three bos lines, the leg 1.16779-1.17002 marked as the trading range, the internal low at about 1.16790 swept by the wick that prints the strong low leaving demand 1.16779-1.16842, the tap of the zone top and the 5m MSS after it at about 1.16865, entry on the confirmation shift order block at 1.16842 with stop 1.16779 and book 1.17002 - paid, wick to 1.17016 through the tag."
   },
+  {
+    pair: "AUD/USD",
+    title: "One Swept Row, Two Rungs, One Ceiling",
+    href: "cases/audusd-1h-15m-replay-long.html",
+    thumb: "assets/img/audusd-1h-15m-replay-long/04-delivery-15m.png",
+    direction: "Long",
+    model: "1h sweep of the low row -> 1h BOS -> 15m supply ceiling and green demand -> tap, shift, brown confirmation block -> pool at the supply floor",
+    result: "Paid · ≈ 1:5.3 · printed through the band",
+    summary:
+      "Bar replay on the aussie: the 1h wick to about 0.65505 sweeps the X row at about 0.65530, the 1h body close at about 0.65820 shifts after it; on the 15m the supply at about 0.66020-0.66060 caps the book, the green demand at about 0.65740-0.65780 is tapped at X about 0.65750, the shift after the tap leaves the brown block 0.65723-0.65771, and the ticket 0.65771 / 0.65723 / 0.66023 pays at about 1:5.3 with a wick to 0.66122 through the band."
+  },
 
 ];
 
@@ -880,6 +891,12 @@ const STUDY_PATH = [
   "q": "Which two marks come before the sweep, and which rung hosts the confirmation shift the entry sits on?"
  },
  {
+  "href": "cases/audusd-1h-15m-replay-long.html",
+  "title": "AUD/USD: one swept row, two rungs, one ceiling",
+  "part": "Part 3 · Case studies",
+  "q": "Which rung collected the fuel, which rung drew the addresses, and why does the book sit at the supply's floor?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -894,7 +911,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "125" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "126" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
