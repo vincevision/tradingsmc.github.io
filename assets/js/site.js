@@ -857,6 +857,12 @@ const STUDY_PATH = [
   "q": "Which pool funded the long, which tap filled it, and why does the book sit under the ceiling rather than above it?"
  },
  {
+  "href": "everyday.html",
+  "title": "How to trade everyday",
+  "part": "Part 1 · The method",
+  "q": "What are the three things done before the bell, and which station writes the ticket?"
+ },
+ {
   "href": "checklist.html",
   "title": "Live checklist",
   "part": "Part 4 · Practice",
@@ -871,7 +877,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "120" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "121" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -930,6 +936,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "120" };
         <nav class="nav" aria-label="Main">
           <a class="hide-sm" href="${root}index.html"${cur("index.html")}>Home</a>
           <a href="${root}guide.html"${cur("guide.html")}>Start here</a>
+          <a href="${root}everyday.html"${cur("everyday.html")}>How to Trade Everyday</a>
           <details>
             <summary>Strategy</summary>
             <div class="menu">
