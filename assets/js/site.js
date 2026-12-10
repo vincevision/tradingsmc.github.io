@@ -928,7 +928,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "128" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "129" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
