@@ -78,7 +78,7 @@
     );
   }
 
-  fetch("videos/reels/reels.json?v=132")
+  fetch("videos/reels/reels.json?v=133")
     .then(function (r) { return r.ok ? r.json() : []; })
     .catch(function () { return []; })
     .then(function (data) {
