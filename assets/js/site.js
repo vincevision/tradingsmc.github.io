@@ -565,6 +565,12 @@ const STUDY_PATH = [
   "q": "Say the five steps in order, and name the timeframe that owns each one."
  },
  {
+  "href": "mastery-charts.html",
+  "title": "Mastery on the charts",
+  "part": "Part 1 · Mastery",
+  "q": "Which timeframe owns each of the three steps, and what must each one leave on the chart?"
+ },
+ {
   "href": "structure-entries.html",
   "title": "Structure and entry models",
   "part": "Part 2 · Concepts",
@@ -951,7 +957,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "134" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "135" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1010,6 +1016,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "134" };
         <nav class="nav" aria-label="Main">
           <a class="hide-sm" href="${root}index.html"${cur("index.html")}>Home</a>
           <a class="mastery" href="${root}mastery.html"${cur("mastery.html")} title="The main strategy in five steps: the magnet, the trend, the shift, the entry, the target">Mastery</a>
+          <a class="mastery alt" href="${root}mastery-charts.html"${cur("mastery-charts.html")} title="The same method walked out on the site's own charts: three steps, the rungs, and the cases that prove them">Mastery · charts</a>
           <details>
             <summary>Start</summary>
             <div class="menu">
