@@ -560,9 +560,9 @@ const VIDEOS = {
 const STUDY_PATH = [
  {
   "href": "mastery.html",
-  "title": "Mastery: the three steps",
+  "title": "Mastery: the main strategy",
   "part": "Part 1 · Mastery",
-  "q": "Say the three steps in order, and name the timeframe that owns each one."
+  "q": "Say the five steps in order, and name the timeframe that owns each one."
  },
  {
   "href": "structure-entries.html",
@@ -951,7 +951,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "133" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "134" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1009,7 +1009,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "133" };
         <a class="brand" href="${root}index.html">VinceVision <span>SMC</span></a>
         <nav class="nav" aria-label="Main">
           <a class="hide-sm" href="${root}index.html"${cur("index.html")}>Home</a>
-          <a class="mastery" href="${root}mastery.html"${cur("mastery.html")} title="The three steps: direction on the high timeframe, the trend on the medium timeframes, the sequence on the lower one">Mastery</a>
+          <a class="mastery" href="${root}mastery.html"${cur("mastery.html")} title="The main strategy in five steps: the magnet, the trend, the shift, the entry, the target">Mastery</a>
           <details>
             <summary>Start</summary>
             <div class="menu">
