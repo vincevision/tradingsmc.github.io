@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=134"></script>
+<script src="assets/js/gate.js?v=135"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -47,6 +47,11 @@
   .check input{accent-color:var(--accent);margin-right:10px}
   @media(max-width:560px){.step{padding:70px 18px 18px}.step .num{left:18px;top:18px}}
 
+  /* Site plumbing, added: the second mastery sits beside the MASTERY button in this
+     nav's own look. Nothing above is altered. */
+  nav a.sibling{display:inline-block;text-decoration:none;color:var(--muted);padding:9px 16px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--line);letter-spacing:.08em}
+  nav a.sibling:hover{color:var(--text);border-color:var(--accent);box-shadow:0 0 12px rgba(0,224,164,.28)}
+
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
   html.gated body > *:not(#gate){display:none !important}
@@ -65,6 +70,7 @@
 
 <nav>
   <button data-tab="mastery" class="mastery">MASTERY</button>
+  <a class="sibling" href="mastery-charts.html">MASTERY · CHARTS</a>
 </nav>
 
 <main>

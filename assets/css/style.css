@@ -93,6 +93,16 @@ section + section { border-top: 1px solid var(--line); }
 }
 /* The same glow on the page-level call to action. */
 .btn.glow { animation: mastery-glow 2.8s ease-in-out infinite; }
+/* The second mastery: the same family, one step back — outlined, with a softer glow. */
+@keyframes mastery-glow-soft {
+  0%, 100% { box-shadow: 0 0 6px rgba(111, 117, 88, .20); }
+  50%      { box-shadow: 0 0 14px rgba(79, 113, 134, .38); }
+}
+.nav > a.mastery.alt {
+  background: transparent; color: var(--ink); border: 1px solid rgba(111, 117, 88, .55);
+  letter-spacing: .1em; animation: mastery-glow-soft 3.4s ease-in-out infinite;
+}
+.nav > a.mastery.alt:hover, .nav > a.mastery.alt[aria-current="page"] { background: var(--paper-2); color: var(--ink); }
 .nav details { position: relative; }
 .nav .menu {
   position: absolute; right: 0; top: calc(100% + 8px); min-width: 280px;
@@ -262,7 +272,7 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .case-card { transition: none; }
-  .nav > a.mastery, .btn.glow { animation: none; box-shadow: 0 0 0 1px rgba(111, 117, 88, .6); }
+  .nav > a.mastery, .nav > a.mastery.alt, .btn.glow { animation: none; box-shadow: 0 0 0 1px rgba(111, 117, 88, .6); }
 }
 
 /* ---------- Site assistant ---------- */
