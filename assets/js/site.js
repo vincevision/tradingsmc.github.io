@@ -559,393 +559,399 @@ const VIDEOS = {
 
 const STUDY_PATH = [
  {
+  "href": "mastery.html",
+  "title": "Mastery: the three steps",
+  "part": "Part 1 · Mastery",
+  "q": "Say the three steps in order, and name the timeframe that owns each one."
+ },
+ {
   "href": "structure-entries.html",
   "title": "Structure and entry models",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Which low is strong, which high is weak, and why?"
  },
  {
   "href": "internal-external.html",
   "title": "Internal and external structure",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Is a break of a small low inside a pullback a trend change?"
  },
  {
   "href": "liquidity.html",
   "title": "Types of liquidity",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Name three places where stops collect."
  },
  {
   "href": "inducement.html",
   "title": "Inducement",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Why is the first zone price reaches often not the one to trade?"
  },
  {
   "href": "bos-quality.html",
   "title": "Good and bad break of structure",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "What makes a low protected?"
  },
  {
   "href": "supply-demand.html",
   "title": "Imbalance, supply and demand",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "What three things must a zone have?"
  },
  {
   "href": "entry-models.html",
   "title": "Entry models",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "What do you wait for in a confirmation entry?"
  },
  {
   "href": "top-down.html",
   "title": "Top-down analysis",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Which timeframe gives the direction and which gives the entry?"
  },
  {
   "href": "full-sequence.html",
   "title": "The full sequence",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Put these in order: zone, sweep, shift."
  },
  {
   "href": "failed-trade.html",
   "title": "Why a trade failed: context before the signal",
-  "part": "Part 1 · Concepts",
+  "part": "Part 2 · Concepts",
   "q": "Name two things that were wrong with the long before the entry."
  },
  {
   "href": "notes.html",
   "title": "Trading notes: the routine in order",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "Can you say the twelve notes from memory?"
  },
  {
   "href": "strategy.html",
   "title": "The zone model, step by step",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "Where does the stop go, and what is the minimum reward to risk?"
  },
  {
   "href": "sweep-model.html",
   "title": "The sweep model, step by step",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "When do you use the sweep model and not the zone model?"
  },
  {
   "href": "confirmation-model.html",
   "title": "The confirmation model, in his frames",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "What must happen between the sweep and the entry?"
  },
  {
   "href": "playbook.html",
   "title": "The playbook",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "How much of the account do you risk on one trade?"
  },
  {
   "href": "scaling-reentry.html",
   "title": "Scaling in and re-entering",
-  "part": "Part 2 · The method",
+  "part": "Part 3 · The method",
   "q": "What must happen to the first stop before you add a second position?"
+ },
+ {
+  "href": "everyday.html",
+  "title": "How to trade everyday",
+  "part": "Part 3 · The method",
+  "q": "What are the three things done before the bell, and which station writes the ticket?"
+ },
+ {
+  "href": "rule-of-three.html",
+  "title": "The rule of three",
+  "part": "Part 3 · The method",
+  "q": "Which three marks does the chart need, which three beats does the write-up need, and why are they not pairs?"
  },
  {
   "href": "cases/usdjpy-confirmation-entry.html",
   "title": "USD/JPY: Confirmation Entry",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Where was the stop and why there?"
  },
  {
   "href": "cases/gbpjpy-sweep-before-structure.html",
   "title": "GBP/JPY: Strong Structure Starts With a Sweep",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which low was swept before the shift?"
  },
  {
   "href": "cases/btcusd-after-the-sweep.html",
   "title": "BTC/USD: What Happens After the Sweep",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "How deep did price go into the zone before turning?"
  },
  {
   "href": "cases/audusd-real-zone.html",
   "title": "AUD/USD: Waiting for the Real Zone",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What told you the first reaction was not the entry?"
  },
  {
   "href": "cases/btcusd-sweep-shift-zone.html",
   "title": "BTC/USD: Sweep, Shift and Zone",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What is the order of the three events?"
  },
  {
   "href": "cases/gbpaud-trade-breakdown.html",
   "title": "GBP/AUD: Trade Breakdown",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which level was the inducement?"
  },
  {
   "href": "cases/usdjpy-case-study-breakdown.html",
   "title": "USD/JPY: Case Study Breakdown",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What did each timeframe add?"
  },
  {
   "href": "cases/gbpjpy-1h-15m-5m.html",
   "title": "GBP/JPY: Three Timeframes",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why did the 5m entry allow a smaller stop?"
  },
  {
   "href": "cases/xauusd-institutional-flow.html",
   "title": "XAU/USD: Textbook Institutional Flow",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which edge of a supply zone takes the sell limit?"
  },
  {
   "href": "cases/gbpusd-simple-confirmation-entry.html",
   "title": "GBP/USD: Simple Confirmation Entry",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Where does the stop go on a short, and what is added to it?"
  },
  {
   "href": "cases/audusd-1h-ob-short.html",
   "title": "AUD/USD: Short From the 1H Order Block",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Would a deeper order have been filled?"
  },
  {
   "href": "cases/usdjpy-weekly-daily-4h.html",
   "title": "USD/JPY: Weekly, Daily and 4H Swing Long",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "How does a wide stop change the position size?"
  },
  {
   "href": "cases/v75-1h-supply-short.html",
   "title": "Volatility 75 (1s): 1H Supply Short",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why is this case kept apart from the others?"
  },
  {
   "href": "cases/v75-15m-supply-two-entries.html",
   "title": "Volatility 75 (1s): 15m Supply Short, Two Entries",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which of the two entries had confirmation, and what was it?"
  },
  {
   "href": "cases/xauusd-5m-demand-double-sweep.html",
   "title": "XAU/USD: Two Sweeps Into 5m Demand",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why does the stop sit below the zone and not below the sweep wick?"
  },
  {
   "href": "cases/xauusd-15m-supply-retest.html",
   "title": "XAU/USD: Two Swept Highs, One Supply Short",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why does the stop sit above the zone top and not above the internal high?"
  },
  {
   "href": "cases/xauusd-sweep-mss-fvg-ob.html",
   "title": "XAU/USD: Sweep, MSS, FVG and OB",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which timeframe gave the direction, and which gave the entry?"
  },
  {
   "href": "cases/eurcad-15m-second-chance-short.html",
   "title": "EUR/CAD: The Missed Short and the Second Chance",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What has to appear before a missed trade earns a re-entry?"
  },
  {
   "href": "cases/eurusd-2m-supply-sweep-shift.html",
   "title": "EUR/USD: The Two-Minute Supply",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why can a zone drawn on the 2-minute be traded from the 5-minute?"
  },
  {
   "href": "cases/xauusd-inducement-sweep-supply.html",
   "title": "XAU/USD: The Inducement Pays First",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What line has to be swept before the supply band above it can be sold?"
  },
  {
   "href": "cases/xauusd-inducement-stopout.html",
   "title": "XAU/USD: Stopped by the Inducement Above",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which line had to be swept before this short could be entered safely?"
  },
  {
   "href": "cases/xauusd-confirmation-pays.html",
   "title": "XAU/USD: Confirmation Pays",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two marks had to print before this short was allowed?"
  },
  {
   "href": "cases/xauusd-tap-after-shift.html",
   "title": "XAU/USD: The Tap After the Shift",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two marks had to print before the tap earned an order?"
  },
  {
   "href": "cases/eurusd-tap-after-shift.html",
   "title": "EUR/USD: The Same Tap, Nine R",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two sweeps had to print on the 2h before the box was drawn?"
  },
  {
   "href": "cases/xauusd-30m-supply-replay.html",
   "title": "XAU/USD: The Sequence in Three Frames",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which sweep fuelled the move, and which sweep triggered the entry?"
  },
  {
   "href": "cases/tf-top-down-deck.html",
   "title": "One Short, Four Rungs",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which sweep was the fuel and which was the trigger - and where does the stop go that the deck forgot?"
  },
  {
   "href": "cases/xauusd-10m-external-low.html",
   "title": "XAU/USD: The Tap That Paid the External Low",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Two targets sat below the supply - which one does the checklist default to, and what did the pool book need to be true?"
  },
  {
   "href": "cases/gbpchf-15m-teal-tap.html",
   "title": "GBP/CHF: The Tap That Paid the Teal",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "How long did the box wait for its tap, and which two sweeps did the same supply pay?"
  },
  {
   "href": "cases/audusd-5m-four-day-wait.html",
   "title": "AUD/USD: The Box That Waited Four Days",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "What stopped the 23rd's spike wick two pips short of being a tap, and where was the target booked?"
  },
  {
   "href": "cases/xauusd-5m-pool-paid.html",
   "title": "XAU/USD: One Wick In, Forty Handles Out",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Where was the target drawn, how long before the tap, and what sealed the fill?"
  },
  {
   "href": "cases/usdjpy-four-rung-cascade.html",
   "title": "USD/JPY: Four Rungs, One Supply, One Ticket",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Why did the first two taps produce no trade, and where was the target booked?"
  },
  {
   "href": "cases/tf-mirror-long-deck.html",
   "title": "TrendForge's Mirror Deck: Long Off the Tapped Demand",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two taps appear on the M15 context slide, and why did only one of them become a trade?"
  },
  {
   "href": "cases/eurusd-15m-supply-4h-entry.html",
   "title": "EUR/USD: Drawn on the 15m, Paid on the 4H",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which rung produced the sweeps and shifts, which hosted the order, and why was that allowed?"
- },
- {
-  "href": "results.html",
-  "title": "The results wall",
-  "part": "Part 3 · Case studies",
-  "q": "Name three things every paid shot on the wall shares."
  },
  {
   "href": "cases/usdjpy-unconfirmed-short.html",
   "title": "USD/JPY: right idea, wrong order",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two gates did the ticket skip, and where should the stop have sat?"
  },
  {
   "href": "cases/audusd-2h-supply-staircase.html",
   "title": "AUD/USD: three sweeps, one staircase, one ticket",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which four takes graded as fuel here, and which one timed the entry?"
  },
  {
   "href": "cases/gbpjpy-4h-replay-long.html",
   "title": "GBP/JPY: the replay pays the grammar",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two sweeps made the block high-probability, and where does the ticket's stop differ from house default?"
- },
- {
-  "href": "reels.html",
-  "title": "The reels wall",
-  "part": "Part 3 · Case studies",
-  "q": "How does a new reel join the wall without touching a page?"
  },
  {
   "href": "cases/xauusd-10m-replay-short.html",
   "title": "XAU/USD: the spine on gold",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which beat wrote the ticket before the market agreed, and what confirmed it afterwards?"
- },
- {
-  "href": "rule-of-three.html",
-  "title": "The rule of three",
-  "part": "Part 3 · Case studies",
-  "q": "Which three marks does the chart need, which three beats does the write-up need, and why are they not pairs?"
  },
  {
   "href": "cases/gbpjpy-30m-replay-long.html",
   "title": "GBP/JPY: swept lows, tapped demand, pool paid",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which pool funded the long, which tap filled it, and why does the book sit under the ceiling rather than above it?"
- },
- {
-  "href": "everyday.html",
-  "title": "How to trade everyday",
-  "part": "Part 1 · The method",
-  "q": "What are the three things done before the bell, and which station writes the ticket?"
  },
  {
   "href": "cases/eurusd-10m-replay-long.html",
   "title": "EUR/USD: four steps, one confirmation shift",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which two marks come before the sweep, and which rung hosts the confirmation shift the entry sits on?"
  },
  {
   "href": "cases/audusd-1h-15m-replay-long.html",
   "title": "AUD/USD: one swept row, two rungs, one ceiling",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which rung collected the fuel, which rung drew the addresses, and why does the book sit at the supply's floor?"
  },
  {
   "href": "cases/tf-xauusd-confirmation-deck.html",
   "title": "XAU/USD: the confirmation-entry deck",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which rung hosts the tap and which hosts the confirmation, and what does the deck refuse to draw?"
  },
  {
   "href": "cases/usdjpy-1h-15m-replay-long.html",
   "title": "USD/JPY: every rule kept but one",
-  "part": "Part 3 · Case studies",
+  "part": "Part 4 · Case studies",
   "q": "Which station should have refused this order, and what three doors would have kept the floor?"
+ },
+ {
+  "href": "results.html",
+  "title": "The results wall",
+  "part": "Part 5 · Practice",
+  "q": "Name three things every paid shot on the wall shares."
  },
  {
   "href": "checklist.html",
   "title": "Live checklist",
-  "part": "Part 4 · Practice",
+  "part": "Part 5 · Practice",
   "q": "Did every step pass before you placed the order?"
+ },
+ {
+  "href": "reels.html",
+  "title": "The reels wall",
+  "part": "Part 5 · Practice",
+  "q": "How does a new reel join the wall without touching a page?"
  },
  {
   "href": "key-points.html",
   "title": "Key points: the method in one page",
-  "part": "Part 4 · Practice",
+  "part": "Part 5 · Practice",
   "q": "Can you say the skips from memory, in order?"
  }
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "132" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "133" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1003,6 +1009,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "132" };
         <a class="brand" href="${root}index.html">VinceVision <span>SMC</span></a>
         <nav class="nav" aria-label="Main">
           <a class="hide-sm" href="${root}index.html"${cur("index.html")}>Home</a>
+          <a class="mastery" href="${root}mastery.html"${cur("mastery.html")} title="The three steps: direction on the high timeframe, the trend on the medium timeframes, the sequence on the lower one">Mastery</a>
           <details>
             <summary>Start</summary>
             <div class="menu">
