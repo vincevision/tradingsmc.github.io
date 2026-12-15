@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=135"></script>
+<script src="assets/js/gate.js?v=136"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -51,6 +51,19 @@
      nav's own look. Nothing above is altered. */
   nav a.sibling{display:inline-block;text-decoration:none;color:var(--muted);padding:9px 16px;border-radius:10px;font:600 14px Inter,system-ui,sans-serif;white-space:nowrap;border:1px solid var(--line);letter-spacing:.08em}
   nav a.sibling:hover{color:var(--text);border-color:var(--accent);box-shadow:0 0 12px rgba(0,224,164,.28)}
+
+  /* Site plumbing, added: the pinned analogy as a sticky note - the same yellow note the
+     case studies wear, sized for this page and sitting on the dark ground. */
+  .note{position:relative;max-width:600px;margin:34px auto 0;padding:26px 26px 20px;background:#fff3a3;color:#2a2415;border-radius:2px;box-shadow:0 16px 34px rgba(0,0,0,.45);transform:rotate(-1.2deg);font-size:15px;line-height:1.6}
+  .note::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:22px;transform:translateX(-50%) rotate(1deg);background:rgba(255,255,255,.55);box-shadow:0 2px 5px rgba(0,0,0,.25)}
+  .note .sn-title{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.7;margin-bottom:.7em}
+  .note ol{margin:0;padding-left:20px}
+  .note li{margin:7px 0}
+  .note b{color:#1d1a10}
+  .note .fixes{margin-top:14px;border-top:1px dashed rgba(42,36,21,.35);padding-top:12px;display:grid;gap:10px}
+  .note .fixes p{margin:0}
+  .note .fixes span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.72;margin-bottom:2px}
+  @media(max-width:560px){.note{max-width:100%;transform:rotate(-.5deg);padding:24px 18px 16px;font-size:14.5px}}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -147,6 +160,21 @@
       <label><input type="checkbox"> Order block tapped</label>
       <label><input type="checkbox"> Lower TF shift confirmed away from the block (Step 3)</label>
       <label><input type="checkbox"> Stop beyond the protected level, target set at previous highs (Steps 4–5)</label>
+    </div>
+
+    <div class="note" role="note" aria-label="Pinned analogy: the road trip model">
+      <span class="sn-title">Pinned analogy · the road trip model</span>
+      <ol>
+        <li><b>Destination = your target.</b> Mombasa is the liquidity or higher-timeframe level you're aiming for. No destination, no trade.</li>
+        <li><b>Car hire = liquidity sweep.</b> You can't start the trip until you've picked up the vehicle. Price must sweep liquidity first.</li>
+        <li><b>Leaving the premises = break of structure.</b> Once you drive out of the agency's lot, you've confirmed the move has begun.</li>
+        <li><b>Fuel stop = entry at supply/demand.</b> You return to the station (the order block or zone) to fill up. That's where you enter.</li>
+        <li><b>Closing at the station = stop loss.</b> Your risk is defined by that zone. If price goes back through it, the trip is cancelled.</li>
+      </ol>
+      <div class="fixes">
+        <p><span>Where the stop goes</span>Behind the station, but <b>beyond the zone</b> — past the point where the setup is invalid, not just inside it. For a buy: below the demand zone and below the sweep low.</p>
+        <p><span>When to stop driving</span>"If you've reached Mombasa, park the car." That is the take profit. Without it a junior holds past the target and gives the whole trip back.</p>
+      </div>
     </div>
   </section>
   <!-- ============== END MASTERY TAB ============== -->
