@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=137"></script>
+<script src="assets/js/gate.js?v=138"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -58,6 +58,7 @@
   .note::before{content:"";position:absolute;top:-11px;left:50%;width:92px;height:22px;transform:translateX(-50%) rotate(1deg);background:rgba(255,255,255,.55);box-shadow:0 2px 5px rgba(0,0,0,.25)}
   .note .sn-title{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;opacity:.7;margin-bottom:.7em}
   .note ol{margin:0;padding-left:20px}
+  .note ul{margin:0;padding-left:20px}
   .note li{margin:7px 0}
   .note b{color:#1d1a10}
   .note .fixes{margin-top:14px;border-top:1px dashed rgba(42,36,21,.35);padding-top:12px;display:grid;gap:10px}
@@ -192,6 +193,33 @@
         <p><span>Why the lower timeframes lie</span>Smaller timeframes always show more zones because every small pause looks like one. <b>A lower-timeframe zone only matters if it's inside your 4H zone and formed after price tapped it.</b> Otherwise ignore it, even if it looks clean.</p>
         <p><span>The test before any change</span>Try this unchanged for 20-30 trades, logging each one, before adding or removing a timeframe.</p>
         <p><span>Why it is pinned</span>To stay trend relevant, and to avoid trade paralysis.</p>
+      </div>
+    </div>
+
+    <div class="note" role="note" aria-label="Pinned rule: the mirror, for sells">
+      <span class="sn-title">Pinned rule · the mirror, for sells</span>
+      <ol>
+        <li><b>Daily:</b> The low is your target (draw on liquidity).</li>
+        <li><b>4H:</b> It should be bearish, making lower highs and lower lows. Mark the supply zone above price and wait for the pullback into it.</li>
+        <li><b>15m:</b> Inside that zone, wait for a sweep of a high + bearish shift, retrace into the shift's supply, second sweep + shift, then sell.</li>
+      </ol>
+      <div class="fixes">
+        <p><span>If the 4H is still bullish</span>Don't sell just because the Daily low is there. Wait for the 4H to shift bearish first.</p>
+        <p><span>If price is already sitting near the Daily low</span>Skip it, as the R:R is gone.</p>
+      </div>
+    </div>
+
+    <div class="note tilt-r" role="note" aria-label="Pinned rule: strong 4H candles with no clean pullback">
+      <span class="sn-title">Pinned rule · strong 4H candles, no pullback</span>
+      <p><b>Strong 4H candles aren't an unclear trend.</b> That's momentum, it just leaves no clean pullback structure to read. Drop to 1H to find it.</p>
+      <ul>
+        <li>Big bearish 4H candles, Daily low not yet hit: use the <b>1H</b> to mark the supply that caused the latest break.</li>
+        <li>Wait for price to pull back into it, then take your <b>15m two-sweep entry</b>.</li>
+        <li><b>No pullback means no trade.</b> Don't chase the candles.</li>
+      </ul>
+      <div class="fixes">
+        <p><span>Still three timeframes</span>Daily, 1H (standing in for 4H), 15m. Also check the room left to the Daily low, because after a strong move there may not be enough R:R.</p>
+        <p><span>Why it is pinned</span>This is to avoid analysis paralysis.</p>
       </div>
     </div>
   </section>
