@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=136"></script>
+<script src="assets/js/gate.js?v=137"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -63,7 +63,9 @@
   .note .fixes{margin-top:14px;border-top:1px dashed rgba(42,36,21,.35);padding-top:12px;display:grid;gap:10px}
   .note .fixes p{margin:0}
   .note .fixes span{display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.1em;opacity:.72;margin-bottom:2px}
-  @media(max-width:560px){.note{max-width:100%;transform:rotate(-.5deg);padding:24px 18px 16px;font-size:14.5px}}
+  .note > p{margin:0 0 10px}
+  .note.tilt-r{transform:rotate(1.1deg)}
+  @media(max-width:560px){.note,.note.tilt-r{max-width:100%;transform:rotate(-.5deg);padding:24px 18px 16px;font-size:14.5px}}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -174,6 +176,22 @@
       <div class="fixes">
         <p><span>Where the stop goes</span>Behind the station, but <b>beyond the zone</b> — past the point where the setup is invalid, not just inside it. For a buy: below the demand zone and below the sweep low.</p>
         <p><span>When to stop driving</span>"If you've reached Mombasa, park the car." That is the take profit. Without it a junior holds past the target and gives the whole trip back.</p>
+      </div>
+    </div>
+
+    <div class="note tilt-r" role="note" aria-label="Pinned rule: three timeframes, Daily to 4H to 15m">
+      <span class="sn-title">Pinned rule · Daily → 4H → 15m</span>
+      <p><b>Use three timeframes: Daily → 4H → 15m.</b> 1H is optional, only to tighten a wide 4H zone. Don't go below 15m for now.</p>
+      <ol>
+        <li><b>Daily (direction):</b> Are you bullish or bearish, and which liquidity is price heading for? Write it in one line. If it's unclear, skip the pair.</li>
+        <li><b>4H (location):</b> Mark only the zones that agree with that direction, ideally ones that swept liquidity and broke structure. Keep 1-2 per pair, set alerts and close the chart.</li>
+        <li><b>15m (entry):</b> Open it only once price taps your 4H zone. Wait for your two-sweep confirmation: sweep + shift, retrace into that shift's zone, second sweep + shift, then enter.</li>
+        <li><b>Manage:</b> Put the stop beyond the confirming sweep and target the next 15m liquidity, or 4H if structure supports it. No confirmation or a 4H close through the zone means no trade.</li>
+      </ol>
+      <div class="fixes">
+        <p><span>Why the lower timeframes lie</span>Smaller timeframes always show more zones because every small pause looks like one. <b>A lower-timeframe zone only matters if it's inside your 4H zone and formed after price tapped it.</b> Otherwise ignore it, even if it looks clean.</p>
+        <p><span>The test before any change</span>Try this unchanged for 20-30 trades, logging each one, before adding or removing a timeframe.</p>
+        <p><span>Why it is pinned</span>To stay trend relevant, and to avoid trade paralysis.</p>
       </div>
     </div>
   </section>
