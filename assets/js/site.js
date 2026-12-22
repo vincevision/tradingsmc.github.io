@@ -438,6 +438,7 @@ const CASES = [
   {
     pair: "EUR/USD",
     title: "Four Steps, One Confirmation Shift",
+    own: true,
     href: "cases/eurusd-10m-replay-long.html",
     thumb: "assets/img/eurusd-10m-replay-long/09-delivery-strong-high.png",
     direction: "Long",
@@ -449,6 +450,7 @@ const CASES = [
   {
     pair: "AUD/USD",
     title: "One Swept Row, Two Rungs, One Ceiling",
+    own: true,
     href: "cases/audusd-1h-15m-replay-long.html",
     thumb: "assets/img/audusd-1h-15m-replay-long/04-delivery-15m.png",
     direction: "Long",
@@ -471,6 +473,7 @@ const CASES = [
   {
     pair: "USD/JPY",
     title: "Every Rule Kept but One",
+    own: true,
     href: "cases/usdjpy-1h-15m-replay-long.html",
     thumb: "assets/img/usdjpy-1h-15m-replay-long/03-ticket-delivery-15m.png",
     direction: "Long",
@@ -479,7 +482,18 @@ const CASES = [
     summary:
       "Bar replay on the yen: the 1h wick to about 160.73-160.77 sweeps the X row at about 160.800, the MSS at about 161.18 shifts after it; on the 15m the green demand about 161.005-161.080 is tapped at about 161.03-161.05 and the shift leaves the brown block 160.992-161.075; the ticket 161.075 / 160.992 / 161.227 pays on a wick to 161.238 - every line in its house place, the ratio about 1:1.8 under the floor, and the page leads with that fact."
   },
-
+  {
+    pair: "EUR/CAD",
+    title: "The Draw Below, Paid From Above",
+    own: true,
+    href: "cases/eurcad-4h-1h-supply-reentries.html",
+    thumb: "assets/img/eurcad-4h-1h-supply-reentries/02-1h-shift-entries-and-books.png",
+    direction: "Short",
+    model: "4H supplies on the retrace → protected highs swept → 1H shift → entries at the zones",
+    result: "Low paid · re-entries below · ≈ 1:6.8 last tool",
+    summary:
+      "The December low at ≈ 1.53693 is the draw below. The 4H supplies stack above the retrace between ≈ 1.5480 and ≈ 1.5572, each sweeping its protected high before the 1H shifts off it. Four shorts ride the fall from the zones the shifts left, the books at 1.53702–1.53696 are the low itself, and the re-entry at the last supply keeps running as price prints 1.53483 at the pause."
+  }
 ];
 
 /*
@@ -931,6 +945,12 @@ const STUDY_PATH = [
   "q": "Which station should have refused this order, and what three doors would have kept the floor?"
  },
  {
+  "href": "cases/eurcad-4h-1h-supply-reentries.html",
+  "title": "EUR/CAD: the draw below, paid from above",
+  "part": "Part 4 · Case studies",
+  "q": "Which rung held the zones and which held the shift, and what made the fourth ticket a new setup rather than a chase?"
+ },
+ {
   "href": "results.html",
   "title": "The results wall",
   "part": "Part 5 · Practice",
@@ -957,7 +977,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "141" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "142" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
