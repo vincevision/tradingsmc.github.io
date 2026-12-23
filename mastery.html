@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=143"></script>
+<script src="assets/js/gate.js?v=144"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -70,6 +70,12 @@
   .note > p{margin:0 0 10px}
   .note.tilt-r{transform:rotate(1.1deg)}
   @media(max-width:560px){.note,.note.tilt-r{max-width:100%;transform:rotate(-.5deg);padding:24px 18px 16px;font-size:14.5px}}
+
+  /* Site plumbing, added: the pinned clip's player and its links, sized for the sticky note. */
+  .note .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
+  .note .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .note a{color:#1d1a10;text-decoration:underline;text-underline-offset:2px}
+  .note a:hover{color:#000}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -282,6 +288,28 @@
       </ul>
       <div class="fixes">
         <p><span>Read it against the notes above</span>The Daily → 4H → 15m rule and its mirror give the sequence; the body-close rule gives the gate — the bos here is a body close, which is why the supply above stays usable and the second sweep earns the entry.</p>
+      </div>
+    </div>
+
+    <div class="note tilt-r" role="note" aria-label="Pinned clip: entries and exits, by JeaFx on YouTube">
+      <span class="sn-title">Pinned clip · entries and exits</span>
+      <p><b>“If Your Win Rate Sucks, Watch This Before Your Next Trade”</b> — JeaFx on YouTube, 26:29. Analysis is only one part of trading: the entries and the exits are where the money is made, and a bad win rate is usually their problem, not the analysis’s.</p>
+      <figure>
+        <div class="clip">
+          <iframe src="https://www.youtube.com/embed/4VzzxGte9sc?rel=0" title="If Your Win Rate Sucks, Watch This Before Your Next Trade — JeaFx, YouTube" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <figcaption>Streams from YouTube, so nothing heavy is stored on this site. If the player is blocked by your browser or network, <a href="https://youtu.be/4VzzxGte9sc?list=PLEcLGwiXnGj0" rel="noopener">open the link you sent</a> — it plays there, with the playlist queued behind it.</figcaption>
+      </figure>
+      <ol>
+        <li><b>01:10 · Reversal entry model</b> — the shift out of lower lows and lower highs into a higher high, that break of structure, then the pullback into the clear demand zone: buy the zone, stop under the low of the trend. Flipped for sells: sell the supply zone, stop above the high. Steps 3 and 4 of this page, in one move.</li>
+        <li><b>04:43 · Continuation entry model</b> — the same confirmation inside a trend that is already running: higher-timeframe agreement up, and a shift of the short-term downtrend inside a demand zone. That is the pinned rule above wearing other words — high for direction, setup for the trend and the zones, low for confirmation and entry.</li>
+        <li><b>06:34 and 11:40 · The two examples</b> — a reversal trade and a continuation trade, each walked mark by mark.</li>
+        <li><b>16:57 · Perfect exits</b> — targets and contingencies: how the profit is actually taken, and how to leave a trade that has gone bad for a small loss or even a profit. Watch it beside step 5, and beside “if you’ve reached Mombasa, park the car”.</li>
+      </ol>
+      <div class="fixes">
+        <p><span>Why it is pinned</span>Because the confirmation gate on this page exists for exactly this reason: the entry and the exit decide the win rate, and the analysis only decides the side. Tight stop beyond the protected level, refined entry at the zone, target drawn before the order.</p>
+        <p><span>Where else it plays</span>The same clip is already wired to <a href="entry-models.html">the entry models page</a>, first in its list, so it plays there too. It is JeaFx’s material and his words — the sequence is the house one, the vocabulary may differ slightly.</p>
+        <p><span>No local copy yet</span>YouTube cannot be downloaded from where this site is built, so the note streams it instead of storing it. Drop the file into the site’s <code>videos/</code> folder, or share a Drive copy, and a second route goes in beside this player — the way the key points page carries both a YouTube and a Drive route to the same clip.</p>
       </div>
     </div>
   </section>
