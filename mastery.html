@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=145"></script>
+<script src="assets/js/gate.js?v=146"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -77,6 +77,17 @@
   .note a{color:#1d1a10;text-decoration:underline;text-underline-offset:2px}
   .note a:hover{color:#000}
 
+  /* Site plumbing, added: additions inside the owner's steps, marked as additions
+     so his own wording stays visually his. Nothing above is altered. */
+  .step .add{margin-top:16px;padding:14px 16px;background:#0a0e14;border-left:3px solid var(--accent);border-radius:0 12px 12px 0}
+  .step .add .add-t{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+  .step .add p{margin:6px 0;color:#c4cddb}
+  .step .add ul{margin:8px 0 0;padding-left:18px;color:#c4cddb}
+  .step .add li{margin:5px 0}
+  .step .add b{color:var(--text)}
+  .step .add a{color:var(--accent2)}
+  .step .add.mini{padding:11px 15px}
+
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
   html.gated body > *:not(#gate){display:none !important}
@@ -128,6 +139,19 @@
         <li>You want to see this sequence:</li>
       </ul>
       <div class="flow"><span>Initial sweep</span><i>→</i><span>Retracement</span><i>→</i><span>Tap of the order block</span></div>
+
+      <!-- Site addition, at the owner's instruction: mark the swing points as you come down -->
+      <div class="add">
+        <span class="add-t">Mark the swing points as you come down</span>
+        <p>As you drop from the higher timeframe, mark the swing points — and name the two that matter: the <b>strong high</b> and the <b>strong low</b>. Do it <b>with the trend</b>, on the <b>trend timeframe</b>: the one that shows the trend, the one whose zones get respected.</p>
+        <ul>
+          <li><b>Strong = the point that caused the break.</b> In a downtrend every high that broke a low is a <b>strong high</b>, and the supply hangs from it; in an uptrend every low that broke a high is a <b>strong low</b>, with the demand under it. Expect a strong point to hold — it is the one your stop goes behind.</li>
+          <li><b>Weak = the point that has not broken anything.</b> The lows already broken in a downtrend are <b>weak lows</b>, the highs already broken in an uptrend are <b>weak highs</b>. Weak points are the liquidity the trend is built to take, so they are targets, not stops.</li>
+          <li><b>Mark them on the way down, in the same order as the steps.</b> Higher timeframe first, then the same points confirmed on the trend timeframe; the entry timeframe only after the tap. A label changes side only on a body close through it — a wick is a sweep, not a re-naming.</li>
+          <li><b>With the trend only.</b> A strong point belonging to the move against your trend timeframe is not part of this setup. It is the counter-trend's protection, and you are not trading that chart.</li>
+        </ul>
+        <p class="small" style="margin-top:10px"><a href="structure-entries.html#part1">Strong and weak points, drawn →</a></p>
+      </div>
     </div>
 
     <div class="step">
@@ -151,6 +175,12 @@
         <li>Stop loss goes beyond the protected high / low, the structural invalidation point.</li>
         <li>If the protected level breaks with displacement, the idea is dead. Do not re-enter blindly.</li>
       </ul>
+
+      <!-- Site addition, at the owner's instruction: the protected level is the strong point from Step 2 -->
+      <div class="add mini">
+        <span class="add-t">The protected level is the strong point</span>
+        <p>The high or low you protect here is the <b>strong high</b> or <b>strong low</b> marked in Step 2 on the trend timeframe — the point that caused the break. Stop beyond it, plus the buffer and the spread, never inside it.</p>
+      </div>
     </div>
 
     <div class="step">
@@ -162,6 +192,12 @@
         <li>Take partials at the nearer levels and let the rest run to the final one.</li>
         <li>Your HTF draw from Step 1 is the ceiling. Do not hold through it.</li>
       </ul>
+
+      <!-- Site addition, at the owner's instruction: the targets are the weak points from Step 2 -->
+      <div class="add mini">
+        <span class="add-t">The targets are the weak points</span>
+        <p>The previous highs before the retracement — the lows, for sells — are the <b>weak points</b> marked in Step 2: the ones that have not broken anything. Nearest weak point first for the partials, then the next, with the Step 1 draw as the ceiling.</p>
+      </div>
     </div>
 
     <div class="check">
