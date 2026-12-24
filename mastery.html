@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=146"></script>
+<script src="assets/js/gate.js?v=147"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -87,6 +87,16 @@
   .step .add b{color:var(--text)}
   .step .add a{color:var(--accent2)}
   .step .add.mini{padding:11px 15px}
+
+  /* Site plumbing, added: the pinned ladder's rung chips and its table, sized for a sticky note. */
+  .note .rungs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+  .note .rungs span{background:rgba(42,36,21,.08);border:1px solid rgba(42,36,21,.28);border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700}
+  .note .tw{overflow-x:auto;margin:12px 0 2px}
+  .note table{width:100%;border-collapse:collapse;font-size:12.8px;min-width:430px}
+  .note th,.note td{text-align:left;padding:7px 8px;border-bottom:1px dashed rgba(42,36,21,.3);vertical-align:top}
+  .note th{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.72;border-bottom:1px solid rgba(42,36,21,.45);white-space:nowrap}
+  .note tbody tr:last-child td{border-bottom:0}
+  .note td:first-child{font-weight:700}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -267,6 +277,35 @@
         <p><span>Which rung is the setup timeframe</span>By default the high is the Daily, the setup is the 4H and the low is the 15m. But the setup rung is named by reaction, not by habit: if the 4H cuts through your zones and the 1H is the one defending them, the 1H is standing in as the setup timeframe. The three jobs never change order — the rungs are a dial.</p>
         <p><span>No tap, no entry</span>A clean low-timeframe confirmation printed while price is nowhere near a setup-timeframe zone is not this setup. The tap is what makes the lower timeframe relevant at all, and a lower-timeframe zone only matters if it sits inside the setup zone and formed after the tap.</p>
         <p><span>Why it is pinned</span>So the three timeframes carry jobs instead of opinions: direction from the high, the trend and the zones from the setup, confirmation and entry from the low — and nothing from anywhere else.</p>
+      </div>
+    </div>
+
+    <div class="note" role="note" aria-label="Pinned ladder: the three timeframes on every rung">
+      <span class="sn-title">Pinned ladder · the three timeframes, on every rung</span>
+      <p><b>Three jobs, seven rungs.</b> The ladder runs <b>1m · 5m · 15m · 1H · 4H · Daily · Weekly</b>. The jobs never change order — direction, then the setup, then confirmation and entry — only the rungs carrying them move.</p>
+      <div class="rungs"><span>1m</span><span>5m</span><span>15m</span><span>1H</span><span>4H</span><span>Daily</span><span>Weekly</span></div>
+      <div class="tw">
+        <table>
+          <thead><tr><th>The dial</th><th>Direction</th><th>Setup · trend and zones</th><th>Confirmation and entry</th></tr></thead>
+          <tbody>
+            <tr><td>Your default, above</td><td><b>Daily</b></td><td><b>4H</b> — 1H only to tighten a wide 4H zone</td><td><b>15m</b> — the two-sweep confirmation, then the entry</td></tr>
+            <tr><td>The pinned ladder</td><td><b>4H</b></td><td><b>1H</b> trend · <b>15M</b> pullback — the zone and its tap</td><td><b>5M</b></td></tr>
+            <tr><td>Swing</td><td><b>Weekly</b></td><td><b>Daily</b> trend · <b>4H</b> pullback</td><td><b>1H</b></td></tr>
+            <tr><td>The step between</td><td><b>Daily</b></td><td><b>4H</b> trend · <b>1H</b> pullback</td><td><b>15M</b></td></tr>
+            <tr><td>Fast end</td><td><b>1H</b></td><td><b>15M</b> trend · <b>5M</b> pullback</td><td><b>1M</b> — no 1m on the feed, use the 5m and wait longer</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>Read the middle column as one job.</b> The trend rung names the setup timeframe and the pullback rung hosts the zone and its tap — one timeframe showing the trend, the next one refining where inside it you wait.</li>
+        <li><b>Against the five steps on this page:</b> Step 1’s <b>Daily / 4H</b> is direction, Step 2’s <b>1H / 15M</b> is the setup and its pullback, Step 3’s <b>5M / 1M</b> is confirmation and entry — the pinned ladder, one rung at a time.</li>
+        <li><b>The pinned ladder, verbatim:</b> “REMEMBER &amp; THANK ME LATER — 4H → DIRECTION · 1H → TREND · 15M → PULLBACK · 5M → ENTRY”. The dials beside it, and the seven rungs, are on <a href="top-down.html#ladder">the ladder page</a>.</li>
+      </ul>
+      <div class="fixes">
+        <p><span>The pair rule</span>Confirmation and entry live <b>two rungs below</b> the analysis rung, with the rung between optional — twelve to thirty entry candles inside one analysis candle. Say both rungs out loud before the session: “4H and 15m today”. A shift on any other timeframe does not count for that analysis. <a href="top-down.html#pairs">The pair rule, in full</a>.</p>
+        <p><span>Which dial today</span>The setup rung is named by reaction, not by habit: if the 4H cuts through your zones and the 1H is the one defending them, the 1H is your setup timeframe — the same stand-in the strong-4H-candles note uses. Reactions pick the rung; the table only names the defaults.</p>
+        <p><span>A missing rung, and the floor for now</span>No 1m or 3m on your feed? Use the nearest rung that exists and keep the skip — never a convenient one. And your own rule stands: <b>don’t go below 15m for now</b>, and run it unchanged for 20-30 logged trades before adding or removing a timeframe. The fast end is listed so the ladder is complete, not as permission.</p>
+        <p><span>Why it is pinned</span>So the three timeframes are never argued about mid-session: the direction is named on one rung, the trend and the zones on the next, the confirmation and the entry on the one below that — and a chart on any other rung is a chart you are not trading.</p>
       </div>
     </div>
 
