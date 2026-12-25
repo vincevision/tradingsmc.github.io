@@ -1,0 +1,166 @@
+// This source code is subject to the terms of the Mozilla Public License 2.0 at https://mozilla.org/MPL/2.0/
+// Original PineScript: © Lenny_Kiruthu. JavaScript port for The Free Chart. Overlay: ON
+
+const UNIT_MS = { Minute: 6e4, Hour: 36e5, Day: 864e5, Week: 6048e5, Month: 2592e6 };
+const SHORT = { Minute: 'Min', Hour: 'H', Day: 'D', Week: 'W', Month: 'M' };
+const DEFAULTS = [
+  { on: true,  useChart: false, mult: 2, unit: 'Hour', style: 'Solid',  width: 2 },
+  { on: true,  useChart: true,  mult: 2, unit: 'Hour', style: 'Dashed', width: 1 },
+  { on: false, useChart: false, mult: 1, unit: 'Hour', style: 'Dotted', width: 1 }
+];
+
+function readCfg(inp, n) {
+  const d = Object.assign({ bos: true, mss: true, labels: true, hl: false, swing: 7,
+    bull: '#4caf50', bear: '#f23645', text: '#ffffff', font: 11 }, DEFAULTS[n - 1]);
+  const cfg = {};
+  for (const k in d) {
+    const v = inp['tf' + n + '_' + k];
+    cfg[k] = v === undefined || v === null || v === '' ? d[k] : v;
+  }
+  return cfg;
+}
+
+function chartStep(data) {
+  let step = Infinity;
+  for (let i = Math.max(1, data.length - 300); i < data.length; i++) {
+    const d = data[i].timestamp - data[i - 1].timestamp;
+    if (d > 0 && d < step) step = d;
+  }
+  return step;
+}
+
+function chartLabel(ms) {
+  if (ms >= UNIT_MS.Month * 0.9) return '1M';
+  if (ms >= UNIT_MS.Week) return ms / UNIT_MS.Week + 'W';
+  if (ms >= UNIT_MS.Day) return ms / UNIT_MS.Day + 'D';
+  if (ms % UNIT_MS.Hour === 0) return ms / UNIT_MS.Hour + 'H';
+  return ms / UNIT_MS.Minute + 'Min';
+}
+
+// Build higher-timeframe bars from the chart bars
+function aggregate(data, cfg, dayStart) {
+  const shift = ((24 - dayStart) % 24) * UNIT_MS.Hour;
+  const bars = [];
+  let lastKey = null;
+  data.forEach((c, i) => {
+    let key = i;
+    if (!cfg.useChart) {
+      const t = c.timestamp + shift;
+      if (cfg.unit === 'Month') {
+        const d = new Date(t);
+        key = Math.floor((d.getUTCFullYear() * 12 + d.getUTCMonth()) / cfg.mult);
+      } else if (cfg.unit === 'Week') {
+        key = Math.floor((t - 4 * UNIT_MS.Day) / (UNIT_MS.Week * cfg.mult)); // Monday anchor
+      } else {
+        key = Math.floor(t / (UNIT_MS[cfg.unit] * cfg.mult));
+      }
+    }
+    const b = bars[bars.length - 1];
+    if (!b || key !== lastKey) {
+      bars.push({ high: c.high, low: c.low, close: c.close, hiAt: i, loAt: i, end: i });
+      lastKey = key;
+    } else {
+      if (c.high > b.high) { b.high = c.high; b.hiAt = i; }
+      if (c.low < b.low) { b.low = c.low; b.loAt = i; }
+      b.close = c.close;
+      b.end = i;
+    }
+  });
+  return bars;
+}
+
+function isPivot(bars, p, len, key, sign) {
+  if (p - len < 0) return false;
+  const v = bars[p][key] * sign;
+  for (let j = 1; j <= len; j++) {
+    if (bars[p - j][key] * sign > v || bars[p + j][key] * sign >= v) return false;
+  }
+  return true;
+}
+
+function structure(bars, cfg, label, out) {
+  const len = Math.max(1, Math.floor(cfg.swing));
+  let hi = null, lo = null, hiAt = 0, loAt = 0, hiLive = false, loLive = false, last = 0;
+
+  const brk = (dir, from, to, price) => {
+    const type = last === dir ? 'BOS' : last === -dir ? 'MSS' : null;
+    if (type && (type === 'BOS' ? cfg.bos : cfg.mss)) {
+      out.lines.push({ from, to, price, text: type + ' ' + label, up: dir === 1,
+        color: dir === 1 ? cfg.bull : cfg.bear, style: cfg.style, width: cfg.width, font: cfg.font });
+    }
+    last = dir;
+  };
+  const tag = (at, price, text, up) => {
+    if (cfg.labels) out.tags.push({ at, price, text: text + ' ' + label, up, color: cfg.text, font: cfg.font });
+  };
+
+  // The last bar is still forming, so it is skipped (no repainting)
+  for (let i = 0; i < bars.length - 1; i++) {
+    const p = i - len;
+    if (isPivot(bars, p, len, 'high', 1)) {
+      const v = bars[p].high;
+      tag(bars[p].hiAt, v, hi !== null && v >= hi ? 'HH' : 'LH', true);
+      hi = v; hiAt = bars[p].hiAt; hiLive = true;
+    }
+    if (isPivot(bars, p, len, 'low', -1)) {
+      const v = bars[p].low;
+      tag(bars[p].loAt, v, lo !== null && v >= lo ? 'HL' : 'LL', false);
+      lo = v; loAt = bars[p].loAt; loLive = true;
+    }
+    const b = bars[i];
+    if (hiLive && (cfg.hl ? b.high : b.close) > hi) { hiLive = false; brk(1, hiAt, b.end, hi); }
+    if (loLive && (cfg.hl ? b.low : b.close) < lo) { loLive = false; brk(-1, loAt, b.end, lo); }
+  }
+}
+
+function calc(dataList, indicator) {
+  const inp = (indicator.extendData && indicator.extendData.inputs) || {};
+  const out = { lines: [], tags: [] };
+  const step = chartStep(dataList);
+  const dayStart = Number(inp.dayStart === undefined ? 22 : inp.dayStart);
+
+  for (let n = 1; n <= 3; n++) {
+    const cfg = readCfg(inp, n);
+    if (!cfg.on || !isFinite(step)) continue;
+    // A timeframe below the chart's cannot be built from chart bars
+    if (!cfg.useChart && UNIT_MS[cfg.unit] * cfg.mult < step) continue;
+    const label = cfg.useChart ? chartLabel(step) : cfg.mult + SHORT[cfg.unit];
+    structure(aggregate(dataList, cfg, dayStart), cfg, label, out);
+  }
+
+  indicator._mtf = out;
+  return dataList.map(() => ({}));
+}
+
+function draw({ ctx, indicator, xAxis, yAxis }) {
+  const out = indicator._mtf;
+  if (!out) return true;
+  const X = (i) => xAxis.convertToPixel(i);
+  const Y = (p) => yAxis.convertToPixel(p);
+
+  ctx.save();
+  ctx.textAlign = 'center';
+  for (const l of out.lines) {
+    const y = Y(l.price);
+    ctx.strokeStyle = ctx.fillStyle = l.color;
+    ctx.lineWidth = l.width;
+    ctx.setLineDash(l.style === 'Dashed' ? [6, 4] : l.style === 'Dotted' ? [2, 3] : []);
+    ctx.beginPath();
+    ctx.moveTo(X(l.from), y);
+    ctx.lineTo(X(l.to), y);
+    ctx.stroke();
+    ctx.font = l.font + 'px sans-serif';
+    ctx.textBaseline = l.up ? 'bottom' : 'top';
+    ctx.fillText(l.text, (X(l.from) + X(l.to)) / 2, y + (l.up ? -3 : 3));
+  }
+  for (const t of out.tags) {
+    ctx.fillStyle = t.color;
+    ctx.font = t.font + 'px sans-serif';
+    ctx.textBaseline = t.up ? 'bottom' : 'top';
+    ctx.fillText(t.text, X(t.at), Y(t.price) + (t.up ? -5 : 5));
+  }
+  ctx.restore();
+  return true;
+}
+
+return { calc, draw, figures: [] };
