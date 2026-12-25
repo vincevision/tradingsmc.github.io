@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=148"></script>
+<script src="assets/js/gate.js?v=149"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -97,6 +97,25 @@
   .note th{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.72;border-bottom:1px solid rgba(42,36,21,.45);white-space:nowrap}
   .note tbody tr:last-child td{border-bottom:0}
   .note td:first-child{font-weight:700}
+
+  /* Site plumbing, added: the reference-setups card - the index that pins the two mirrored
+     boards below as this page's reference setups. Nothing above is altered. */
+  .refs{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:16px;padding:22px 24px;margin:34px 0 0}
+  .refs h3{margin:0 0 8px;font-size:19px;letter-spacing:.01em}
+  .refs p{margin:8px 0;color:#c4cddb}
+  .refs b{color:var(--text)}
+  .refs a{color:var(--accent2)}
+  .refs .rl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+  .refs .rl a{display:block;text-decoration:none;color:var(--text);background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:12px 15px;font-size:14px}
+  .refs .rl a:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(0,224,164,.2)}
+  .refs .rl strong{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .refs .rl i{display:block;font-style:normal;color:#9fb0c6;font-size:13.5px;margin-top:3px}
+  .refs .use{margin-top:16px;border-top:1px dashed var(--line);padding-top:12px}
+  .refs .use span{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+  .refs .use p{margin:0 0 8px;font-size:14px;color:#9fb0c6}
+  .refs .use p:last-child{margin-bottom:0}
+  .refs .f{font-size:13px;color:var(--muted)}
+  @media(max-width:560px){.refs{padding:20px 16px}}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -218,6 +237,24 @@
       <label><input type="checkbox"> Order block tapped</label>
       <label><input type="checkbox"> Lower TF shift confirmed away from the block (Step 3)</label>
       <label><input type="checkbox"> Stop beyond the protected level, target set at previous highs (Steps 4–5)</label>
+    </div>
+
+    <!-- Site plumbing, added at the owner's instruction: the reference-setups card. These two
+         boards are the page's reference setups; the card is the index that holds them. -->
+    <div class="refs" id="reference">
+      <h3>Reference setups · the two boards</h3>
+      <p>Two boards, pinned as this method’s reference setups: one read <b>long</b>, one the same board read <b>short</b>. They are not case studies and they carry no ticket — they show what the sequence looks like when <b>every beat is present</b>: a break of structure that was paid for by a sweep, a range, a shift out of that range, the last pool taken, and then the delivery.</p>
+      <ul class="rl">
+        <li><a href="#ref-setup-long"><strong>Reference setup 1 · the long board</strong>bos stair up, an X at each swept low, the indigo range with its MSS line, the SSS pool above taken, delivery off the top of the frame.<i>Use it when the higher-timeframe draw is up — steps 2 and 3 of this page, on one chart.</i></a></li>
+        <li><a href="#ref-setup-short"><strong>Reference setup 2 · the short board</strong>The same drawn down: bos stair, X at each swept high, MSS out of the range to the downside, the SSS pool below taken, delivery off the bottom.<i>Use it as the mirror check — the method does not change, only the side the sweep happens on.</i></a></li>
+      </ul>
+      <div class="use">
+        <span>How to use them</span>
+        <p><b>Before the session:</b> read both once, so the shape is in your eye before the chart is in front of you.</p>
+        <p><b>At the moment of the entry:</b> name, on your own board, the five marks these two carry — <b>bos</b>, <b>X</b>, <b>the zone</b>, <b>MSS</b>, <b>SSS</b>. A mark with no match on your chart is a beat you do not have, and a setup missing a beat is not this setup.</p>
+        <p><b>In the journal:</b> screenshot your own board and pin it under these two, so the reference library grows out of your trades and not out of other people’s.</p>
+      </div>
+      <p class="f">Both captures are cropped to the marks: no symbol, no price axis. What is being kept is the <b>shape of the sequence</b>, not a level — the numbers belong to the day you trade them.</p>
     </div>
 
     <div class="note" role="note" aria-label="Pinned analogy: the road trip model">
@@ -382,6 +419,49 @@
       </ul>
       <div class="fixes">
         <p><span>Read it against the notes above</span>The Daily → 4H → 15m rule and its mirror give the sequence; the body-close rule gives the gate — the bos here is a body close, which is why the supply above stays usable and the second sweep earns the entry.</p>
+      </div>
+    </div>
+
+    <div class="note" id="ref-setup-long" role="note" aria-label="Pinned reference setup: the long board — bos, swept X, MSS out of the range, SSS taken, delivery up">
+      <span class="sn-title">Pinned reference 1 · the long board, mark by mark</span>
+      <figure>
+        <img src="assets/img/mastery/reference-setup-long.png" alt="TradingView dark board, cropped to the marks: no symbol and no price axis are visible, and the legend at the top left carries two overlays, BB and MTF BOS & MSS. Blue and grey candles climb from the bottom left to the top right. A fifth of the way in, a white italic bos label sits at a break with a red line tagged X under the low swept before it, and a small grey zone box sits under that row. A second break, labelled bo where the text is clipped, has its own red X line at the next swept low, and a wide grey band runs right from it. Mid-board a tall indigo box holds a range: a white line labelled MSS crosses its top, a red X line sits at the swept low under its lower right corner, and a dashed diagonal rises from the first swept low through it. To the right a lighter violet box stacks over two red bands that run off the edge of the board. Near the top right a red line labelled SSS marks the old high: a wick prints up through it, price falls back inside the indigo, then a body closes above it and the last leg runs off the top of the board.">
+        <figcaption>The long reference: a bos stair in which every break sits above a swept X, one indigo range with its MSS line across the top and its swept-low X under it, and the SSS pool above taken by a wick before the body close that delivers — the move then runs off the top of the frame.</figcaption>
+      </figure>
+      <ul>
+        <li><b>bos — the break that pays.</b> Each white <b>bos</b> label on this board sits directly above a red <b>X</b> line. That is the whole lesson in two marks: the break came <i>after</i> the sweep, so the leg travelled on collected fuel. A break with no X under it is the same word applied to a different trade — see <a href="bos-quality.html">good and bad breaks</a>.</li>
+        <li><b>X — the swing taken, not the stop placed.</b> Each X is a low that was run before the up-leg continued. On a reference board the X is always drawn <i>before</i> the break it justified, never where the trader happened to want protection.</li>
+        <li><b>The boxes — his zone rows.</b> Indigo and violet where the ranges formed, grey and red along the levels he marked. The colour is not the lesson; the <b>position</b> is — the zone that matters is the one the shift left behind, and the entry is the tap of it, not the discovery of it.</li>
+        <li><b>MSS — the shift out of the range.</b> Drawn across the top of the indigo box, at the swing high that had been capping it: the shift up <i>is</i> the body close through that level, which is why the line sits there and not at the last candle. This is the gate in the note above — a wick through it is a sweep, not a shift, and the range stays on the board as supply.</li>
+        <li><b>SSS — the last pool before delivery.</b> The old high on the red line: spiked by a wick first, closed through second. Everything above it is where the move is drawn, which is why the target is named there before any order exists.</li>
+        <li><b>The dashed diagonal — origin and target on one line.</b> It joins the first swept low to the SSS pool: the leg’s spine, and the reason the target is read off the origin rather than off where the entry happens to sit (<a href="key-points.html#origin">origin decides the target</a>).</li>
+      </ul>
+      <div class="fixes">
+        <p><span>What has to be true before the entry</span>In order, with nothing swapped: sweep, then bos, then the range, then the tap of the zone, then the MSS away from it, then the entry on the pullback into the zone the shift left. That is <a href="entry-models.html#confirmation">the confirmation model</a> drawn as a picture, and <a href="key-points.html#pipeline">the five stations</a> in the same order.</p>
+        <p><span>Where the stop goes</span>Behind the swept X <b>and</b> behind the zone — below the strong low that caused the break, plus buffer and spread, never inside it (<a href="structure-entries.html#part1">strong and weak points</a>).</p>
+        <p><span>Where the target goes</span>The <b>SSS</b> pool first, then the next old high the leg left below it. If the book at that level does not clear the 1:2 floor from the zone’s edge, the gate passed and the trade still does not pay for its own stop.</p>
+        <p><span>What cancels it</span>No X at the zone — the tap without a sweep is <a href="inducement.html">fuel still above your head</a>. No body through the MSS line — the shift never happened. A body back inside the range after the shift — the shift was the raid, not the reversal.</p>
+        <p><span>Why it is pinned</span>Because it is steps 2, 3 and 5 of this page on one chart, with every beat present and in order. Read it before the session so a chart that is missing a beat is obvious in the moment, not in the journal afterwards.</p>
+      </div>
+    </div>
+
+    <div class="note tilt-r" id="ref-setup-short" role="note" aria-label="Pinned reference setup: the short board — the same marks drawn downwards">
+      <span class="sn-title">Pinned reference 2 · the short board, the same drawn down</span>
+      <figure>
+        <img src="assets/img/mastery/reference-setup-short.png" alt="TradingView dark board, the mirror of the one above, cropped to the marks: no symbol and no price axis visible, the same two overlays BB and MTF BOS & MSS listed at the top left. Blue and grey candles fall from the top left to the bottom right. Two red lines tagged X mark the swept highs of the first two breaks, each with a white italic label under it — bos, then bo where the text is clipped — and grey zone boxes sit above those rows. A red band and a lighter red band stack at the top centre over a wide grey row running off the right edge. Mid-board a tall indigo box holds a range with a white line labelled MSS across its bottom and a red X line at the swept high under its upper right corner; a dashed diagonal falls from the first swept high through it. Near the bottom a red line labelled SSS marks the old low: the wicks print down into it, and the fall then runs off the bottom of the board.">
+        <figcaption>The same board mirrored: a bos stair down with an X at each swept high, the indigo range with its MSS line across the bottom, the SSS pool below taken before the body close, and the delivery leaving the frame at the bottom.</figcaption>
+      </figure>
+      <ul>
+        <li><b>Every mark survives the flip.</b> bos, X, the zone, MSS, SSS — same five, same order, upside down. That is what <a href="key-points.html#mirror">the mirror</a> means in practice: nothing about the method is directional, only the side the liquidity sits on.</li>
+        <li><b>X is above, not below.</b> On a short board each swept mark is a <b>high</b> — buy stops and breakout orders collected on the way down. The board is worth keeping precisely because the eye drifts to lows when it should be watching highs.</li>
+        <li><b>MSS across the bottom of the range.</b> Drawn at the swing low that had been flooring the indigo box, the shift down being the body close through it — the same gate, flipped. The red and grey rows above are the supply and the zone that fall left behind, and that is where the entry waits, on the tap of them.</li>
+        <li><b>SSS is the old low.</b> The pool under the fall, printed into by wicks before the leg that takes it. Book at it and stop above the swept high — not the other way round.</li>
+        <li><b>What does not flip.</b> The <b>direction of the higher-timeframe draw.</b> This board only earns a short while steps 1 and 2 point down; the same marks inside an up-trend are a counter-trend trade wearing a good drawing (<a href="failed-trade.html">the lesson kept for exactly that</a>).</li>
+      </ul>
+      <div class="fixes">
+        <p><span>Read the pair together</span>Board one and board two are one method in two directions — the <a href="full-sequence.html">five-part sequence</a> and <a href="sweep-model.html#three-steps">the sweep model</a> drawn, not described. Whichever way your Daily and 4H point, that is the board you compare today’s chart against.</p>
+        <p><span>The difference that matters between the two</span>Nothing in the marks; everything in the trend. On the long board the sequence climbs <i>with</i> the draw; on the short board it falls with it. A perfect board against your higher-timeframe draw is still a skip.</p>
+        <p><span>Why it is pinned</span>So the mirror stops being a sentence and becomes a picture. When a sell looks uncertain, hold it against this board mark for mark — the beats either line up or the setup is a wish.</p>
       </div>
     </div>
 
