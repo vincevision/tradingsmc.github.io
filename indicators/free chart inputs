@@ -1,0 +1,358 @@
+[
+    {
+        "id": "dayStart",
+        "name": "Day start hour (UTC)",
+        "type": "int",
+        "defval": 22,
+        "min": 0,
+        "max": 23
+    },
+    {
+        "id": "tf1_on",
+        "name": "TF1 Enable",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf1_useChart",
+        "name": "TF1 Use chart timeframe",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf1_mult",
+        "name": "TF1 Multiplier",
+        "type": "int",
+        "defval": 2,
+        "min": 1,
+        "max": 1440
+    },
+    {
+        "id": "tf1_unit",
+        "name": "TF1 Unit",
+        "type": "select",
+        "options": [
+            "Minute",
+            "Hour",
+            "Day",
+            "Week",
+            "Month"
+        ],
+        "defval": "Hour"
+    },
+    {
+        "id": "tf1_swing",
+        "name": "TF1 Swing length",
+        "type": "int",
+        "defval": 7,
+        "min": 1,
+        "max": 100
+    },
+    {
+        "id": "tf1_bos",
+        "name": "TF1 Show BOS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf1_mss",
+        "name": "TF1 Show MSS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf1_labels",
+        "name": "TF1 Show HH HL LH LL",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf1_hl",
+        "name": "TF1 Break on high/low",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf1_style",
+        "name": "TF1 Line style",
+        "type": "select",
+        "options": [
+            "Solid",
+            "Dashed",
+            "Dotted"
+        ],
+        "defval": "Solid",
+        "tab": "style"
+    },
+    {
+        "id": "tf1_width",
+        "name": "TF1 Line width",
+        "type": "int",
+        "defval": 2,
+        "min": 1,
+        "max": 5,
+        "tab": "style"
+    },
+    {
+        "id": "tf1_bull",
+        "name": "TF1 Bullish colour",
+        "type": "color",
+        "defval": "#4caf50",
+        "tab": "style"
+    },
+    {
+        "id": "tf1_bear",
+        "name": "TF1 Bearish colour",
+        "type": "color",
+        "defval": "#f23645",
+        "tab": "style"
+    },
+    {
+        "id": "tf1_text",
+        "name": "TF1 Swing text colour",
+        "type": "color",
+        "defval": "#ffffff",
+        "tab": "style"
+    },
+    {
+        "id": "tf1_font",
+        "name": "TF1 Text size",
+        "type": "int",
+        "defval": 11,
+        "min": 8,
+        "max": 24,
+        "tab": "style"
+    },
+    {
+        "id": "tf2_on",
+        "name": "TF2 Enable",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf2_useChart",
+        "name": "TF2 Use chart timeframe",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf2_mult",
+        "name": "TF2 Multiplier",
+        "type": "int",
+        "defval": 2,
+        "min": 1,
+        "max": 1440
+    },
+    {
+        "id": "tf2_unit",
+        "name": "TF2 Unit",
+        "type": "select",
+        "options": [
+            "Minute",
+            "Hour",
+            "Day",
+            "Week",
+            "Month"
+        ],
+        "defval": "Hour"
+    },
+    {
+        "id": "tf2_swing",
+        "name": "TF2 Swing length",
+        "type": "int",
+        "defval": 7,
+        "min": 1,
+        "max": 100
+    },
+    {
+        "id": "tf2_bos",
+        "name": "TF2 Show BOS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf2_mss",
+        "name": "TF2 Show MSS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf2_labels",
+        "name": "TF2 Show HH HL LH LL",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf2_hl",
+        "name": "TF2 Break on high/low",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf2_style",
+        "name": "TF2 Line style",
+        "type": "select",
+        "options": [
+            "Solid",
+            "Dashed",
+            "Dotted"
+        ],
+        "defval": "Dashed",
+        "tab": "style"
+    },
+    {
+        "id": "tf2_width",
+        "name": "TF2 Line width",
+        "type": "int",
+        "defval": 1,
+        "min": 1,
+        "max": 5,
+        "tab": "style"
+    },
+    {
+        "id": "tf2_bull",
+        "name": "TF2 Bullish colour",
+        "type": "color",
+        "defval": "#4caf50",
+        "tab": "style"
+    },
+    {
+        "id": "tf2_bear",
+        "name": "TF2 Bearish colour",
+        "type": "color",
+        "defval": "#f23645",
+        "tab": "style"
+    },
+    {
+        "id": "tf2_text",
+        "name": "TF2 Swing text colour",
+        "type": "color",
+        "defval": "#ffffff",
+        "tab": "style"
+    },
+    {
+        "id": "tf2_font",
+        "name": "TF2 Text size",
+        "type": "int",
+        "defval": 11,
+        "min": 8,
+        "max": 24,
+        "tab": "style"
+    },
+    {
+        "id": "tf3_on",
+        "name": "TF3 Enable",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf3_useChart",
+        "name": "TF3 Use chart timeframe",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf3_mult",
+        "name": "TF3 Multiplier",
+        "type": "int",
+        "defval": 1,
+        "min": 1,
+        "max": 1440
+    },
+    {
+        "id": "tf3_unit",
+        "name": "TF3 Unit",
+        "type": "select",
+        "options": [
+            "Minute",
+            "Hour",
+            "Day",
+            "Week",
+            "Month"
+        ],
+        "defval": "Hour"
+    },
+    {
+        "id": "tf3_swing",
+        "name": "TF3 Swing length",
+        "type": "int",
+        "defval": 7,
+        "min": 1,
+        "max": 100
+    },
+    {
+        "id": "tf3_bos",
+        "name": "TF3 Show BOS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf3_mss",
+        "name": "TF3 Show MSS",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf3_labels",
+        "name": "TF3 Show HH HL LH LL",
+        "type": "bool",
+        "defval": true
+    },
+    {
+        "id": "tf3_hl",
+        "name": "TF3 Break on high/low",
+        "type": "bool",
+        "defval": false
+    },
+    {
+        "id": "tf3_style",
+        "name": "TF3 Line style",
+        "type": "select",
+        "options": [
+            "Solid",
+            "Dashed",
+            "Dotted"
+        ],
+        "defval": "Dotted",
+        "tab": "style"
+    },
+    {
+        "id": "tf3_width",
+        "name": "TF3 Line width",
+        "type": "int",
+        "defval": 1,
+        "min": 1,
+        "max": 5,
+        "tab": "style"
+    },
+    {
+        "id": "tf3_bull",
+        "name": "TF3 Bullish colour",
+        "type": "color",
+        "defval": "#4caf50",
+        "tab": "style"
+    },
+    {
+        "id": "tf3_bear",
+        "name": "TF3 Bearish colour",
+        "type": "color",
+        "defval": "#f23645",
+        "tab": "style"
+    },
+    {
+        "id": "tf3_text",
+        "name": "TF3 Swing text colour",
+        "type": "color",
+        "defval": "#ffffff",
+        "tab": "style"
+    },
+    {
+        "id": "tf3_font",
+        "name": "TF3 Text size",
+        "type": "int",
+        "defval": 11,
+        "min": 8,
+        "max": 24,
+        "tab": "style"
+    }
+]
