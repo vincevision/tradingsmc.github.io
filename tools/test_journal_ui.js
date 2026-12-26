@@ -377,9 +377,33 @@ watchdog.unref && 0;
   check("each slot has a caption to write the real length into",
     !!up.window.document.querySelector("#clip-swing-slot + .clip-len")
       && !!up.window.document.querySelector("#clip-mastery-slot + .clip-len"));
+  // the third clip: the top-down walkthrough, pinned inside the ladder note
+  const TOPDOWN = "videos/top down.mp4";
+  const td = up.window.document.querySelector("#clip-topdown-slot video");
+  check("three clips, still one loader", up.window.document.querySelectorAll("[data-clip] video").length === 3,
+    up.window.document.querySelectorAll("[data-clip] video").length + " players");
+  check("the top-down clip points at the file with the extension it needed",
+    !!td && td.getAttribute("src") === TOPDOWN, td && td.getAttribute("src"));
+  check("and no clip in videos/ is left without an extension",
+    fs.readdirSync(path.join(ROOT, "videos")).filter((f) => !f.includes(".") && f !== "reels").length === 0,
+    fs.readdirSync(path.join(ROOT, "videos")).filter((f) => !f.includes(".") && f !== "reels").join(", ") || "all named");
+  check("the extensionless upload is gone from the working tree",
+    !fs.existsSync(path.join(ROOT, "videos/top down")));
+  check("the top-down file is a real MP4",
+    fs.readFileSync(path.join(ROOT, TOPDOWN)).slice(4, 8).toString("latin1") === "ftyp"
+      && /isom|avc1|mp41/.test(fs.readFileSync(path.join(ROOT, TOPDOWN)).slice(0, 32).toString("latin1")));
+  check("it is pinned inside the ladder note, next to the rungs it walks",
+    masteryHtml.indexOf("clip-topdown-slot") > masteryHtml.indexOf("Pinned ladder \u00b7 the three timeframes")
+      && masteryHtml.indexOf("clip-topdown-slot") < masteryHtml.indexOf("Pinned rule \u00b7 the mirror"));
+  check("site.js lists all three clips for mastery.html",
+    /"mastery\.html": \[[^\]]*videos\/mastery\.mp4[^\]]*INTERNAL AND SWING STRUCTURE\.mp4[^\]]*videos\/top down\.mp4[^\]]*\]/s
+      .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
+  check("videos/readme.md tells the next reader why the extension matters",
+    /top down\.mp4/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8"))
+      && /answers `video\/mp4` instead of a download/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
   check("site.js knows about both clips",
     new RegExp('"mastery.html": \\[\\"videos/mastery.mp4", "' + SWING.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"')
-      .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
+      .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8").replace(/\s+/g, " ")));
   check("videos/readme.md lists the new clip with its real specs",
     /INTERNAL AND SWING STRUCTURE\.mp4/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8"))
       && /55 s, 720×1280/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
