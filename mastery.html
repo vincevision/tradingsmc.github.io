@@ -579,7 +579,7 @@
          upload that has not landed yet reads as an instruction instead of a broken player. -->
     <div class="note" id="clip-mastery" role="note" aria-label="Pinned clip: the mastery walkthrough">
       <span class="sn-title">Pinned clip · the mastery walkthrough</span>
-      <div class="clip" id="clip-mastery-slot"><p class="clip-none">Checking for the clip…</p></div>
+      <div class="clip" id="clip-mastery-slot"><p class="clip-none">Loading the clip…</p></div>
       <ul>
         <li><b>Sixty-five seconds, start to finish.</b> Short enough to run before every session — and the five steps above are the same method in writing, for when a word needs looking up.</li>
         <li><b>It is carried here, not streamed.</b> Shot vertically for a phone (720×1280), H.264 + AAC, 3.3 MB, and served from this repository — so it plays whether or not the network likes Instagram or YouTube.</li>
@@ -700,43 +700,53 @@
 </script>
 
 <script>
-/* Site plumbing, added: the mastery clip slot. HEAD the file, then either the player or a
-   note saying where the file goes. Drop videos/mastery.mp4 into the repository and this
-   becomes a player on the next Pages build — no code change needed. */
+/* Site plumbing, added: the mastery clip slot. The player is put on the page straight away —
+   a HEAD probe first means a blocked or quirky HEAD request reads as a missing file, and the
+   file is not missing. If the video itself fails, only then does the note ask which of the two
+   problems it is: no file at videos/mastery.mp4, or a file the browser cannot decode. */
 (function () {
   var slot = document.getElementById('clip-mastery-slot');
   if (!slot) return;
   var SRC = 'videos/mastery.mp4';
   var TITLE = 'MASTERY — the strategy, step by step';
+
   function missing() {
+    slot.className = 'clip';
     slot.innerHTML = '<p class="clip-none"><b>The clip is not in the repository yet.</b> '
       + 'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
       + 'and it plays in this frame on the next build. Nothing else needs changing.</p>';
   }
-  function player(len) {
-    var v = document.createElement('video');
-    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
-    slot.classList.add('auto');
-    slot.innerHTML = '';
-    slot.appendChild(v);
-    v.addEventListener('loadedmetadata', function () {
-      slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
-    });
-    v.addEventListener('error', function () { slot.innerHTML = '<p class="clip-none"><b>That file would not play.</b> '
-      + 'It needs to be a real MP4 (H.264 + AAC) at <code>' + SRC + '</code>.</p>'; });
-    if (len) {
-      var cap = document.createElement('p');
-      cap.className = 'clip-none';
-      cap.style.marginTop = '10px';
-      cap.textContent = Math.round(len / 1024 / 1024) + ' MB, served from this site.';
-      slot.parentNode.insertBefore(cap, slot.nextSibling);
-    }
+  function undecodable() {
+    slot.className = 'clip';
+    slot.innerHTML = '<p class="clip-none"><b>That file is there but this browser would not play it.</b> '
+      + 'Browsers need <code>H.264 + AAC</code> in an MP4 — re-export it and replace '
+      + '<code>' + SRC + '</code>.</p>';
   }
-  fetch(SRC, { method: 'HEAD' }).then(function (r) {
-    if (!r.ok) return missing();
-    var len = r.headers && r.headers.get ? parseInt(r.headers.get('content-length'), 10) : 0;
-    player(isFinite(len) ? len : 0);
-  }).catch(missing);
+  function diagnose() {
+    fetch(SRC, { method: 'HEAD' }).then(function (r) { r.ok ? undecodable() : missing(); }).catch(undecodable);
+  }
+  var v = document.createElement('video');
+  v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+  v.addEventListener('error', diagnose);
+  v.addEventListener('loadedmetadata', function () {
+    slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
+    if (v.duration && isFinite(v.duration)) {
+      var m = Math.floor(v.duration / 60), sec = Math.round(v.duration % 60);
+      var cap = document.querySelector('#clip-mastery-len');
+      if (!cap) {
+        cap = document.createElement('p');
+        cap.id = 'clip-mastery-len';
+        cap.className = 'clip-none';
+        cap.style.marginTop = '10px';
+        slot.parentNode.insertBefore(cap, slot.nextSibling);
+      }
+      cap.textContent = m + ':' + String(sec).padStart(2, '0') + '  ·  ' + v.videoWidth + '\u00d7' + v.videoHeight
+        + '  ·  served from this site, not streamed from a platform';
+    }
+  });
+  slot.classList.add('auto');
+  slot.innerHTML = '';
+  slot.appendChild(v);
 })();
 </script>
 
