@@ -72,15 +72,19 @@
   @media(max-width:560px){.note,.note.tilt-r{max-width:100%;transform:rotate(-.5deg);padding:24px 18px 16px;font-size:14.5px}}
 
   /* Site plumbing, added: the pinned clip's player and its links, sized for the sticky note. */
-  .note .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
-  .note .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .note .clip video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0e14;object-fit:contain}
-  .note .clip.auto{aspect-ratio:auto;background:none;border:0}
-  .note .clip.auto video{position:static;width:100%;height:auto;border-radius:6px;background:#0a0e14}
-  .note .clip.auto.portrait{max-width:340px;margin:0 auto}
-  .note .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
-  .note .clip-none b{color:var(--text)}
-  .note .clip-none code{color:var(--accent)}
+  .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
+  .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .clip video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0e14;object-fit:contain}
+  .clip.auto{aspect-ratio:auto;background:none;border:0}
+  .clip.auto video{position:static;width:100%;height:auto;border-radius:6px;background:#0a0e14}
+  .clip.auto.portrait{max-width:340px;margin:0 auto}
+  .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .clip-none b{color:var(--text)}
+  .clip-none code{color:var(--accent)}
+  /* Site plumbing, added: the frame used to live only inside .note; the swing clip sits in a
+     step, so the rules above were widened and these give it a heading and a caption in there. */
+  .step .add .clip.auto{margin-top:4px}
+  .clip-len{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
   .note a{color:#1d1a10;text-decoration:underline;text-underline-offset:2px}
   .note a:hover{color:#000}
 
@@ -305,6 +309,32 @@
           <li><b>Two different tests.</b> The trend timeframe says the <i>zone is still live</i>; the entry says the <i>trigger is ready</i>. A live zone with no confirmation on the rung below is a level you watch, not an order you place (<a href="entry-models.html#confirmation">the confirmation model</a>).</li>
         </ul>
         <p class="small" style="margin-top:10px">The ladder below says the same thing in rungs &mdash; <b>4H &rarr; direction &middot; 1H &rarr; trend &middot; 15M &rarr; pullback &middot; 5M &rarr; entry</b> (<a href="top-down.html#ladder">top-down</a>).</p>
+      </div>
+
+      <!-- Site addition, at the owner's instruction: the clip on swing and internal structure -->
+      <div class="add">
+        <span class="add-t">Pinned clip &middot; swing structure and internal structure</span>
+        <p>The rule above has a line in it that is easy to read in the wrong direction &mdash; <i>as long as price does not break
+        the swing point.</i> This clip is that line: <b>which move is the swing, and which one is only internal structure
+        inside it.</b> A pullback that never closes through the swing point has not changed the trend; it has only given
+        the zone another tap. A body close through it has, and the zone is retired with it.</p>
+        <div class="clip" id="clip-swing-slot"
+             data-clip="videos/INTERNAL AND SWING STRUCTURE.mp4"
+             data-clip-title="Swing structure and internal structure &mdash; which pullback is a new leg and which is noise"><p class="clip-none">Loading the clip&hellip;</p></div>
+        <p class="clip-len" hidden></p>
+        <ul>
+          <li><b>Fifty-five seconds, same shape as the walkthrough.</b> Shot vertically for a phone (720&times;1280), H.264 + AAC,
+          about 3.1&nbsp;MB, fast-start, and served straight from this repository &mdash; it plays whether or not the network
+          likes the platform it came off.</li>
+          <li><b>Watch it against the two tests.</b> The trend timeframe keeps the zone <i>live</i> while the swing holds;
+          the entry timeframe decides whether the <i>trigger</i> is ready. Internal structure answers the first question,
+          not the second.</li>
+          <li><b>Then prove you can tell them apart on a live chart.</b> Screenshot the board, mark the swing point you are
+          respecting, and journal it under the sweep beat in the <a href="#journal">JOURNAL tab</a> &mdash; the record is
+          where a &ldquo;pullback&rdquo; that was really a break stops being a matter of opinion.</li>
+        </ul>
+        <p class="small" style="margin-top:10px">File: <code>videos/INTERNAL AND SWING STRUCTURE.mp4</code> &mdash; kept under the name it
+        was uploaded with, spaces and all; the browser encodes them in the address on its own.</p>
       </div>
     </div>
 
@@ -596,7 +626,9 @@
          upload that has not landed yet reads as an instruction instead of a broken player. -->
     <div class="note" id="clip-mastery" role="note" aria-label="Pinned clip: the mastery walkthrough">
       <span class="sn-title">Pinned clip · the mastery walkthrough</span>
-      <div class="clip" id="clip-mastery-slot"><p class="clip-none">Loading the clip…</p></div>
+      <div class="clip" id="clip-mastery-slot" data-clip="videos/mastery.mp4"
+           data-clip-title="MASTERY — the strategy, step by step"><p class="clip-none">Loading the clip…</p></div>
+      <p class="clip-len" hidden></p>
       <ul>
         <li><b>Sixty-five seconds, start to finish.</b> Short enough to run before every session — and the five steps above are the same method in writing, for when a word needs looking up.</li>
         <li><b>It is carried here, not streamed.</b> Shot vertically for a phone (720×1280), H.264 + AAC, 3.3 MB, and served from this repository — so it plays whether or not the network likes Instagram or YouTube.</li>
@@ -717,60 +749,60 @@
 </script>
 
 <script>
-/* Site plumbing, added: the mastery clip slot. The player is put on the page straight away —
+/* Site plumbing, added: the clip slots. Every <div class="clip" data-clip="…"> on this page gets
+   a player, and the player is put on the page straight away —
    a HEAD probe first means a blocked or quirky HEAD request reads as a missing file, and the
    file is not missing. If the video itself fails, only then does the note ask which of the two
    problems it is: no file at videos/mastery.mp4, or a file the browser cannot decode. */
 (function () {
-  var slot = document.getElementById('clip-mastery-slot');
-  if (!slot) return;
-  var SRC = 'videos/mastery.mp4';
-  var TITLE = 'MASTERY — the strategy, step by step';
+  var slots = document.querySelectorAll('[data-clip]');
+  slots.forEach(function (slot) {
+    var SRC = slot.getAttribute('data-clip');
+    var TITLE = slot.getAttribute('data-clip-title') || '';
+    var CAP = slot.parentNode.querySelector('.clip-len');
 
-  function missing() {
-    slot.className = 'clip';
-    slot.innerHTML = '<p class="clip-none"><b>The clip is not in the repository yet.</b> '
-      + 'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
-      + 'and it plays in this frame on the next build. Nothing else needs changing.</p>';
-  }
-  function undecodable() {
-    slot.className = 'clip';
-    slot.innerHTML = '<p class="clip-none"><b>That file is there but this browser would not play it.</b> '
-      + 'Browsers need <code>H.264 + AAC</code> in an MP4 — re-export it and replace '
-      + '<code>' + SRC + '</code>.</p>';
-  }
-  function diagnose() {
-    fetch(SRC, { method: 'HEAD' }).then(function (r) { r.ok ? undecodable() : missing(); }).catch(undecodable);
-  }
-  var v = document.createElement('video');
-  v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
-  v.addEventListener('error', diagnose);
-  v.addEventListener('loadedmetadata', function () {
-    slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
-    if (v.duration && isFinite(v.duration)) {
-      var m = Math.floor(v.duration / 60), sec = Math.round(v.duration % 60);
-      var cap = document.querySelector('#clip-mastery-len');
-      if (!cap) {
-        cap = document.createElement('p');
-        cap.id = 'clip-mastery-len';
-        cap.className = 'clip-none';
-        cap.style.marginTop = '10px';
-        slot.parentNode.insertBefore(cap, slot.nextSibling);
-      }
-      cap.textContent = m + ':' + String(sec).padStart(2, '0') + '  ·  ' + v.videoWidth + '\u00d7' + v.videoHeight
-        + '  ·  served from this site, not streamed from a platform';
+    function none(head, tail) {
+      slot.className = 'clip';
+      slot.innerHTML = '<p class="clip-none"><b>' + head + '</b> ' + tail + '</p>';
+      if (CAP) CAP.hidden = true;
     }
+    function missing() {
+      none('The clip is not in the repository yet.',
+        'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
+        + 'and it plays in this frame on the next build. Nothing else needs changing.');
+    }
+    function undecodable() {
+      none('That file is there but this browser would not play it.',
+        'Browsers need <code>H.264 + AAC</code> in an MP4 — re-export it and replace '
+        + '<code>' + SRC + '</code>.');
+    }
+    function diagnose() {
+      fetch(SRC, { method: 'HEAD' }).then(function (r) { r.ok ? undecodable() : missing(); }).catch(undecodable);
+    }
+
+    var v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+    v.addEventListener('error', diagnose);
+    v.addEventListener('loadedmetadata', function () {
+      slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
+      if (CAP && v.duration && isFinite(v.duration)) {
+        var m = Math.floor(v.duration / 60), sec = Math.round(v.duration % 60);
+        CAP.hidden = false;
+        CAP.textContent = m + ':' + String(sec).padStart(2, '0') + '  ·  ' + v.videoWidth + '×' + v.videoHeight
+          + '  ·  served from this site, not streamed from a platform';
+      }
+    });
+    slot.classList.add('auto');
+    slot.innerHTML = '';
+    slot.appendChild(v);
   });
-  slot.classList.add('auto');
-  slot.innerHTML = '';
-  slot.appendChild(v);
 })();
 </script>
 
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=154"></script>
-<script src="assets/js/journal.js?v=154"></script>
+<script src="assets/js/journal-pdf.js?v=155"></script>
+<script src="assets/js/journal.js?v=155"></script>
 </body>
 </html>
