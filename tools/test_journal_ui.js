@@ -297,8 +297,14 @@ watchdog.unref && 0;
         : win.fetch(u, o)); } });
   const up = clipUp.window;
   await sleep(500);
+  const mp4 = path.join(ROOT, "videos/mastery.mp4");
+  check("the clip is really in the repository", fs.existsSync(mp4), fs.existsSync(mp4) ? (Math.round(fs.statSync(mp4).size / 1024) + " KB") : "absent");
+  check("and it is an MP4, not a renamed something else", fs.existsSync(mp4) && fs.readFileSync(mp4).slice(4, 8).toString("latin1") === "ftyp");
+  check("videos/readme.md stopped calling it missing", !/not uploaded yet/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
   const v = up.window.document.querySelector("#clip-mastery-slot video");
   check("the frame becomes a player", !!v);
+  check("the frame adapts to the video's own shape", !!v && /(^| )auto( |$)/.test(up.window.document.getElementById("clip-mastery-slot").className),
+    up.window.document.getElementById("clip-mastery-slot").className);
   check("pointed at videos/mastery.mp4", !!v && /videos\/mastery\.mp4$/.test(v.getAttribute("src")), v && v.getAttribute("src"));
   check("preloading metadata only", !!v && v.getAttribute("preload") === "metadata", v && v.getAttribute("preload"));
   check("and the player has its controls", !!v && v.controls === true);

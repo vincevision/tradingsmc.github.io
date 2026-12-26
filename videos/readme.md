@@ -10,7 +10,7 @@ tens of MB — it is served from this repository, so it costs the same bytes as 
 
 | File | Where it plays |
 |---|---|
-| `mastery.mp4` | the JOURNAL-era pinned note at the foot of `mastery.html` — **not uploaded yet**, the page says so until it lands |
+| `mastery.mp4` | the pinned clip note at the foot of `mastery.html` — 65 s, 720×1280, H.264 + AAC, 3.3 MB, fast-start |
 | `key steps Video by trendforge.fx.mp4` | the key points page |
 | `ig_240330.mp4`, `ig_893675.mp4`, `ssss.mp4` | the checklist reel |
 | `reels/` | the reels wall, listed in `reels/reels.json` |

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=151"></script>
+<script src="assets/js/gate.js?v=152"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -75,6 +75,9 @@
   .note .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
   .note .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .note .clip video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0e14;object-fit:contain}
+  .note .clip.auto{aspect-ratio:auto;background:none;border:0}
+  .note .clip.auto video{position:static;width:100%;height:auto;border-radius:6px;background:#0a0e14}
+  .note .clip.auto.portrait{max-width:340px;margin:0 auto}
   .note .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
   .note .clip-none b{color:var(--text)}
   .note .clip-none code{color:var(--accent)}
@@ -578,7 +581,8 @@
       <span class="sn-title">Pinned clip · the mastery walkthrough</span>
       <div class="clip" id="clip-mastery-slot"><p class="clip-none">Checking for the clip…</p></div>
       <ul>
-        <li><b>Watch it once before the session, not during one.</b> The five steps above are the same thing in writing; the clip is for when the words stop lining up with a live chart.</li>
+        <li><b>Sixty-five seconds, start to finish.</b> Short enough to run before every session — and the five steps above are the same method in writing, for when a word needs looking up.</li>
+        <li><b>It is carried here, not streamed.</b> Shot vertically for a phone (720×1280), H.264 + AAC, 3.3 MB, and served from this repository — so it plays whether or not the network likes Instagram or YouTube.</li>
         <li><b>Keep the board open beside it.</b> Whatever it marks, mark it on your own chart in the same order — draw, sweep, retrace, shift, ticket — and then journal it in the <a href="#journal">JOURNAL tab</a>.</li>
       </ul>
       <div class="fixes">
@@ -712,8 +716,12 @@
   function player(len) {
     var v = document.createElement('video');
     v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+    slot.classList.add('auto');
     slot.innerHTML = '';
     slot.appendChild(v);
+    v.addEventListener('loadedmetadata', function () {
+      slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
+    });
     v.addEventListener('error', function () { slot.innerHTML = '<p class="clip-none"><b>That file would not play.</b> '
       + 'It needs to be a real MP4 (H.264 + AAC) at <code>' + SRC + '</code>.</p>'; });
     if (len) {
@@ -735,7 +743,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=151"></script>
-<script src="assets/js/journal.js?v=151"></script>
+<script src="assets/js/journal-pdf.js?v=152"></script>
+<script src="assets/js/journal.js?v=152"></script>
 </body>
 </html>
