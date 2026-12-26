@@ -256,14 +256,19 @@ watchdog.unref && 0;
 
   console.log("\nthe real page");
   // Second pass: load mastery.html as it is committed, with its own tab script, and drive it.
-  const real = new JSDOM(fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8"),
-    { url: SITE + "mastery.html#journal", runScripts: "dangerously", pretendToBeVisual: true });
+  const masteryHtml = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+  const stubInto = (w) => {
+    w.indexedDB = fakeIDB.indexedDB || new fakeIDB.IDBFactory();
+    w.SMC_JOURNAL_PDF = PDF;
+    w.jspdf = { jsPDF: jsPDF };
+    w.URL.createObjectURL = () => "blob:fake"; w.URL.revokeObjectURL = () => { };
+    w.fetch = win.fetch;
+  };
+  // beforeParse: the page's own inline scripts run while the document is parsed, so the
+  // stubs have to be in place before that, not after.
+  const real = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html#journal", runScripts: "dangerously", pretendToBeVisual: true, beforeParse: stubInto });
   const rw = real.window;
-  rw.indexedDB = fakeIDB.indexedDB || new fakeIDB.IDBFactory();
-  rw.SMC_JOURNAL_PDF = PDF;
-  rw.jspdf = { jsPDF: jsPDF };
-  rw.URL.createObjectURL = () => "blob:fake"; rw.URL.revokeObjectURL = () => { };
-  rw.fetch = win.fetch;
   rw.eval(code("assets/js/journal.js"));
   await sleep(800);
   const rd = rw.document;
@@ -279,6 +284,24 @@ watchdog.unref && 0;
   check("no key or token written into the shipped files",
     !fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8").includes("gsk_")
     && !fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8").includes("ghp_"));
+  check("the clip slot says so while the file is missing",
+    /not in the repository yet/.test(rd.getElementById("clip-mastery-slot").textContent),
+    rd.getElementById("clip-mastery-slot").textContent.trim().slice(0, 46));
+
+  console.log("\nthe clip, once it is uploaded");
+  // Same page, but now HEAD answers for videos/mastery.mp4, as it will after the upload.
+  const clipUp = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse: (w) => { stubInto(w); w.fetch = (u, o) => (String(u).includes("videos/mastery.mp4")
+        ? Promise.resolve({ ok: true, status: 200, headers: { get: (h) => (String(h).toLowerCase() === "content-length" ? "18400000" : null) } })
+        : win.fetch(u, o)); } });
+  const up = clipUp.window;
+  await sleep(500);
+  const v = up.window.document.querySelector("#clip-mastery-slot video");
+  check("the frame becomes a player", !!v);
+  check("pointed at videos/mastery.mp4", !!v && /videos\/mastery\.mp4$/.test(v.getAttribute("src")), v && v.getAttribute("src"));
+  check("preloading metadata only", !!v && v.getAttribute("preload") === "metadata", v && v.getAttribute("preload"));
+  check("and the player has its controls", !!v && v.controls === true);
 
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");

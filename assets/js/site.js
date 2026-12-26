@@ -507,6 +507,7 @@ const CASES = [
  * For a case study use its path, for example "cases/usdjpy-confirmation-entry.html".
  */
 const VIDEOS = {
+  "mastery.html": ["videos/mastery.mp4"],
   "structure-entries.html": [
     "https://youtu.be/Pd9ASRCHWmQ",
     "https://youtu.be/ygleB1CLhUE",
@@ -977,7 +978,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "150" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "151" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";

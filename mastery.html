@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=150"></script>
+<script src="assets/js/gate.js?v=151"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -74,6 +74,10 @@
   /* Site plumbing, added: the pinned clip's player and its links, sized for the sticky note. */
   .note .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
   .note .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .note .clip video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0e14;object-fit:contain}
+  .note .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .note .clip-none b{color:var(--text)}
+  .note .clip-none code{color:var(--accent)}
   .note a{color:#1d1a10;text-decoration:underline;text-underline-offset:2px}
   .note a:hover{color:#000}
 
@@ -567,6 +571,22 @@
       </div>
     </div>
 
+    <!-- Site plumbing, added: the mastery clip. It plays videos/mastery.mp4 in the page's own
+         frame, the way the site's other local clips play. The file is checked first, so an
+         upload that has not landed yet reads as an instruction instead of a broken player. -->
+    <div class="note" id="clip-mastery" role="note" aria-label="Pinned clip: the mastery walkthrough">
+      <span class="sn-title">Pinned clip · the mastery walkthrough</span>
+      <div class="clip" id="clip-mastery-slot"><p class="clip-none">Checking for the clip…</p></div>
+      <ul>
+        <li><b>Watch it once before the session, not during one.</b> The five steps above are the same thing in writing; the clip is for when the words stop lining up with a live chart.</li>
+        <li><b>Keep the board open beside it.</b> Whatever it marks, mark it on your own chart in the same order — draw, sweep, retrace, shift, ticket — and then journal it in the <a href="#journal">JOURNAL tab</a>.</li>
+      </ul>
+      <div class="fixes">
+        <p><span>Where the file lives</span><code>videos/mastery.mp4</code> in this repository, committed like the other local clips, and served straight from the site. It is also listed in <code>VIDEOS</code> in <code>assets/js/site.js</code> under <code>"mastery.html"</code>, so the site's own video machinery knows about it.</p>
+        <p><span>What it costs the page</span>Nothing until you press play: <code>preload="metadata"</code> pulls only the duration and the poster, not the file.</p>
+      </div>
+    </div>
+
     <div class="note tilt-r" role="note" aria-label="Pinned clip: entries and exits, by JeaFx — YouTube and the Drive copy">
       <span class="sn-title">Pinned clip · entries and exits</span>
       <p><b>“If Your Win Rate Sucks, Watch This Before Your Next Trade”</b> — JeaFx on YouTube, 26:29. Analysis is only one part of trading: the entries and the exits are where the money is made, and a bad win rate is usually their problem, not the analysis’s.</p>
@@ -675,10 +695,47 @@
   if (!document.querySelector('.tab.show')) show('mastery');
 </script>
 
+<script>
+/* Site plumbing, added: the mastery clip slot. HEAD the file, then either the player or a
+   note saying where the file goes. Drop videos/mastery.mp4 into the repository and this
+   becomes a player on the next Pages build — no code change needed. */
+(function () {
+  var slot = document.getElementById('clip-mastery-slot');
+  if (!slot) return;
+  var SRC = 'videos/mastery.mp4';
+  var TITLE = 'MASTERY — the strategy, step by step';
+  function missing() {
+    slot.innerHTML = '<p class="clip-none"><b>The clip is not in the repository yet.</b> '
+      + 'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
+      + 'and it plays in this frame on the next build. Nothing else needs changing.</p>';
+  }
+  function player(len) {
+    var v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+    slot.innerHTML = '';
+    slot.appendChild(v);
+    v.addEventListener('error', function () { slot.innerHTML = '<p class="clip-none"><b>That file would not play.</b> '
+      + 'It needs to be a real MP4 (H.264 + AAC) at <code>' + SRC + '</code>.</p>'; });
+    if (len) {
+      var cap = document.createElement('p');
+      cap.className = 'clip-none';
+      cap.style.marginTop = '10px';
+      cap.textContent = Math.round(len / 1024 / 1024) + ' MB, served from this site.';
+      slot.parentNode.insertBefore(cap, slot.nextSibling);
+    }
+  }
+  fetch(SRC, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) return missing();
+    var len = r.headers && r.headers.get ? parseInt(r.headers.get('content-length'), 10) : 0;
+    player(isFinite(len) ? len : 0);
+  }).catch(missing);
+})();
+</script>
+
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=150"></script>
-<script src="assets/js/journal.js?v=150"></script>
+<script src="assets/js/journal-pdf.js?v=151"></script>
+<script src="assets/js/journal.js?v=151"></script>
 </body>
 </html>
