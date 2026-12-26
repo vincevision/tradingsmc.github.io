@@ -81,6 +81,7 @@
   .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
   .clip-none b{color:var(--text)}
   .clip-none code{color:var(--accent)}
+  .clip-none a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
   /* Site plumbing, added: the frame used to live only inside .note; the swing clip sits in a
      step, so the rules above were widened and these give it a heading and a caption in there. */
   .step .add .clip.auto{margin-top:4px}
@@ -322,6 +323,8 @@
              data-clip="videos/INTERNAL AND SWING STRUCTURE.mp4"
              data-clip-title="Swing structure and internal structure &mdash; which pullback is a new leg and which is noise"><p class="clip-none">Loading the clip&hellip;</p></div>
         <p class="clip-len" hidden></p>
+        <p class="small"><a href="videos/INTERNAL AND SWING STRUCTURE.mp4">Open the clip file</a> — <code>videos/INTERNAL AND SWING STRUCTURE.mp4</code>, served from this repository.</p>
+      <p class="small"><a href="videos/mastery.mp4">Open the clip file</a> — <code>videos/mastery.mp4</code>, served from this repository.</p>
         <ul>
           <li><b>Fifty-five seconds, same shape as the walkthrough.</b> Shot vertically for a phone (720&times;1280), H.264 + AAC,
           about 3.1&nbsp;MB, fast-start, and served straight from this repository &mdash; it plays whether or not the network
@@ -629,6 +632,7 @@
       <div class="clip" id="clip-mastery-slot" data-clip="videos/mastery.mp4"
            data-clip-title="MASTERY — the strategy, step by step"><p class="clip-none">Loading the clip…</p></div>
       <p class="clip-len" hidden></p>
+      <p class="small"><a href="videos/mastery.mp4">Open the clip file</a> — <code>videos/mastery.mp4</code>, served from this repository.</p>
       <ul>
         <li><b>Sixty-five seconds, start to finish.</b> Short enough to run before every session — and the five steps above are the same method in writing, for when a word needs looking up.</li>
         <li><b>It is carried here, not streamed.</b> Shot vertically for a phone (720×1280), H.264 + AAC, 3.3 MB, and served from this repository — so it plays whether or not the network likes Instagram or YouTube.</li>
@@ -763,23 +767,46 @@
 
     function none(head, tail) {
       slot.className = 'clip';
-      slot.innerHTML = '<p class="clip-none"><b>' + head + '</b> ' + tail + '</p>';
+      slot.innerHTML = '<p class="clip-none"><b>' + head + '</b> ' + tail
+        + ' <a href="' + SRC + '">Open the clip file directly</a>.</p>';
       if (CAP) CAP.hidden = true;
     }
+    /* Never assert "not uploaded" from a failed load: a failed load only says this browser could
+       not get the file. The three cases are kept apart, and all three carry a direct link. */
     function missing() {
-      none('The clip is not in the repository yet.',
-        'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
-        + 'and it plays in this frame on the next build. Nothing else needs changing.');
+      none('This browser could not reach the clip at that address.',
+        'If the file is not in the repository, put it at <code>' + SRC + '</code> — upload it through GitHub, '
+        + 'or commit it with git — and it plays in this frame on the next build. If it is, this is a network '
+        + 'or cache problem, not a missing file: the address above is the one to try by hand.');
     }
     function undecodable() {
-      none('That file is there but this browser would not play it.',
-        'Browsers need <code>H.264 + AAC</code> in an MP4 — re-export it and replace '
-        + '<code>' + SRC + '</code>.');
+      none('The file is reachable but this browser would not play it.',
+        'Browsers need <code>H.264 + AAC</code> in an MP4 — re-export it and replace <code>' + SRC + '</code>.');
     }
+    function unsupported() {
+      none('This browser does not decode MP4 at all.',
+        'Nothing is wrong with the clip; the player here has no H.264. Open the file and it will play in '
+        + 'a normal browser.');
+    }
+    function cannotAsk() {
+      none('This browser would not play the clip, and would not say why.',
+        'The player failed and the page could not even ask the server about the file, so the cause is '
+        + 'the network or the browser, not the repository. The address above is the one to try by hand.');
+    }
+    /* Which of the three it is, in the order the evidence supports: ask the server about the file
+       first, then ask the browser about the codec. Only a HEAD that comes back empty-handed is
+       allowed to talk about a missing file, and every branch leaves a direct link. */
     function diagnose() {
-      fetch(SRC, { method: 'HEAD' }).then(function (r) { r.ok ? undecodable() : missing(); }).catch(undecodable);
+      var noCodec = v.canPlayType && v.canPlayType('video/mp4') === '';
+      fetch(SRC, { method: 'HEAD' }).then(function (r) {
+        if (!r.ok) { missing(); return; }
+        if (noCodec) { unsupported(); return; }
+        undecodable();
+      }).catch(function () {
+        if (noCodec) { unsupported(); return; }
+        cannotAsk();
+      });
     }
-
     var v = document.createElement('video');
     v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
     v.addEventListener('error', diagnose);

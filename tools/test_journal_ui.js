@@ -320,15 +320,19 @@ watchdog.unref && 0;
   check("the player is on the page at once, no probe first", !!rv);
   rv.dispatchEvent(new rw.Event("error"));
   await sleep(200);
-  check("a failed video with no file behind it reads as not uploaded",
-    /not in the repository yet/.test(rd.getElementById("clip-mastery-slot").textContent),
-    rd.getElementById("clip-mastery-slot").textContent.trim().slice(0, 46));
+  check("a failed video with no file behind it reads as unreachable, not as absent",
+    /could not reach the clip at that address/.test(rd.getElementById("clip-mastery-slot").textContent)
+      && /If the file is not in the repository/.test(rd.getElementById("clip-mastery-slot").textContent),
+    rd.getElementById("clip-mastery-slot").textContent.trim().slice(0, 52));
+  check("and it still hands the reader the address to try by hand",
+    !!rd.querySelector('#clip-mastery-slot a[href^="videos/mastery.mp4"]'));
 
   console.log("\nthe clip, once it is uploaded");
   // Same page, but now HEAD answers for videos/mastery.mp4, as it will after the upload.
   const clipUp = new JSDOM(masteryHtml,
     { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true,
-      beforeParse: (w) => { stubInto(w); w.fetch = (u, o) => (/\.mp4$/.test(String(u))
+      beforeParse: (w) => { stubInto(w); w.HTMLMediaElement.prototype.canPlayType = () => "maybe";
+        w.fetch = (u, o) => (/\.mp4$/.test(String(u))
         ? Promise.resolve({ ok: true, status: 200, headers: { get: (h) => (String(h).toLowerCase() === "content-length" ? "18400000" : null) } })
         : win.fetch(u, o)); } });
   const up = clipUp.window;
@@ -381,14 +385,33 @@ watchdog.unref && 0;
       && /55 s, 720×1280/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
   sw.dispatchEvent(new up.window.Event("error"));
   await sleep(200);
-  check("the second slot diagnoses the same way when its file will not decode",
-    /would not play it/.test(up.window.document.getElementById("clip-swing-slot").textContent),
-    up.window.document.getElementById("clip-swing-slot").textContent.trim().slice(0, 44));
+  check("a slot whose file answers 200 blames the file, not the upload",
+    /reachable but this browser would not play it/.test(up.window.document.getElementById("clip-swing-slot").textContent)
+      && !/could not reach the clip/.test(up.window.document.getElementById("clip-swing-slot").textContent),
+    up.window.document.getElementById("clip-swing-slot").textContent.trim().slice(0, 48));
+  check("and the frame keeps a plain link to the file, for a reader with no JavaScript",
+    !!up.window.document.querySelector('#clip-swing-slot + .clip-len + p a[href="videos/INTERNAL AND SWING STRUCTURE.mp4"]'));
+  // a browser with no MP4 decoder at all must not be told the repository is short a file
+  const noCodec = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse: (w) => { stubInto(w); w.HTMLMediaElement.prototype.canPlayType = () => "";
+        w.fetch = (u, o) => (/\.mp4$/.test(String(u))
+          ? Promise.resolve({ ok: true, status: 200, headers: { get: () => null } }) : win.fetch(u, o)); } });
+  const nc = noCodec.window;
+  await sleep(400);
+  const ncv = nc.document.querySelector("#clip-swing-slot video");
+  ncv.dispatchEvent(new nc.Event("error"));
+  await sleep(200);
+  check("a browser that cannot decode MP4 is told that, not that the clip is missing",
+    /does not decode MP4 at all/.test(nc.document.getElementById("clip-swing-slot").textContent)
+      && !/could not reach the clip|not in the repository/.test(nc.document.getElementById("clip-swing-slot").textContent),
+    nc.document.getElementById("clip-swing-slot").textContent.trim().slice(0, 42));
   const slot2 = clipUp.window.document.getElementById("clip-mastery-slot");
+  check("the mastery slot holds a player before any diagnosis", !!v);
   v.dispatchEvent(new up.window.Event("error"));
   await sleep(200);
   check("a file that will not decode is reported as a codec problem, not a missing upload",
-    /would not play it/.test(slot2.textContent) && !/not in the repository yet/.test(slot2.textContent),
+    /reachable but this browser would not play it/.test(slot2.textContent),
     slot2.textContent.trim().slice(0, 50));
 
   console.log("\nkey assembly");
