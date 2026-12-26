@@ -328,7 +328,7 @@ watchdog.unref && 0;
   // Same page, but now HEAD answers for videos/mastery.mp4, as it will after the upload.
   const clipUp = new JSDOM(masteryHtml,
     { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true,
-      beforeParse: (w) => { stubInto(w); w.fetch = (u, o) => (String(u).includes("videos/mastery.mp4")
+      beforeParse: (w) => { stubInto(w); w.fetch = (u, o) => (/\.mp4$/.test(String(u))
         ? Promise.resolve({ ok: true, status: 200, headers: { get: (h) => (String(h).toLowerCase() === "content-length" ? "18400000" : null) } })
         : win.fetch(u, o)); } });
   const up = clipUp.window;
@@ -346,6 +346,44 @@ watchdog.unref && 0;
   check("and the player has its controls", !!v && v.controls === true);
 
   // the file exists but a browser refuses it: the note must blame the codec, not the upload
+
+  // the second clip: swing structure and internal structure, pinned inside Step 2
+  const SWING = "videos/INTERNAL AND SWING STRUCTURE.mp4";
+  const sw = up.window.document.querySelector("#clip-swing-slot video");
+  check("both clips get a player from one loader",
+    !!up.window.document.querySelector("#clip-mastery-slot video") && !!sw,
+    up.window.document.querySelectorAll("[data-clip] video").length + " players");
+  check("the swing clip is pointed at the file as uploaded, spaces and all",
+    !!sw && sw.getAttribute("src") === SWING, sw && sw.getAttribute("src"));
+  check("the swing file is really in the repository too",
+    fs.existsSync(path.join(ROOT, SWING)) ? Math.round(fs.statSync(path.join(ROOT, SWING)).size / 1024) + " KB" : "",
+    fs.existsSync(path.join(ROOT, SWING)) ? (Math.round(fs.statSync(path.join(ROOT, SWING)).size / 1024) + " KB") : "absent");
+  check("and it is an MP4 the browsers here will play",
+    fs.readFileSync(path.join(ROOT, SWING)).slice(4, 8).toString("latin1") === "ftyp"
+      && /avc1|mp4a/.test(fs.readFileSync(path.join(ROOT, SWING)).slice(0, 4096).toString("latin1")));
+  check("it is pinned under the trend-timeframe rule, inside Step 2",
+    masteryHtml.indexOf("clip-swing-slot") > masteryHtml.indexOf("The trend timeframe is where the zone is made")
+      && masteryHtml.indexOf("clip-swing-slot") < masteryHtml.indexOf('class="num">3<'));
+  check("the note ties it to the swing point, not to a price",
+    /which move is the swing, and which one is only internal structure/.test(masteryHtml)
+      && /A body close through it has, and the zone is retired with it/.test(masteryHtml));
+  check("and it points at the two tests instead of inventing a third",
+    /keeps the zone <i>live<\/i> while the swing holds/.test(masteryHtml)
+      && /entry timeframe decides whether the <i>trigger<\/i> is ready/.test(masteryHtml));
+  check("each slot has a caption to write the real length into",
+    !!up.window.document.querySelector("#clip-swing-slot + .clip-len")
+      && !!up.window.document.querySelector("#clip-mastery-slot + .clip-len"));
+  check("site.js knows about both clips",
+    new RegExp('"mastery.html": \\[\\"videos/mastery.mp4", "' + SWING.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"')
+      .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
+  check("videos/readme.md lists the new clip with its real specs",
+    /INTERNAL AND SWING STRUCTURE\.mp4/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8"))
+      && /55 s, 720×1280/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
+  sw.dispatchEvent(new up.window.Event("error"));
+  await sleep(200);
+  check("the second slot diagnoses the same way when its file will not decode",
+    /would not play it/.test(up.window.document.getElementById("clip-swing-slot").textContent),
+    up.window.document.getElementById("clip-swing-slot").textContent.trim().slice(0, 44));
   const slot2 = clipUp.window.document.getElementById("clip-mastery-slot");
   v.dispatchEvent(new up.window.Event("error"));
   await sleep(200);
