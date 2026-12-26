@@ -292,7 +292,11 @@ watchdog.unref && 0;
   check("no key or token written into the shipped files",
     !fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8").includes("gsk_")
     && !fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8").includes("ghp_"));
-  check("the clip slot says so while the file is missing",
+  const rv = rd.querySelector("#clip-mastery-slot video");
+  check("the player is on the page at once, no probe first", !!rv);
+  rv.dispatchEvent(new rw.Event("error"));
+  await sleep(200);
+  check("a failed video with no file behind it reads as not uploaded",
     /not in the repository yet/.test(rd.getElementById("clip-mastery-slot").textContent),
     rd.getElementById("clip-mastery-slot").textContent.trim().slice(0, 46));
 
@@ -316,6 +320,14 @@ watchdog.unref && 0;
   check("pointed at videos/mastery.mp4", !!v && /videos\/mastery\.mp4$/.test(v.getAttribute("src")), v && v.getAttribute("src"));
   check("preloading metadata only", !!v && v.getAttribute("preload") === "metadata", v && v.getAttribute("preload"));
   check("and the player has its controls", !!v && v.controls === true);
+
+  // the file exists but a browser refuses it: the note must blame the codec, not the upload
+  const slot2 = clipUp.window.document.getElementById("clip-mastery-slot");
+  v.dispatchEvent(new up.window.Event("error"));
+  await sleep(200);
+  check("a file that will not decode is reported as a codec problem, not a missing upload",
+    /would not play it/.test(slot2.textContent) && !/not in the repository yet/.test(slot2.textContent),
+    slot2.textContent.trim().slice(0, 50));
 
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
