@@ -148,7 +148,7 @@
     },
     {
       id: "sweep", n: 2, title: "The sweep with the trend", tf: "1H / 15M",
-      rule: "Sweeps of lows and highs moving with the trend: smart money collecting.",
+      rule: "Sweeps of lows and highs moving with the trend: smart money collecting. A sweep, then a shift and a break, is what makes the zone; the pullbacks inside that range are internal structure while the swing point holds.",
       ask: "Snapshot showing the swept low or high and the swing it came from.",
       checks: ["The sweep moved with the trend, not against it", "The strong point that caused the break is marked"]
     },
@@ -368,7 +368,7 @@
       "",
       "THE HOUSE RULES THESE PAGES TEACH, IN ORDER:",
       "1. High timeframe: name where price is drawn (old highs and lows, FVGs, untouched HTF supply or demand). No draw, no trade.",
-      "2. Trend timeframe: mark the swings, name the strong point that caused the break and the weak points that are targets. Sweeps must move WITH the trend.",
+      "2. Trend timeframe: mark the swings, name the strong point that caused the break and the weak points that are targets. Sweeps must move WITH the trend, and a valid setup moves with the major trend. A sweep, then a shift and a break, is what gives the zone to trade; every pullback inside that range after it is internal structure, not a new leg, while the swing point holds, so treat the zone as live unless the snapshot shows that swing broken by a body close. Entering before the sweep and the shift is the trap this rule exists to avoid.",
       "3. The tap of the order block is not an entry. The confirmation lives one rung below the zone that hosts the tap.",
       "4. The house entry is confirmation: sweep, shift, retrace into the shift's zone, SECOND sweep, second shift, then the entry. A single sweep and shift is the aggressive model, a different failure rate.",
       "5. A break of structure is a body close through the swing. A wick through it is a sweep, not a break.",

@@ -169,6 +169,11 @@ watchdog.unref && 0;
   check("a beat can be marked met", step.querySelector('[data-met="yes"]').className.includes("on"));
   check("and another marked not met", d.querySelector('[data-step="draw"] [data-met="no"]').className.includes("on"));
   check("mistake tags toggle", d.querySelector('[data-mistake="no second sweep"]').className.includes("on"));
+  check("the sweep card states what the trend timeframe produces",
+    /sweep, then a shift and a break, is what makes the zone/i.test(d.querySelector('[data-step="sweep"] .jr-rule').textContent),
+    d.querySelector('[data-step="sweep"] .jr-rule').textContent.slice(-58));
+  check("and says the pullbacks inside it are internal structure",
+    /internal structure while the swing point holds/i.test(d.querySelector('[data-step="sweep"] .jr-rule').textContent));
 
   console.log("\npdf");
   clickId("jr-pdf");
@@ -238,6 +243,9 @@ watchdog.unref && 0;
   check("carrying the house rules", body && /THE HOUSE RULES/.test(JSON.stringify(body.messages)) && /1:2 floor/.test(JSON.stringify(body.messages)));
   check("and the ticket, not just the pictures", body && /risk:reward 1:3.71/.test(JSON.stringify(body.messages)));
   check("and the three rungs with the one-below rule spelled out", body && /one rung below the zone that hosts the tap/.test(JSON.stringify(body.messages)));
+  check("and the trend zone rule the model has to apply",
+    body && /internal structure, not a new leg/.test(JSON.stringify(body.messages))
+      && /Entering before the sweep and the shift is the trap/.test(JSON.stringify(body.messages)));
   const imgCount = body ? (JSON.stringify(body.messages).match(/"image_url":\{/g) || []).length : 0;
   check("exactly one image per attached beat", imgCount === 1, imgCount + " images");
   const review = d.querySelector(".jr-review");
@@ -285,6 +293,22 @@ watchdog.unref && 0;
   check("the app mounted inside the real section", !!rd.querySelector("#journal .jr-bar") && rd.querySelectorAll("#journal .jr-step").length === 6);
   check("the strategy tab is untouched, reference boards and all", /Reference setups · the two boards/.test(rd.getElementById("mastery").textContent)
     && /Pinned reference 1/.test(rd.getElementById("mastery").textContent));
+  // the trend-timeframe rule, pinned where the trend timeframe is named
+  const tzone = (masteryHtml.match(/<span class="add-t">The trend timeframe is where the zone is made<\/span>([\s\S]*?)<\/div>/) || [])[1] || "";
+  check("the trend timeframe section is on the page", !!tzone);
+  check("it says a sweep, a shift and a break give the zone",
+    /A sweep, then a shift, then a break/.test(tzone) && /the zone we will be trading/.test(tzone));
+  check("it says the pullbacks are internal structure while the swing holds",
+    /any pullback into that range is just/.test(tzone) && /internal structure/.test(tzone)
+      && /as long as price does not break the swing point/.test(tzone));
+  check("it says a valid setup moves with the major trend", /moves with the major trend/.test(tzone));
+  check("it says to wait for the sweep and the shift so you are not trapped",
+    /Always wait for the liquidity sweep and the shift/.test(tzone) && /keeps you out of the trap/.test(tzone));
+  check("and it is inside step 2, not floating at the end of the page",
+    masteryHtml.indexOf("The trend timeframe is where the zone is made") > masteryHtml.indexOf("Drop down and mark the trend")
+      && masteryHtml.indexOf("The trend timeframe is where the zone is made") < masteryHtml.indexOf('class="num">3<'));
+  check("the ladder note carries the short version of it",
+    /What the trend rung is for/.test(masteryHtml) && /The trend rung says the zone is live/.test(masteryHtml));
   check("the tab widens for the form and hands the measure back", rd.querySelector("main").className.includes("jr-wide"));
   rd.querySelector('nav button[data-tab="mastery"]').dispatchEvent(new rw.MouseEvent("click", { bubbles: true }));
   await sleep(120);
