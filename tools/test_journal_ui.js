@@ -1,0 +1,329 @@
+/* Node-only integration test for the journal tab. Not loaded by the site.
+
+   It mounts mastery.html's journal markup in jsdom, loads the real assets/js/journal-pdf.js
+   and assets/js/journal.js, fakes IndexedDB and fetch (the fetch fake serves the real
+   repository files, so the site-key assembly is exercised too), then drives the page the
+   way a trader does: fill the ticket, build the PDF, publish it to GitHub.
+
+     npm install --no-save jsdom fake-indexeddb          # once, anywhere
+     NODE_PATH=/path/to/node_modules node tools/test_journal_ui.js
+
+   Exit code 0 means every check passed. */
+const fs = require("fs");
+const path = require("path");
+const { JSDOM } = require("jsdom");
+const fakeIDB = require("fake-indexeddb");
+
+const ROOT = path.resolve(__dirname, "..");
+const PDF = require(path.join(ROOT, "assets/js/journal-pdf.js"));
+const { jsPDF } = require(path.join(ROOT, "assets/vendor/jspdf.umd.min.js"));
+
+const SITE = "https://vincevision.github.io/tradingsmc.github.io/";
+const reads = { github: [], lazy: [], groq: [], wall: 0 };
+// a 48x28 JPEG of invented candles, so the snapshot path is exercised without a fixture file
+const JPEG = "data:image/jpeg;base64," + "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAcADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwTTNC1HU4GmsbfzYlbYTvVecA45I9RWbXpfw0/wCQFP8A9fLf+gpWl4e0nTpfhPLeS6faPdi0umE7QqXyDJg7sZyMDH0p0qjnOUX0Hn7o5Rg8LibOTquz20floeRVta34W1nRLVLnVLPyIXcRhvNRssQTjCknoDVu98LfZfDa6r9s3Zijk8rysfeI4zntn0r1L4oIsmn6Kkiq6NqsKsrDIIIfIIq41Iyi5R6HnZo8Vl+PwmDnFL23fXTSzVn67nhFFek694btdS17RdNtFhsftPn7pIoR/CoYZAxnp6965bxt4c/4RjVYrL7V9q8yETb/AC9mMswxjJ/u/rRSqe0gpo7sx9ngMe8unO9RJPZ7NfcdD8PdQs7XRZkuru3hc3DMFkkVSRtXnBNY1j421Gy8MtocUFobRopIi7I2/Dlied2M/MccVy9FKFJQlKXc2zGtDMcPRw9eCapbevc9B1fULOTwDHbpd27XAt4F8oSKWyCmRjOeMGqd745v/EF1plvqUdlDbw3sU5eNWXGDjkliMYJriqKVOioRcU9y8wxMMwxNHFVYLmpJKPyd/wAT0TxT4iTT9W0fUdKmtLqa2875d+9RuULztOehPftXJ+KPEF14k1CO8vo4I5UiEQEKkDAJPcnn5jWPRVUqfs4KCMcxnDH414+cEptJfJK1j//Z";
+
+const HTML = `<!doctype html><html><head><meta charset="utf-8"></head><body>
+<nav><button data-tab="mastery" class="mastery">MASTERY</button><button data-tab="journal" class="jr-jnav">JOURNAL</button></nav>
+<main>
+<section id="mastery" class="tab"></section>
+<section id="journal" class="tab show"><div id="journal-app" class="jr"></div></section>
+</main>
+<script>
+  const btns=document.querySelectorAll('nav button[data-tab]');const tabs=document.querySelectorAll('.tab');
+  function show(id){tabs.forEach(t=>t.classList.toggle('show',t.id===id));btns.forEach(b=>b.classList.toggle('active',b.dataset.tab===id));history.replaceState(null,'','#'+id);}
+  btns.forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+</script>
+</body></html>`;
+
+const dom = new JSDOM(HTML, { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true });
+const win = dom.window;
+win.indexedDB = fakeIDB.indexedDB || new fakeIDB.IDBFactory();
+win.SMC_JOURNAL_PDF = PDF;
+win.jspdf = { jsPDF: jsPDF };
+win.URL.createObjectURL = () => "blob:fake";
+win.URL.revokeObjectURL = () => { };
+win.localStorage.setItem("smc-j-token", "ghp_test_token_for_the_harness");
+
+win.fetch = function (url, opts) {
+  opts = opts || {};
+  const u = String(url);
+  const json = (obj, code) => Promise.resolve({
+    ok: !code || code < 400, status: code || 200,
+    json: () => Promise.resolve(obj), text: () => Promise.resolve(JSON.stringify(obj))
+  });
+  const file = (rel) => {
+    const p = path.join(ROOT, rel);
+    return Promise.resolve({ ok: fs.existsSync(p), status: fs.existsSync(p) ? 200 : 404, text: () => Promise.resolve(fs.existsSync(p) ? fs.readFileSync(p, "utf8") : "") });
+  };
+  if (u.includes("assets/chat/knowledge.json")) { reads.lazy.push(u); return file("assets/chat/knowledge.json"); }
+  if (u.includes("assets/js/chat.js")) { reads.lazy.push(u); return file("assets/js/chat.js"); }
+  if (u.includes("assets/js/site.js")) { reads.lazy.push(u); return file("assets/js/site.js"); }
+  if (u.includes("assets/css/style.css")) { reads.lazy.push(u); return file("assets/css/style.css"); }
+  if (u.includes("api.groq.com")) {
+    reads.groq.push(JSON.parse(opts.body));
+    return json({ choices: [{ message: { content: JSON.stringify({
+      grade: "A", one_line: "Every beat is present and in order; the only fault is the stop being nudged.",
+      earned: ["HTF draw named before the direction", "Second sweep taken inside the zone", "Shift is a body close"],
+      missing: ["Stop moved once while in drawdown"],
+      entry_audit: "Entry at the zone edge, 1:3.7 to the pool, above the 1:2 floor.",
+      next_time: "Put the partial at the first pool and leave the stop alone.",
+      lesson: "A shift after one sweep is a gamble; after the second it is a ticket."
+    }) } }] });
+  }
+  if (u.includes("api.github.com/user")) return json({ login: "vincevision" });
+  if (/\/contents\/pdf\//.test(u) && opts.method === "PUT") {
+    reads.github.push({ method: "PUT", url: u, body: JSON.parse(opts.body) });
+    return json({ content: { sha: "abc123", download_url: SITE + "pdf/x.pdf" }, commit: { html_url: SITE.replace(/\/$/, "") + "/commit/deadbeef" } });
+  }
+  if (/\/contents\/pdf($|\?)/.test(u)) {
+    reads.wall++;
+    return json([
+      { name: "2026-12-26-eur-usd-short-1h-15m.pdf", size: 71400, download_url: SITE + "pdf/a.pdf" },
+      { name: "README.md", size: 900, download_url: SITE + "pdf/README.md" }
+    ]);
+  }
+  if (/\/contents\/pdf\//.test(u)) return Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve(JSON.stringify({ message: "Not Found" })) });
+  if (/\/collaborators\//.test(u)) return json({ permission: "write" });
+  if (/\/repos\//.test(u)) return json({ full_name: "vincevision/tradingsmc.github.io", owner: { login: "vincevision" } });
+  return Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve("{}") });
+};
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let checks = 0;
+const fail = [];
+function check(name, cond, extra) {
+  checks++;
+  console.log((cond ? "  ok   " : "  FAIL ") + name + (extra ? "  [" + extra + "]" : ""));
+  if (!cond) fail.push(name);
+}
+function set(id, value) {
+  const el = win.document.getElementById(id);
+  if (!el) { check("field #" + id + " exists", false); return; }
+  el.value = value;
+  el.dispatchEvent(new win.Event("input", { bubbles: true }));
+  el.dispatchEvent(new win.Event("change", { bubbles: true }));
+}
+function clickId(id) {
+  const el = win.document.getElementById(id);
+  if (!el) { check("button #" + id + " exists", false); return false; }
+  el.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  return true;
+}
+
+const watchdog = setTimeout(() => { console.log("\nFAIL  the harness hung waiting on storage"); process.exit(3); }, 45000);
+watchdog.unref && 0;
+
+(async function main() {
+  const code = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8");
+  win.eval(code("assets/js/journal-pdf.js"));
+  win.eval("(function(){window.SMC_JOURNAL_PDF = this.SMC_JOURNAL_PDF || window.SMC_JOURNAL_PDF;})()");
+  win.eval(code("assets/js/journal.js"));
+  await sleep(700);
+
+  const d = win.document;
+  console.log("\nmount");
+  check("the app replaced its placeholder", !!d.querySelector(".jr-bar"), d.getElementById("journal-app").className);
+  check("six beats are rendered", d.querySelectorAll(".jr-step").length === 6, d.querySelectorAll(".jr-step").length + " cards");
+  check("every beat asks for a snapshot", d.querySelectorAll("[data-drop]").length === 6);
+  check("met / unclear / not met chips per beat", d.querySelectorAll("[data-met]").length === 18);
+  check("confirmation beat carries the two-sweep gate", /second sweep/i.test(d.querySelector('[data-step="confirm"]').textContent));
+
+  console.log("\nwall");
+  await sleep(250);
+  const wall = d.getElementById("jr-wall");
+  check("published folder read from the repository", reads.wall >= 1, "calls: " + reads.wall);
+  check("only the PDFs are listed", /eur-usd-short/.test(wall.textContent) && !/README\.md/.test(wall.textContent), wall.textContent.trim().slice(0, 60));
+
+  console.log("\nticket");
+  set("f-pair", "EUR/USD"); set("f-dir", "short"); set("f-model", "sweep");
+  set("f-entry", "1.4935"); set("f-stop", "1.4966"); set("f-target", "1.4820");
+  set("f-risk", "1"); set("f-bal", "5000");
+  set("f-outcome", "TP hit"); set("f-rr-out", "3.9");
+  set("f-bias", "Daily drawn to the unswept low at 1.4820.");
+  set("f-lesson", "The first shift was the raid; the second sweep made it tradeable.");
+  await sleep(50);
+  const math = d.getElementById("jr-rr").textContent;
+  check("risk : reward computed", /1 : 3\.71/.test(math), math.trim().slice(0, 60));
+  check("the 1:2 floor is reported as clear", /floor is clear/.test(math));
+  set("f-target", "1.4900");
+  await sleep(50);
+  check("an under-1:2 target is flagged", /under the 1:2 floor/.test(d.getElementById("jr-rr").textContent), d.getElementById("jr-rr").textContent.trim().slice(0, 60));
+  set("f-target", "1.4820");
+
+  console.log("\nbeats");
+  const step = d.querySelector('[data-step="confirm"]');
+  step.querySelector('[data-met="yes"]').dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  const cb = step.querySelector("[data-check]");
+  cb.checked = true; cb.dispatchEvent(new win.Event("change", { bubbles: true }));
+  step.querySelector("[data-note]").value = "Second sweep of the internal high, shift closed below 1.4928.";
+  step.querySelector("[data-note]").dispatchEvent(new win.Event("input", { bubbles: true }));
+  d.querySelector('[data-step="draw"]').querySelector('[data-met="no"]').dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  d.querySelector('[data-mistake="no second sweep"]').dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await sleep(60);
+  check("a beat can be marked met", step.querySelector('[data-met="yes"]').className.includes("on"));
+  check("and another marked not met", d.querySelector('[data-step="draw"] [data-met="no"]').className.includes("on"));
+  check("mistake tags toggle", d.querySelector('[data-mistake="no second sweep"]').className.includes("on"));
+
+  console.log("\npdf");
+  clickId("jr-pdf");
+  await sleep(900);
+  const out = d.querySelector(".jr-out").textContent;
+  const m = out.match(/([\w.\-]+\.pdf) · (\d+) KB/);
+  check("a PDF was built", !!m, out.trim());
+  check("named by date, market and direction", /^2026-\d\d-\d\d-eur-usd-short(-.*)?\.pdf$/.test(m ? m[1] : ""), m && m[1]);
+  check("size is screenshot-sized, not megabytes", m && +m[2] < 400, m && m[2] + " KB");
+  check("status reports it", /PDF ready/.test(d.getElementById("jr-status").textContent), d.getElementById("jr-status").textContent.trim());
+
+  console.log("\ngithub");
+  clickId("jr-pub");
+  await sleep(900);
+  const put = reads.github[0];
+  check("PUT sent to the contents API", !!put, reads.github.length + " calls");
+  check("into pdf/<file>.pdf", put && /\/contents\/pdf\/2026-.*eur-usd-short.*\.pdf$/.test(put.url), put && put.url.replace("https://api.github.com", ""));
+  check("the branch is main", put && put.body.branch === "main", put && put.body.branch);
+  check("base64 payload present", put && typeof put.body.content === "string" && put.body.content.length > 100, put && Math.round(put.body.content.length / 1024) + " KB b64");
+  check("commit message names the trade", put && /^Journal EUR\/USD 20/.test(put.body.message), put && put.body.message);
+  check("status says published", /Published · pdf\//.test(d.getElementById("jr-status").textContent), d.getElementById("jr-status").textContent.trim());
+  check("token stayed out of the file list", !fs.readFileSync(path.join(ROOT, "assets/js/journal.js"), "utf8").includes("ghp_"), "no literal token in journal.js");
+
+  console.log("\nstorage");
+  await sleep(400);
+  const dbs = await new Promise((res) => fakeIDB.indexedDB.open("smc-journal").onsuccess = (e) => res(e.target.result));
+  const recs = await new Promise((res) => {
+    const t = dbs.transaction("rec", "readonly").objectStore("rec").getAll();
+    t.onsuccess = () => res(t.result);
+  });
+  check("the journal is saved on the device", recs.length === 1, recs.length + " record(s)");
+  check("with its ticket", recs[0] && recs[0].entry === "1.4935" && recs[0].outcome === "TP hit");
+  check("with the beats and their notes", recs[0] && recs[0].steps.confirm.met === "yes" && recs[0] && recs[0].steps.draw.met === "no");
+  check("and the publish receipt", recs[0] && recs[0].gh && /pdf\//.test(recs[0].gh.path), recs[0] && recs[0].gh && recs[0].gh.path);
+  check("list shows it as published", /published/.test(d.getElementById("jr-list").textContent), d.getElementById("jr-list").textContent.replace(/\s+/g, " ").trim().slice(0, 70));
+
+  console.log("\nsnapshots");
+  const recId = recs[0].id;
+  await new Promise((res, rej) => {
+    const txn = dbs.transaction("shot", "readwrite");
+    txn.objectStore("shot").put({ id: recId + ":confirm", dataUrl: JPEG, w: 48, h: 28, bytes: 850, step: "confirm", made: Date.now() });
+    txn.oncomplete = res; txn.onabort = () => rej(txn.error || new Error("aborted"));
+  });
+  d.querySelector("#jr-list [data-open]").dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+  await sleep(400);
+  check("a stored snapshot comes back with the trade", !!d.querySelector('[data-step="confirm"] .jr-drop img'));
+  check("the dropzone shows its weight", /KB/.test(d.querySelector('[data-step="confirm"] .jr-dim').textContent), d.querySelector('[data-step="confirm"] .jr-dim').textContent);
+  check("beats with a picture are counted for the review", /1 of 6 beats have a snapshot/.test(d.getElementById("jr-ai").textContent), (d.getElementById("jr-ai").textContent.match(/\d+ of \d+/) || [])[0]);
+
+  console.log("\npdf with the picture");
+  clickId("jr-pdf");
+  await sleep(1200);
+  const out2 = d.querySelector(".jr-out").textContent;
+  const kbSize = +((out2.match(/· (\d+) KB/) || [0, 0])[1]);
+  check("the PDF carries the snapshot", kbSize > 1, out2.trim());
+  check("and stays small", kbSize < 400, kbSize + " KB");
+
+  console.log("\nthe review");
+  win.confirm = () => true;
+  clickId("jr-ai-go");
+  await sleep(900);
+  const body = reads.groq[0];
+  check("the model was called", !!body, reads.groq.length + " call(s)");
+  check("with a vision model", /vision|scout|maverick|llava|gemma/i.test(body ? body.model : ""), body && body.model);
+  check("carrying the house rules", body && /THE HOUSE RULES/.test(JSON.stringify(body.messages)) && /1:2 floor/.test(JSON.stringify(body.messages)));
+  check("and the ticket, not just the pictures", body && /risk:reward 1:3.71/.test(JSON.stringify(body.messages)));
+  const imgCount = body ? (JSON.stringify(body.messages).match(/"image_url":\{/g) || []).length : 0;
+  check("exactly one image per attached beat", imgCount === 1, imgCount + " images");
+  const review = d.querySelector(".jr-review");
+  check("the review renders on the page", !!review && /grade A/i.test(review.textContent), review && review.textContent.replace(/\s+/g, " ").slice(0, 40));
+  check("earned and missing are separated", review && review.querySelectorAll("ul").length === 2);
+  check("the lesson line made it through", review && /after the second it is a ticket/.test(review.textContent));
+  await sleep(400);
+  const rec2 = await new Promise((res) => {
+    const t = dbs.transaction("rec", "readonly").objectStore("rec").get(recId);
+    t.onsuccess = () => res(t.result);
+  });
+  check("the review is stored with the trade", rec2 && rec2.ai && rec2.ai.grade === "A" && rec2.ai.earned.length === 3);
+
+  console.log("\nlazy loading");
+  const masterySrc = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+  check("mastery.html never loads jsPDF itself", !/<script[^>]+jspdf/i.test(masterySrc), "no script tag for the 420 KB library");
+  check("journal.js is what pulls it in, on first build", /assets\/vendor\/jspdf\.umd\.min\.js/.test(fs.readFileSync(path.join(ROOT, "assets/js/journal.js"), "utf8")));
+  check("no script tag was injected once the library was already there",
+    !Array.from(d.querySelectorAll("script[src]")).some((s) => /jspdf/.test(s.src)), d.querySelectorAll("script[src]").length + " script tags");
+  check("the site files are read from the site's own folder",
+    reads.lazy.length >= 3 && reads.lazy.every((u) => u.startsWith(SITE + "assets/")), reads.lazy.map((u) => u.replace(SITE, "")).join(" , "));
+  check("every one of them carries the page's own cache-bust",
+    reads.lazy.every((u) => /[?&]v=\d+/.test(u)), reads.lazy.map((u) => u.split("/").pop()).join(" , "));
+
+  console.log("\nthe real page");
+  // Second pass: load mastery.html as it is committed, with its own tab script, and drive it.
+  const masteryHtml = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+  const stubInto = (w) => {
+    w.indexedDB = fakeIDB.indexedDB || new fakeIDB.IDBFactory();
+    w.SMC_JOURNAL_PDF = PDF;
+    w.jspdf = { jsPDF: jsPDF };
+    w.URL.createObjectURL = () => "blob:fake"; w.URL.revokeObjectURL = () => { };
+    w.fetch = win.fetch;
+  };
+  // beforeParse: the page's own inline scripts run while the document is parsed, so the
+  // stubs have to be in place before that, not after.
+  const real = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html#journal", runScripts: "dangerously", pretendToBeVisual: true, beforeParse: stubInto });
+  const rw = real.window;
+  rw.eval(code("assets/js/journal.js"));
+  await sleep(800);
+  const rd = rw.document;
+  check("the JOURNAL button is in the page's own nav", !!rd.querySelector('nav button[data-tab="journal"]'));
+  check("the journal tab is the one shown", rd.getElementById("journal").classList.contains("show") && !rd.getElementById("mastery").classList.contains("show"));
+  check("the app mounted inside the real section", !!rd.querySelector("#journal .jr-bar") && rd.querySelectorAll("#journal .jr-step").length === 6);
+  check("the strategy tab is untouched, reference boards and all", /Reference setups · the two boards/.test(rd.getElementById("mastery").textContent)
+    && /Pinned reference 1/.test(rd.getElementById("mastery").textContent));
+  check("the tab widens for the form and hands the measure back", rd.querySelector("main").className.includes("jr-wide"));
+  rd.querySelector('nav button[data-tab="mastery"]').dispatchEvent(new rw.MouseEvent("click", { bubbles: true }));
+  await sleep(120);
+  check("and narrows again on MASTERY", !rd.querySelector("main").className.includes("jr-wide"));
+  check("no key or token written into the shipped files",
+    !fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8").includes("gsk_")
+    && !fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8").includes("ghp_"));
+  check("the clip slot says so while the file is missing",
+    /not in the repository yet/.test(rd.getElementById("clip-mastery-slot").textContent),
+    rd.getElementById("clip-mastery-slot").textContent.trim().slice(0, 46));
+
+  console.log("\nthe clip, once it is uploaded");
+  // Same page, but now HEAD answers for videos/mastery.mp4, as it will after the upload.
+  const clipUp = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse: (w) => { stubInto(w); w.fetch = (u, o) => (String(u).includes("videos/mastery.mp4")
+        ? Promise.resolve({ ok: true, status: 200, headers: { get: (h) => (String(h).toLowerCase() === "content-length" ? "18400000" : null) } })
+        : win.fetch(u, o)); } });
+  const up = clipUp.window;
+  await sleep(500);
+  const mp4 = path.join(ROOT, "videos/mastery.mp4");
+  check("the clip is really in the repository", fs.existsSync(mp4), fs.existsSync(mp4) ? (Math.round(fs.statSync(mp4).size / 1024) + " KB") : "absent");
+  check("and it is an MP4, not a renamed something else", fs.existsSync(mp4) && fs.readFileSync(mp4).slice(4, 8).toString("latin1") === "ftyp");
+  check("videos/readme.md stopped calling it missing", !/not uploaded yet/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
+  const v = up.window.document.querySelector("#clip-mastery-slot video");
+  check("the frame becomes a player", !!v);
+  check("the frame adapts to the video's own shape", !!v && /(^| )auto( |$)/.test(up.window.document.getElementById("clip-mastery-slot").className),
+    up.window.document.getElementById("clip-mastery-slot").className);
+  check("pointed at videos/mastery.mp4", !!v && /videos\/mastery\.mp4$/.test(v.getAttribute("src")), v && v.getAttribute("src"));
+  check("preloading metadata only", !!v && v.getAttribute("preload") === "metadata", v && v.getAttribute("preload"));
+  check("and the player has its controls", !!v && v.controls === true);
+
+  console.log("\nkey assembly");
+  const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
+  const kb = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
+  const chat = fs.readFileSync(path.join(ROOT, "assets/js/chat.js"), "utf8");
+  const site = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+  const css = fs.readFileSync(path.join(ROOT, "assets/css/style.css"), "utf8");
+  const A = (JSON.stringify(kb.meta).match(/"r":"([^"]+)"/) || [])[1];
+  const B = (chat.match(/un\("([A-Za-z0-9+/=]+)"\)/) || [])[1];
+  const C = (css.match(/--chat-k:\s*"([^"]+)"/) || [])[1];
+  const D = (site.match(/window\.SMC_SITE\s*=\s*\{\s*k:\s*"([^"]+)"/) || [])[1];
+  const key = un(A) + un(B) + un(C) + un(D);
+  check("the four split parts still assemble", key.length > 40 && /^gsk_/.test(key), key.replace(/.(?=.{6})/g, "·"));
+  check("journal.js ships no key of its own", !fs.readFileSync(path.join(ROOT, "assets/js/journal.js"), "utf8").includes("gsk_"));
+
+  clearTimeout(watchdog);
+  console.log(fail.length ? "\n" + fail.length + " FAILED: " + fail.join(", ") : "\nall checks passed (" + checks + ")");
+  process.exit(fail.length ? 1 : 0);
+})().catch((e) => { console.error("\nharness error:", e && e.stack || e); process.exit(2); });

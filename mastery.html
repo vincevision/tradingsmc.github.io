@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<script src="assets/js/gate.js?v=149"></script>
+<script src="assets/js/gate.js?v=152"></script>
 <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
@@ -74,6 +74,13 @@
   /* Site plumbing, added: the pinned clip's player and its links, sized for the sticky note. */
   .note .clip{position:relative;width:100%;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#0a0e14;border:1px solid rgba(42,36,21,.35)}
   .note .clip iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .note .clip video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0a0e14;object-fit:contain}
+  .note .clip.auto{aspect-ratio:auto;background:none;border:0}
+  .note .clip.auto video{position:static;width:100%;height:auto;border-radius:6px;background:#0a0e14}
+  .note .clip.auto.portrait{max-width:340px;margin:0 auto}
+  .note .clip-none{margin:0;padding:16px 14px;border:1px dashed var(--line);border-radius:10px;background:#0a0e14;color:var(--muted);font-size:13.5px;line-height:1.6}
+  .note .clip-none b{color:var(--text)}
+  .note .clip-none code{color:var(--accent)}
   .note a{color:#1d1a10;text-decoration:underline;text-underline-offset:2px}
   .note a:hover{color:#000}
 
@@ -117,6 +124,106 @@
   .refs .f{font-size:13px;color:var(--muted)}
   @media(max-width:560px){.refs{padding:20px 16px}}
 
+  /* Site plumbing, added: the journal tab. Its own button, styled as the MASTERY button's
+     sibling, plus the classes assets/js/journal.js renders with. Nothing above is altered. */
+  .jr{--jr-line:#1c2430;--jr-card:#0e1219;--jr-in:#0a0e14;--jr-text:#e6ebf2;--jr-mut:#8794a7;--jr-acc:#00e0a4;--jr-acc2:#27a7ff;--jr-bad:#ff8f8f;--jr-ok:#7ee0b0}
+  .jr *{box-sizing:border-box}
+  main.jr-wide{max-width:1160px}
+  .jr-bar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:var(--jr-card);border:1px solid var(--jr-line);border-radius:14px;padding:14px 16px}
+  .jr-bar label{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--jr-mut)}
+  .jr input,.jr select,.jr textarea{font:14px Inter,system-ui,sans-serif;color:var(--jr-text);background:var(--jr-in);border:1px solid var(--jr-line);border-radius:9px;padding:9px 11px;min-width:0}
+  .jr input:focus,.jr select:focus,.jr textarea:focus{outline:none;border-color:var(--jr-acc);box-shadow:0 0 0 3px rgba(0,224,164,.12)}
+  .jr textarea{resize:vertical;line-height:1.55}
+  .jr-bar-r{margin-left:auto;display:flex;gap:8px}
+  .jr-btn{font:700 13.5px Inter,system-ui,sans-serif;color:#021a14;background:linear-gradient(135deg,var(--jr-acc),var(--jr-acc2));border:none;border-radius:10px;padding:10px 16px;cursor:pointer;white-space:nowrap}
+  .jr-btn:hover{transform:translateY(-1px)}
+  .jr-btn.ghost{background:transparent;color:var(--jr-mut);border:1px solid var(--jr-line)}
+  .jr-btn.ghost:hover{color:var(--jr-text);border-color:var(--jr-acc)}
+  .jr-btn.big{padding:12px 20px;font-size:14.5px}
+  .jr-btn.pub{background:linear-gradient(135deg,#ffd166,#f4a259)}
+  .jr-btn[disabled]{opacity:.45;pointer-events:none}
+  .jr-status{min-height:20px;margin:12px 2px 0;font-size:12.5px;color:var(--jr-mut)}
+  .jr-status.ok{color:var(--jr-ok)} .jr-status.bad{color:var(--jr-bad)}
+  .jr-cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:18px;align-items:start}
+  @media(max-width:900px){.jr-cols{grid-template-columns:minmax(0,1fr)}}
+  .jr-card{background:var(--jr-card);border:1px solid var(--jr-line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .jr-card h3{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.11em;text-transform:uppercase;color:var(--jr-mut)}
+  .jr-card h3 code{color:var(--jr-acc);text-transform:none;letter-spacing:0}
+  .jr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .jr-grid.four{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .jr-grid label{display:flex;flex-direction:column;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--jr-mut)}
+  .jr-grid label small{text-transform:none;letter-spacing:0;font-weight:600;color:var(--jr-mut);opacity:.8}
+  .jr-lbl{display:flex;flex-direction:column;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--jr-mut);margin-top:12px}
+  .jr-math{margin:12px 0 0;font-size:13px;color:var(--jr-mut)}
+  .jr-math.ok{color:var(--jr-ok)} .jr-math.bad{color:var(--jr-bad)}
+  .jr-step{border-left:3px solid var(--jr-line)}
+  .jr-step.sel{border-left-color:var(--jr-acc);box-shadow:0 0 0 1px rgba(0,224,164,.25)}
+  .jr-step-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .jr-step-h b{font-size:15.5px}
+  .jr-n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#021a14;background:linear-gradient(135deg,var(--jr-acc),var(--jr-acc2))}
+  .jr-tf{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--jr-acc);border:1px solid rgba(0,224,164,.3);border-radius:999px;padding:2px 9px}
+  .jr-rule{margin:8px 0 10px;font-size:13px;color:var(--jr-mut)}
+  .jr-chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .jr-chip{font:700 11.5px Inter,system-ui,sans-serif;color:var(--jr-mut);background:var(--jr-in);border:1px solid var(--jr-line);border-radius:999px;padding:5px 12px;cursor:pointer}
+  .jr-chip.yes.on{color:#04241a;background:var(--jr-ok);border-color:var(--jr-ok)}
+  .jr-chip.no.on{color:#2a0d0d;background:var(--jr-bad);border-color:var(--jr-bad)}
+  .jr-chip.unclear.on{color:#241d04;background:#ffd166;border-color:#ffd166}
+  .jr-ask{font-size:11.5px;color:var(--jr-mut);opacity:.85;margin-left:4px}
+  .jr-checks{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px}
+  .jr-cb{display:flex;align-items:center;gap:7px;font:13px Inter,system-ui,sans-serif;color:#c4cddb;cursor:pointer}
+  .jr-cb input{accent-color:var(--jr-acc);width:15px;height:15px}
+  .jr-note-in{width:100%;margin:10px 0 0}
+  .jr-drop{position:relative;margin-top:12px;border:1px dashed var(--jr-line);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;gap:10px;flex-direction:column;padding:12px;cursor:pointer;background:var(--jr-in);text-align:center}
+  .jr-drop:hover,.jr-drop.over{border-color:var(--jr-acc);background:#0c1519}
+  .jr-drop img{width:100%;border-radius:8px;display:block}
+  .jr-drop-i{font-size:13px;font-weight:700;color:var(--jr-acc)}
+  .jr-drop-t{font-size:11.5px;color:var(--jr-mut)}
+  .jr-dim{position:absolute;right:10px;bottom:10px;font-size:10.5px;font-weight:700;color:#021a14;background:var(--jr-acc);border-radius:999px;padding:2px 8px}
+  .jr-x{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;border:none;background:rgba(10,14,20,.85);color:var(--jr-text);font-size:16px;line-height:1;cursor:pointer}
+  .jr-x:hover{background:var(--jr-bad);color:#2a0d0d}
+  .jr-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .jr-tag{font:600 11.5px Inter,system-ui,sans-serif;color:var(--jr-mut);background:var(--jr-in);border:1px solid var(--jr-line);border-radius:999px;padding:5px 11px;cursor:pointer}
+  .jr-tag.on{color:#2a0d0d;background:var(--jr-bad);border-color:var(--jr-bad);font-weight:700}
+  .jr-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--jr-card);border:1px solid var(--jr-line);border-radius:14px;padding:14px 16px}
+  .jr-out{font-size:12px;color:var(--jr-mut);margin-left:auto;word-break:break-all}
+  .jr-review{margin-top:12px;border-top:1px dashed var(--jr-line);padding-top:12px}
+  .jr-review p,.jr-review ul{font-size:13.5px;color:#c4cddb}
+  .jr-review ul{margin:4px 0 10px;padding-left:18px}
+  .jr-review li{margin:3px 0}
+  .jr-one{font-size:15px;color:var(--jr-text)!important;font-weight:600}
+  .jr-h{font-size:10.5px!important;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--jr-mut)!important;margin:12px 0 2px!important}
+  .jr-h.ok{color:var(--jr-ok)!important} .jr-h.bad{color:var(--jr-bad)!important}
+  .jr-lesson{color:var(--jr-text)!important;font-weight:600}
+  .jr-grade{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#021a14;background:var(--jr-acc);border-radius:999px;padding:3px 11px;margin-right:8px}
+  .jr-bym{font-size:11px;color:var(--jr-mut)}
+  .jr-busy{font-size:13px;color:var(--jr-acc)}
+  .jr-side .jr-card{position:sticky;top:74px}
+  .jr-side{display:flex;flex-direction:column;gap:14px}
+  .jr-side > .jr-card:first-child{position:static}
+  @media(max-width:900px){.jr-side .jr-card{position:static}}
+  .jr-list{display:flex;flex-direction:column;gap:6px;max-height:320px;overflow:auto}
+  .jr-li{display:flex;align-items:stretch;gap:6px;border:1px solid var(--jr-line);border-radius:10px;background:var(--jr-in)}
+  .jr-li.on{border-color:var(--jr-acc)}
+  .jr-li button{text-align:left;background:none;border:none;color:var(--jr-text);padding:8px 10px;cursor:pointer;flex:1;font:inherit}
+  .jr-li b{display:block;font-size:12px;letter-spacing:.04em}
+  .jr-li span{display:block;font-size:11.5px;color:var(--jr-mut)}
+  .jr-li i{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--jr-acc2);margin-top:3px}
+  .jr-del{width:26px!important;color:var(--jr-mut)!important;font-size:15px!important;padding:0 6px!important}
+  .jr-del:hover{color:var(--jr-bad)!important}
+  .jr-wall{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+  .jr-pdf{display:flex;justify-content:space-between;gap:10px;align-items:baseline;text-decoration:none;color:var(--jr-text);border:1px solid var(--jr-line);border-radius:10px;padding:8px 10px;font-size:12px;background:var(--jr-in)}
+  .jr-pdf:hover{border-color:var(--jr-acc);box-shadow:0 0 12px rgba(0,224,164,.18)}
+  .jr-pdf b{font-weight:700;word-break:break-all}
+  .jr-pdf span{color:var(--jr-mut);font-size:10.5px;white-space:nowrap}
+  .jr-note{font-size:12.5px;color:var(--jr-mut);line-height:1.6}
+  .jr-note.bad{color:var(--jr-bad)}
+  .jr-note code{color:var(--jr-acc)}
+  .jr-side a{color:var(--jr-acc2)}
+  .jr-set-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:12px}
+  nav button.jr-jnav{border:1px solid var(--line);color:var(--muted);letter-spacing:.1em}
+  nav button.jr-jnav:hover{color:var(--text);border-color:var(--accent);box-shadow:0 0 12px rgba(0,224,164,.28)}
+  nav button.jr-jnav.active{color:#021a14;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;font-weight:800}
+
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
   html.gated body > *:not(#gate){display:none !important}
@@ -136,6 +243,8 @@
 <nav>
   <button data-tab="mastery" class="mastery">MASTERY</button>
   <a class="sibling" href="mastery-charts.html">MASTERY · CHARTS</a>
+  <!-- Site plumbing, added: the third tab — the journal. Same tab machinery as MASTERY. -->
+  <button data-tab="journal" class="jr-jnav">JOURNAL</button>
 </nav>
 
 <main>
@@ -465,6 +574,23 @@
       </div>
     </div>
 
+    <!-- Site plumbing, added: the mastery clip. It plays videos/mastery.mp4 in the page's own
+         frame, the way the site's other local clips play. The file is checked first, so an
+         upload that has not landed yet reads as an instruction instead of a broken player. -->
+    <div class="note" id="clip-mastery" role="note" aria-label="Pinned clip: the mastery walkthrough">
+      <span class="sn-title">Pinned clip · the mastery walkthrough</span>
+      <div class="clip" id="clip-mastery-slot"><p class="clip-none">Checking for the clip…</p></div>
+      <ul>
+        <li><b>Sixty-five seconds, start to finish.</b> Short enough to run before every session — and the five steps above are the same method in writing, for when a word needs looking up.</li>
+        <li><b>It is carried here, not streamed.</b> Shot vertically for a phone (720×1280), H.264 + AAC, 3.3 MB, and served from this repository — so it plays whether or not the network likes Instagram or YouTube.</li>
+        <li><b>Keep the board open beside it.</b> Whatever it marks, mark it on your own chart in the same order — draw, sweep, retrace, shift, ticket — and then journal it in the <a href="#journal">JOURNAL tab</a>.</li>
+      </ul>
+      <div class="fixes">
+        <p><span>Where the file lives</span><code>videos/mastery.mp4</code> in this repository, committed like the other local clips, and served straight from the site. It is also listed in <code>VIDEOS</code> in <code>assets/js/site.js</code> under <code>"mastery.html"</code>, so the site's own video machinery knows about it.</p>
+        <p><span>What it costs the page</span>Nothing until you press play: <code>preload="metadata"</code> pulls only the duration and the poster, not the file.</p>
+      </div>
+    </div>
+
     <div class="note tilt-r" role="note" aria-label="Pinned clip: entries and exits, by JeaFx — YouTube and the Drive copy">
       <span class="sn-title">Pinned clip · entries and exits</span>
       <p><b>“If Your Win Rate Sucks, Watch This Before Your Next Trade”</b> — JeaFx on YouTube, 26:29. Analysis is only one part of trading: the entries and the exits are where the money is made, and a bad win rate is usually their problem, not the analysis’s.</p>
@@ -494,6 +620,65 @@
     </div>
   </section>
   <!-- ============== END MASTERY TAB ============== -->
+
+  <!-- ================= JOURNAL TAB =================
+       Site plumbing, added at the owner's instruction: the trade journal. The steps above
+       are the method; this tab is the record that proves the method was followed. -->
+  <section id="journal" class="tab">
+    <h1>JOURNAL</h1>
+    <p class="sub">One trade, one PDF. Snapshot every beat, write the numbers, have the model read the board, publish it to the repository.</p>
+
+    <div class="step">
+      <div class="num">1</div>
+      <span class="tf">THE FORM</span>
+      <h2>Journal it while it is still fresh</h2>
+      <p>The fields follow the five steps above, in the order they are taken, and each one asks for the picture that proves it happened:</p>
+      <ul>
+        <li><b>The draw</b> — the high timeframe, with the pool or the zone you are aiming at marked.</li>
+        <li><b>The sweep</b> — the liquidity taken while the trend was still intact.</li>
+        <li><b>The retrace</b> — the tap of the block, with the sweep still visible before it.</li>
+        <li><b>The confirmation</b> — the shift on the rung below, a body close and not a wick.</li>
+        <li><b>The ticket</b> — entry, stop, target and size, with the ratio worked out for you.</li>
+        <li><b>The result</b> — what it paid, what it cost, and the lesson in your own words.</li>
+      </ul>
+      <p>Screenshot the board, click the step, press <b>Ctrl+V</b>. Everything is kept on this device until you publish.</p>
+    </div>
+
+    <div class="step">
+      <div class="num">2</div>
+      <span class="tf">THE MODEL</span>
+      <h2>Have it read the board back to you</h2>
+      <p>Press <b>Write the review</b> and the same vision model the site assistant uses reads your snapshots against the house rules — the two-sweep gate, the body close, origin decides the target, the 1:2 floor — and grades the <b>process</b>, not the outcome. What was earned, what was missing, what to do next time.</p>
+      <p>It is a second pair of eyes on a picture. It can misread a chart. Your own lesson line is what the journal keeps.</p>
+    </div>
+
+    <div class="step">
+      <div class="num">3</div>
+      <span class="tf">THE RECORD</span>
+      <h2>Build the PDF, place it in the repository</h2>
+      <p><b>Build the PDF</b> writes an A4 document: the ticket and the review on page one, then one page per beat with its snapshot. <b>Publish to GitHub</b> commits it to the <code>pdf/</code> folder of this repository from the browser, and the folder below lists what is already there.</p>
+      <p>Without a token nothing is lost: the page hands you the file and the exact name it should have, and the upload screen is one click away.</p>
+    </div>
+
+    <div class="note" role="note" aria-label="Pinned rule: the journal is part of the strategy">
+      <span class="sn-title">Pinned rule · the journal is the edge</span>
+      <p>Step 5 of the routine ends in the journal, and this tab is that step. A trade that was not journalled was not taken — it was guessed, and the guess is gone by next week.</p>
+      <ul>
+        <li><b>Same shape, every time.</b> Draw, sweep, retrace, confirmation, ticket, result. A journal you can compare across thirty trades is a data set; a notebook of feelings is not.</li>
+        <li><b>Log the skips.</b> The setup you walked away from is the cheapest trade you will ever take, and it only teaches you anything if it is written down.</li>
+        <li><b>Twenty before anything changes.</b> The test pinned above the steps: run this unchanged for 20-30 trades, logging each one, before adding or removing a rule.</li>
+      </ul>
+      <div class="fixes">
+        <p><span>Where the files go</span>Each PDF lands at <code>pdf/&lt;date&gt;-&lt;market&gt;-&lt;direction&gt;-&lt;timeframes&gt;.pdf</code> on the branch set in Settings, and this repository publishes its folder, so the same address reads back on the site.</p>
+        <p><span>Why the snapshots are re-encoded</span>A TradingView PNG costs about 3 MB inside a PDF. The same board as a JPEG costs a fraction of that, so thirty trades stay a folder and not a hard drive.</p>
+        <p><span>Why the token is yours</span>Nothing in this repository can commit for you. You paste a fine-grained token on this device, and the browser sends it only to api.github.com.</p>
+      </div>
+    </div>
+
+    <noscript><div class="check"><h3>The journal needs JavaScript</h3><p>This tab stores trades in your browser and builds the PDF in your browser. With scripts off it cannot run. The rest of the site reads fine without it.</p></div></noscript>
+    <div id="journal-app" class="jr"><p class="sub">Loading the journal…</p></div>
+  </section>
+  <!-- =============== END JOURNAL TAB =============== -->
 </main>
 
 <script>
@@ -513,5 +698,52 @@
      Fall back to the MASTERY tab instead. Nothing above is altered. */
   if (!document.querySelector('.tab.show')) show('mastery');
 </script>
+
+<script>
+/* Site plumbing, added: the mastery clip slot. HEAD the file, then either the player or a
+   note saying where the file goes. Drop videos/mastery.mp4 into the repository and this
+   becomes a player on the next Pages build — no code change needed. */
+(function () {
+  var slot = document.getElementById('clip-mastery-slot');
+  if (!slot) return;
+  var SRC = 'videos/mastery.mp4';
+  var TITLE = 'MASTERY — the strategy, step by step';
+  function missing() {
+    slot.innerHTML = '<p class="clip-none"><b>The clip is not in the repository yet.</b> '
+      + 'Put the file at <code>' + SRC + '</code> — upload it through GitHub, or commit it with git — '
+      + 'and it plays in this frame on the next build. Nothing else needs changing.</p>';
+  }
+  function player(len) {
+    var v = document.createElement('video');
+    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+    slot.classList.add('auto');
+    slot.innerHTML = '';
+    slot.appendChild(v);
+    v.addEventListener('loadedmetadata', function () {
+      slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
+    });
+    v.addEventListener('error', function () { slot.innerHTML = '<p class="clip-none"><b>That file would not play.</b> '
+      + 'It needs to be a real MP4 (H.264 + AAC) at <code>' + SRC + '</code>.</p>'; });
+    if (len) {
+      var cap = document.createElement('p');
+      cap.className = 'clip-none';
+      cap.style.marginTop = '10px';
+      cap.textContent = Math.round(len / 1024 / 1024) + ' MB, served from this site.';
+      slot.parentNode.insertBefore(cap, slot.nextSibling);
+    }
+  }
+  fetch(SRC, { method: 'HEAD' }).then(function (r) {
+    if (!r.ok) return missing();
+    var len = r.headers && r.headers.get ? parseInt(r.headers.get('content-length'), 10) : 0;
+    player(isFinite(len) ? len : 0);
+  }).catch(missing);
+})();
+</script>
+
+<!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
+     runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
+     time a PDF is actually built, so reading the strategy never pays for it. -->
+<script src="assets/js/journal-pdf.js?v=152"></script>
+<script src="assets/js/journal.js?v=152"></script>
 </body>
 </html>

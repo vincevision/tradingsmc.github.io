@@ -12,6 +12,9 @@ SMC trade case studies: why each trade was taken, where the stop and target go, 
 - `key-points.html` — the whole method distilled on one page: sequence, origin-and-target rule, skips, timeframe pairs, the 50/75 doors, risk (top-level menu item)
 - `assets/docs/trading-model-setup.pdf` — the owner’s “TRADING MODEL setup” Google Doc exported as PDF: trade checkup list, the backtesting origin rule, USDJPY examples (linked from the Strategy menu and strategy.html#routine)
 - `checklist.html` + `assets/js/checklist.js` — live interactive checklist with an optional AI screenshot check per step (top-level menu item; progress is kept in the browser)
+- `mastery.html` — the owner's strategy page: the five steps, the pinned notes, the two reference boards, and the **JOURNAL** tab (`mastery.html#journal`)
+- `pdf/` — the trade journals, one PDF per trade, written and committed by the JOURNAL tab (see below)
+- `assets/vendor/jspdf.umd.min.js` — jsPDF 4.2.1 (MIT), vendored, loaded only when a PDF is built
 - `playbook.html` — the combined daily routine, order rules, risk rules and glossary
 - `entry-models.html` — aggressive vs confirmation entry models
 - `inducement.html` — inducement (liquidity trap) concept page
@@ -47,4 +50,43 @@ Open `assets/js/site.js`, find `VIDEOS` near the top and paste the video link be
 Plain static HTML, no build step. Preview locally with `python3 -m http.server`.
 
 The root-level `<slug>.html` files are redirects to `cases/<slug>.html`, so the short address works too. Add one for each new case.
+
+## Trade journal (the JOURNAL tab)
+
+`mastery.html` carries a third tab, **JOURNAL** (`mastery.html#journal`), that turns a trade into a
+PDF and puts that PDF in this repository. Files: `assets/js/journal.js` (the tab) and
+`assets/js/journal-pdf.js` (the page layout, a UMD module so Node can test it).
+
+- **Six beats, in the order of the strategy** — the draw on the high timeframe, the sweep with the
+  trend, the retrace into the zone, the confirmation shift, the ticket, the result. Each one asks for
+  a snapshot (click, drag, or screenshot and press Ctrl+V), a met / unclear / not-met chip, and a
+  line in the trader's own words. The ticket fields work out the ratio and flag it against the 1:2
+  floor.
+- **Storage** — IndexedDB (`smc-journal`), on the device only. Snapshots are re-encoded to JPEG at
+  capture (max 1600 px, q 0.82): a TradingView PNG costs about 3 MB inside a PDF, the same board as
+  JPEG costs a fraction of that. Settings carries a JSON export for backing the whole journal up.
+- **The PDF** — built in the browser by the vendored jsPDF, which is loaded only when a PDF is
+  actually built. Page one is the ticket, the beats and the review; then one page per snapshot.
+  Name: `<date>-<market>-<direction>-<timeframes>.pdf`.
+- **The review** — the same Groq account the site assistant uses and the same split key: the tab
+  reads the four parts from the files they already live in (only the first bytes of
+  `knowledge.json`, from a stream it cancels) instead of carrying a key of its own. A proxy works
+  too — set `window.SMC_JOURNAL = { endpoint: "<proxy URL>" }` — or a key of your own in
+  `localStorage["smc-j-key"]`. Snapshots go to the model to be read and nowhere else.
+- **Publishing to GitHub** — paste a fine-grained personal access token (one repository,
+  Contents: read & write, with an expiry) into the tab's Settings. It stays in that browser's
+  `localStorage` and is sent only to `api.github.com`; the tab then `PUT`s the PDF to
+  `pdf/<name>.pdf` and reads the folder back for its published list. **A token in a browser is a
+  real trade-off** — anyone with that device, or a cross-site script on that origin, can use it.
+  Without a token nothing breaks: the tab hands over the file and the upload screen.
+- **`pdf/`** — where the journals land. `pdf/README.md` covers the naming and the flow.
+
+Tests, Node only and not part of the site:
+
+```
+node tools/test_journal.js /tmp/shot.jpg /tmp/journal.pdf   # the PDF itself
+npm install --no-save jsdom fake-indexeddb
+NODE_PATH=./node_modules node tools/test_journal_ui.js      # the tab end to end, 50 checks
+```
+
 
