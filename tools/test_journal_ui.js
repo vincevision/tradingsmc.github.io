@@ -128,6 +128,11 @@ watchdog.unref && 0;
   check("every beat asks for a snapshot", d.querySelectorAll("[data-drop]").length === 6);
   check("met / unclear / not met chips per beat", d.querySelectorAll("[data-met]").length === 18);
   check("confirmation beat carries the two-sweep gate", /second sweep/i.test(d.querySelector('[data-step="confirm"]').textContent));
+  const tfLabel = (id) => d.querySelector('[data-step="' + id + '"] .jr-tf').textContent.trim();
+  check("the draw is named on the direction rung", tfLabel("draw") === "4H", tfLabel("draw"));
+  check("the sweep and the tap belong to the trend rung, not the entry rung",
+    tfLabel("sweep") === "1H" && tfLabel("retrace") === "1H", tfLabel("sweep") + " / " + tfLabel("retrace"));
+  check("the shift is one rung below the zone it taps", tfLabel("confirm") === "15m", tfLabel("confirm"));
 
   console.log("\nwall");
   await sleep(250);
@@ -136,7 +141,7 @@ watchdog.unref && 0;
   check("only the PDFs are listed", /eur-usd-short/.test(wall.textContent) && !/README\.md/.test(wall.textContent), wall.textContent.trim().slice(0, 60));
 
   console.log("\nticket");
-  set("f-pair", "EUR/USD"); set("f-dir", "short"); set("f-model", "sweep");
+  set("f-pair", "EUR/USD"); set("f-dir", "short"); set("f-model", "sweep"); set("f-ttf", "1H"); set("f-etf", "15m");
   set("f-entry", "1.4935"); set("f-stop", "1.4966"); set("f-target", "1.4820");
   set("f-risk", "1"); set("f-bal", "5000");
   set("f-outcome", "TP hit"); set("f-rr-out", "3.9");
@@ -196,6 +201,8 @@ watchdog.unref && 0;
   });
   check("the journal is saved on the device", recs.length === 1, recs.length + " record(s)");
   check("with its ticket", recs[0] && recs[0].entry === "1.4935" && recs[0].outcome === "TP hit");
+  check("with the three rungs", recs[0] && recs[0].trend_tf === "1H" && recs[0].entry_tf === "15m",
+    recs[0] && [recs[0].tf, recs[0].trend_tf, recs[0].entry_tf].join(" -> "));
   check("with the beats and their notes", recs[0] && recs[0].steps.confirm.met === "yes" && recs[0] && recs[0].steps.draw.met === "no");
   check("and the publish receipt", recs[0] && recs[0].gh && /pdf\//.test(recs[0].gh.path), recs[0] && recs[0].gh && recs[0].gh.path);
   check("list shows it as published", /published/.test(d.getElementById("jr-list").textContent), d.getElementById("jr-list").textContent.replace(/\s+/g, " ").trim().slice(0, 70));
@@ -230,6 +237,7 @@ watchdog.unref && 0;
   check("with a vision model", /vision|scout|maverick|llava|gemma/i.test(body ? body.model : ""), body && body.model);
   check("carrying the house rules", body && /THE HOUSE RULES/.test(JSON.stringify(body.messages)) && /1:2 floor/.test(JSON.stringify(body.messages)));
   check("and the ticket, not just the pictures", body && /risk:reward 1:3.71/.test(JSON.stringify(body.messages)));
+  check("and the three rungs with the one-below rule spelled out", body && /one rung below the zone that hosts the tap/.test(JSON.stringify(body.messages)));
   const imgCount = body ? (JSON.stringify(body.messages).match(/"image_url":\{/g) || []).length : 0;
   check("exactly one image per attached beat", imgCount === 1, imgCount + " images");
   const review = d.querySelector(".jr-review");

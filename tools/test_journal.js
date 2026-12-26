@@ -29,7 +29,7 @@ const STEPS = [
 
 const rec = {
   title: "EUR/USD - short off the 1H supply",
-  date: "2026-12-26", pair: "EUR/USD", dir: "short", model: "sweep", tf: "1H", entry_tf: "15m",
+  date: "2026-12-26", pair: "EUR/USD", dir: "short", model: "sweep", tf: "4H", trend_tf: "1H", entry_tf: "15m",
   session: "London", platform: "TradingView", account: "Forex.com paper",
   bias: "Daily drew down to the unswept old low; 1H supply above was the tap.",
   entry: "1.4935", stop: "1.4966", target: "1.4820", risk: "1", balance: "5000", size: "0.10 lots",

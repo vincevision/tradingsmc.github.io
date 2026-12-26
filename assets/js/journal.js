@@ -188,7 +188,8 @@
     return {
       id: null, created: Date.now(),
       date: day(new Date()), pair: carry ? carry.pair : "", dir: carry ? carry.dir : "long",
-      model: carry ? carry.model : "zone", tf: carry ? carry.tf : "4H", entry_tf: carry ? carry.entry_tf : "15m",
+      model: carry ? carry.model : "zone", tf: carry ? carry.tf : "4H",
+      trend_tf: carry ? carry.trend_tf : "1H", entry_tf: carry ? carry.entry_tf : "15m",
       session: "", platform: "TradingView", account: "", bias: "",
       entry: "", stop: "", target: "", risk: "1", balance: "", size: "",
       outcome: "", result_r: "", location: "",
@@ -199,6 +200,17 @@
   function stepState(id) {
     S.rec.steps = S.rec.steps || {};
     return (S.rec.steps[id] = S.rec.steps[id] || { met: "", note: "", checks: {} });
+  }
+
+  // Which rung owns which beat. The strategy says three: direction, trend, entry — and the
+  // shift always lives one rung below the zone it taps, so the sweep and the tap are named
+  // with the trend timeframe, never with the entry one.
+  function rung(id) {
+    if (id === "draw") return S.rec.tf || "HTF";
+    if (id === "sweep" || id === "retrace") return S.rec.trend_tf || "trend";
+    if (id === "confirm") return S.rec.entry_tf || "LTF";
+    if (id === "entry") return "execution";
+    return "after";
   }
 
   function status(msg, kind) {
@@ -347,7 +359,7 @@
     var lines = [
       "Trade journal entry being reviewed, written by the trader immediately after the trade.",
       "Market: " + (r.pair || "not stated") + ", " + String(r.dir || "").toUpperCase() + ", " + (r.model === "sweep" ? "sweep model" : "zone model") + ".",
-      "Timeframes: " + (r.tf || "?") + " for direction, " + (r.entry_tf || "?") + " for the shift. Session: " + (r.session || "not stated") + ".",
+      "Timeframes: " + (r.tf || "?") + " for the draw, " + (r.trend_tf || "?") + " for the trend, the sweep and the tap, " + (r.entry_tf || "?") + " for the shift and the entry — the confirmation lives one rung below the zone that hosts the tap. Session: " + (r.session || "not stated") + ".",
       "The draw they wrote: " + (r.bias || "(blank)"),
       "Ticket: entry " + (r.entry || "?") + ", stop " + (r.stop || "?") + ", target " + (r.target || "?") +
         (rows != null ? ", risk:reward 1:" + rows : "") + (r.risk ? ", " + r.risk + "% risk" : "") + ".",
@@ -582,6 +594,7 @@
           '<label>Direction<select id="f-dir">' + ["long", "short"].map(function (d) { return '<option value="' + d + '"' + (d === r.dir ? " selected" : "") + '>' + d + '</option>'; }).join("") + '</select></label>' +
           '<label>Model<select id="f-model">' + ["zone", "sweep"].map(function (m) { return '<option value="' + m + '"' + (m === r.model ? " selected" : "") + '>' + (m === "zone" ? "zone model" : "sweep model") + '</option>'; }).join("") + '</select></label>' +
           '<label>Direction TF<select id="f-tf">' + ["Weekly", "Daily", "4H", "1H", "30m", "15m"].map(function (t) { return '<option' + (t === r.tf ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
+          '<label>Trend TF<select id="f-ttf">' + ["Daily", "4H", "1H", "30m", "15m"].map(function (t) { return '<option' + (t === r.trend_tf ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
           '<label>Entry TF<select id="f-etf">' + ["1H", "30m", "15m", "5m", "1m"].map(function (t) { return '<option' + (t === r.entry_tf ? " selected" : "") + '>' + t + '</option>'; }).join("") + '</select></label>' +
         '</div>' +
         '<div class="jr-bar-r">' +
@@ -673,13 +686,13 @@
     field("f-target", "target", ticket); field("f-size", "size"); field("f-risk", "risk", ticket);
     field("f-bal", "balance", ticket); field("f-rr-out", "result_r");
     field("f-lesson", "lesson"); field("f-plan", "plan_next");
-    ["f-dir", "f-model", "f-tf", "f-etf", "f-session", "f-outcome"].forEach(function (id, i) {
-      var key = ["dir", "model", "tf", "entry_tf", "session", "outcome"][i];
+    ["f-dir", "f-model", "f-tf", "f-ttf", "f-etf", "f-session", "f-outcome"].forEach(function (id, i) {
+      var key = ["dir", "model", "tf", "trend_tf", "entry_tf", "session", "outcome"][i];
       var el = document.getElementById(id);
       if (el) el.addEventListener("change", function () { S.rec[key] = el.value; persist(true); drawStepsMeta(); });
     });
     document.getElementById("jr-new").addEventListener("click", function () {
-      var carry = { pair: S.rec.pair, dir: S.rec.dir, model: S.rec.model, tf: S.rec.tf, entry_tf: S.rec.entry_tf };
+      var carry = { pair: S.rec.pair, dir: S.rec.dir, model: S.rec.model, tf: S.rec.tf, trend_tf: S.rec.trend_tf, entry_tf: S.rec.entry_tf };
       S.rec = blank(carry); S.shots = {}; S.pdf = null;
       render(); status("New journal started, defaults carried from the last one.", "ok");
     });
@@ -700,7 +713,7 @@
   function drawStepsMeta() {
     document.querySelectorAll(".jr-step").forEach(function (el) {
       var s = STEPS[+el.dataset.i];
-      var tf = s.id === "draw" ? (S.rec.tf || "HTF") : s.id === "result" ? "after" : s.id === "entry" ? "execution" : (S.rec.entry_tf || "LTF");
+      var tf = rung(s.id);
       var lab = el.querySelector(".jr-tf");
       if (lab) lab.textContent = tf;
     });
@@ -712,7 +725,7 @@
       var st = (S.rec.steps || {})[s.id] || {};
       return '<div class="jr-card jr-step" data-i="' + i + '" data-step="' + s.id + '" tabindex="0">' +
         '<div class="jr-step-h"><span class="jr-n">' + s.n + '</span>' +
-          '<b>' + esc(s.title) + '</b><span class="jr-tf">' + esc(s.id === "draw" ? S.rec.tf : s.id === "result" ? "after" : s.id === "entry" ? "execution" : S.rec.entry_tf) + '</span></div>' +
+          '<b>' + esc(s.title) + '</b><span class="jr-tf">' + esc(rung(s.id)) + '</span></div>' +
         '<p class="jr-rule">' + esc(s.rule) + '</p>' +
         '<div class="jr-chips">' +
           ["yes", "unclear", "no"].map(function (v) {

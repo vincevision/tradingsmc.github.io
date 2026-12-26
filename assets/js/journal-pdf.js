@@ -53,7 +53,7 @@
   // 2026-12-26-eurusd-long-1h-15m.pdf
   function fileName(rec) {
     var parts = [rec.date || today(), slug(rec.pair || "pair"), slug(rec.dir || "trade")];
-    if (rec.tf) parts.push(slug(rec.tf));
+    if (rec.trend_tf) parts.push(slug(rec.trend_tf));
     if (rec.entry_tf) parts.push(slug(rec.entry_tf));
     if (rec.tag) parts.push(slug(rec.tag));
     return parts.filter(Boolean).join("-") + ".pdf";
@@ -140,7 +140,8 @@
     doc.text("VinceVision SMC - Trade Journal", M, 40);
     doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.setTextColor(195, 185, 173);
     var head = [rec.pair || "pair not stated", (rec.dir || "").toUpperCase(), rec.model === "sweep" ? "sweep model" : "zone model"];
-    if (rec.tf) head.push("direction " + rec.tf);
+    if (rec.tf) head.push("draw " + rec.tf);
+    if (rec.trend_tf) head.push("trend " + rec.trend_tf);
     if (rec.entry_tf) head.push("entry " + rec.entry_tf);
     doc.text(clean(head.filter(Boolean).join("  |  ")), M, 58);
     doc.text(clean([rec.date || today(), rec.session, rec.platform, rec.account].filter(Boolean).join("  |  ")), M, 72);
@@ -156,7 +157,7 @@
       ["Market", rec.pair],
       ["Direction", rec.dir],
       ["Model", rec.model === "sweep" ? "Sweep model" : rec.model === "zone" ? "Zone model" : rec.model],
-      ["Timeframes", [rec.tf, rec.entry_tf].filter(Boolean).join(" -> ")],
+      ["Timeframes", [rec.tf, rec.trend_tf, rec.entry_tf].filter(Boolean).join(" -> ")],
       ["Entry", rec.entry], ["Stop loss", rec.stop], ["Take profit", rec.target],
       ["Risk : reward", r == null ? "" : "1 : " + r + (r < 2 ? "   (under the 1:2 floor - flagged)" : "")],
       ["Risk", [rec.risk && rec.risk + "%", riskPct(rec) != null && riskPct(rec) + " account currency", rec.size && "size " + rec.size].filter(Boolean).join("  |  ")],
