@@ -547,6 +547,27 @@ watchdog.unref && 0;
   })).filter((x) => x.isCopy !== x.saysSo);
   check("every card matches its file's real standing — copy or original", lies.length === 0,
     lies.length ? lies.map((x) => x.file).join(", ") : paths.length + " cards, none lying");
+  // nothing may hide in videos/ as a silent second copy of a clip already there
+  const crypto2 = require("crypto");
+  const folderHash = {};
+  fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4")).forEach((f) => {
+    const rel = "videos/" + f;
+    const k = crypto2.createHash("sha256").update(fs.readFileSync(path.join(ROOT, rel))).digest("hex");
+    (folderHash[k] = folderHash[k] || []).push(rel);
+  });
+  const undeclared = [];
+  Object.values(folderHash).filter((g) => g.length > 1).forEach((g) => {
+    // in wall order, the first of a group is the canonical one; every other member has to declare it
+    const onWall = g.map((f) => ({ f, i: paths.indexOf(f) })).filter((o) => o.i >= 0).sort((a, b) => a.i - b.i);
+    g.filter((f) => !onWall.some((o) => o.f === f)).forEach((f) => undeclared.push(f + " (not on the wall)"));
+    onWall.slice(1).forEach((o) => { if (!/same footage as/.test(cards[o.i].textContent)) undeclared.push(o.f); });
+  });
+  check("no clip hides in videos/ as an undeclared second copy", undeclared.length === 0,
+    undeclared.map((g) => g.join(" = ")).join(" · ") || "every duplicate is declared on its card");
+  const dupNote = fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8");
+  check("and videos/readme.md tells uploaders the rule", /One file, one name/.test(dupNote)
+    && /identical blob/.test(dupNote));
+
   const tdc = cards[5].textContent;
   check("the TrendForge card states the file's facts and claims no lesson",
     /no description in the repository/.test(tdc) && /nothing about what is/.test(tdc)
