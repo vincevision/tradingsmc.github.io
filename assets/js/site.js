@@ -998,7 +998,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "166" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "167" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1108,7 +1108,24 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "166" };
             <div class="menu"><p class="menu-key"><span><i class="src own" aria-hidden="true"></i>Your captures</span><span><i class="src tf" aria-hidden="true"></i>TrendForge.FX</span></p>${menu}</div>
           </details>
         </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false" title="Switch theme">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 1 1 9.8 3.5a7.2 7.2 0 0 0 10.7 10.7z" fill="currentColor"/></svg>
+          <span class="tt-label">Dark</span>
+        </button>
       </div>`;
+    // ----- Theme toggle. gate.js already applied the theme before paint; this only lets
+    // the visitor change their mind, and remembers it for the next page and the next visit.
+    const tt = header.querySelector(".theme-toggle");
+    const paintToggle = () => {
+      const dark = window.VVTheme && VVTheme.get() === "dark";
+      tt.setAttribute("aria-pressed", dark ? "true" : "false");
+      tt.title = dark ? "Switch to the light theme" : "Switch to the dark theme";
+      tt.querySelector(".tt-label").textContent = dark ? "Light" : "Dark";
+    };
+    if (tt) {
+      tt.addEventListener("click", () => { if (window.VVTheme) { VVTheme.toggle(); paintToggle(); } });
+      paintToggle();
+    }
     const allDetails = header.querySelectorAll("details");
     document.addEventListener("click", (e) => {
       allDetails.forEach((d) => {

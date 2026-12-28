@@ -25,6 +25,17 @@ const SITE = "https://vincevision.github.io/tradingsmc.github.io/";
    declares is checked against this, because a lightbox box sized by a ratio its file does not
    have crops the picture and says nothing while doing it. Null for a format it cannot read, so a
    caller skips that box rather than guessing at it. */
+/* WCAG relative luminance and contrast ratio, from hex. Used to hold a promise rather
+   than a feeling: dark mode must not be harder to read than the light page it replaces. */
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (fg, bg) => {
+  const a = lum(fg), b = lum(bg);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
 const imgDims = (buf) => {
   if (buf.length > 24 && buf.slice(1, 4).toString("latin1") === "PNG") {
     return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
@@ -876,6 +887,162 @@ watchdog.unref && 0;
   const key = un(A) + un(B) + un(C) + un(D);
   check("the four split parts still assemble", key.length > 40 && /^gsk_/.test(key), key.replace(/.(?=.{6})/g, "·"));
   check("journal.js ships no key of its own", !fs.readFileSync(path.join(ROOT, "assets/js/journal.js"), "utf8").includes("gsk_"));
+
+  console.log("\nthe theme, and what it may not break");
+  {
+    const cssSrc = fs.readFileSync(path.join(ROOT, "assets/css/style.css"), "utf8");
+    const rootBlock = (cssSrc.match(/:root\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const darkBlock = (cssSrc.match(/html\[data-theme="dark"\]\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const mediaBlock = (cssSrc.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme="light"\]\):not\(\[data-theme="dark"\]\)\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const decls = (b) => {
+      const m = {};
+      [...b.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)].forEach((d) => { m["--" + d[1]] = d[2].trim().toLowerCase(); });
+      return m;
+    };
+    const L = decls(rootBlock), D = decls(darkBlock), M = decls(mediaBlock);
+    check("the stylesheet defines a token set in each theme", Object.keys(L).length > 30 && Object.keys(D).length > 30,
+      Object.keys(L).length + " light / " + Object.keys(D).length + " dark tokens");
+    check("dark is declared twice, and identically",
+      JSON.stringify(Object.keys(D).sort()) === JSON.stringify(Object.keys(M).sort()) &&
+      Object.keys(D).every((k) => D[k] === M[k]),
+      Object.keys(D).length + " values in both, " + Object.keys(D).filter((k) => D[k] !== M[k]).length + " disagreements");
+    const notInDark = Object.keys(L).filter((k) => !(k in D));
+    check("the only tokens dark leaves alone carry no colour",
+      notInDark.every((k) => !/^#/.test(L[k])),
+      notInDark.length ? notInDark.join(", ") + " are sizes and a key, not paints" : "dark restates every token");
+    const colourTokens = Object.keys(L).filter((k) => /^#[0-9a-f]{3,8}$/i.test(L[k]));
+    check("dark answers every colour token light sets",
+      colourTokens.filter((k) => !(k in D)).length === 0,
+      colourTokens.length + " colour tokens · unanswered in dark: " +
+      (colourTokens.filter((k) => !(k in D)).join(", ") || "none") +
+      " (radius, max and the chat key carry no colour and need no dark value)");
+    check("a themed token is a colour in both themes",
+      colourTokens.every((k) => /^#[0-9a-f]{6}$/i.test(D[k])),
+      colourTokens.length + " swatched tokens checked in both themes");
+    // 1. no rule paints a colour the tokens do not name
+    const body = cssSrc.replace(/:root\s*\{[\s\S]*?\}/, "").replace(/html\[data-theme="dark"\]\s*\{[\s\S]*?\}/, "")
+      .replace(/@media \(prefers-color-scheme: dark\)\s*\{\s*html[^{]*\{[\s\S]*?\}/, "");
+    const declText = body.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\[[a-z-]+="[^"]*"[^\]]*\]/g, "");
+    const stray = [...declText.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/g)].map((m) => m[0]);
+    check("no rule paints a colour the tokens do not name", stray.length === 0,
+      stray.length ? stray.length + " literals left: " + [...new Set(stray)].slice(0, 4).join(", ") : "every colour comes from :root");
+    // 2. var() typos
+    const defined = new Set(Object.keys(L).concat(Object.keys(D)));
+    const pageSet = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).concat(
+      fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html")).map((f) => "cases/" + f));
+    const cssVars = [...cssSrc.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => "--" + m[1]);
+    // a custom property may be declared anywhere in the cascade — .pl-chart sets --h, --b,
+    // --n, --w per candle — so "defined" means set somewhere, not necessarily in :root
+    const alsoSet = new Set([...cssSrc.matchAll(/(^|[{;\s])--([a-z0-9-]+)\s*:/g)].map((m) => "--" + m[2]));
+    const pageVars = [];
+    pageSet.forEach((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      if (!/assets\/css\/style\.css/.test(t)) return;   // mastery.html is its own dark app
+      [...t.matchAll(/var\(--([a-z0-9-]+)/g)].forEach((m) => pageVars.push("--" + m[1]));
+    });
+    const undef = [...new Set(cssVars.concat(pageVars))].filter((v) => !defined.has(v) && !alsoSet.has(v));
+    check("every var() the site asks for is defined", undef.length === 0,
+      cssVars.length + " in css + " + pageVars.length + " in pages · undefined: " + (undef.join(", ") || "none"));
+    // 3. the SVG attribute mapping: complete, and invisible in light mode
+    // read the selectors as pairs: a stroke rule does not cover a fill, so a palette mapped
+    // one way and painted the other would theme half a diagram and leave the rest light
+    const mapRules = [];
+    const mappedPairs = new Set();
+    [...cssSrc.matchAll(/([^{}]+)\{\s*(fill|stroke|stop-color):\s*var\((--[a-z0-9-]+)\);\s*\}/g)].forEach((m) => {
+      [...m[1].matchAll(/\[(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,6})" i\]/g)].forEach((a) => {
+        mapRules.push({ attr: a[1], hex: a[2].toLowerCase(), tok: a[3] });
+        mappedPairs.add(a[1] + "=" + a[2].toLowerCase());
+      });
+    });
+    const repaint = mapRules.filter((r) => /^#/.test(L[r.tok]) && L[r.tok] !== r.hex);
+    check("the mapping leaves the light site exactly as it was", repaint.length === 0,
+      mapRules.length + " rules · " + repaint.length + " that would change a light-mode colour");
+    const usedAttrs = new Set();
+    pageSet.forEach((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      [...t.matchAll(/\b(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g)].forEach((m) => {
+        let h = m[2].toLowerCase();
+        if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+        usedAttrs.add(m[1] + "=" + h);
+      });
+    });
+    const unmapped = [...usedAttrs].filter((pair) => !mappedPairs.has(pair));
+    check("every colour an inline diagram paints is mapped", unmapped.length === 0,
+      usedAttrs.size + " attribute-colours painted by the pages · unmapped: " +
+      (unmapped.length ? unmapped.slice(0, 4).map((u) => u.replace("=", " ")).join(", ") : "none"));
+    // 4. legibility, measured
+    const pairs = [["--ink", "--paper"], ["--ink", "--card"], ["--ink", "--paper-2"], ["--ink", "--plate"],
+      ["--ink", "--field-bg"], ["--ink-2", "--paper"], ["--ink-2", "--card"], ["--ink-3", "--paper"],
+      ["--on-accent", "--demand"], ["--on-accent", "--supply"], ["--on-accent", "--target"],
+      ["--pill-fg", "--pill-1"], ["--note-fg", "--note-bg"], ["--alert", "--card"],
+      ["--supply", "--supply-bg"], ["--demand", "--demand-bg"], ["--target", "--target-bg"], ["--risk", "--risk-bg"]];
+    const worse = [];
+    pairs.forEach(([a, b]) => {
+      const l = contrast(L[a], L[b]), d = contrast(D[a], D[b]);
+      if (l >= 4.5 && d < 4.5) worse.push(a + "/" + b + " drops below AA: " + d.toFixed(2));
+      else if (d < l * 0.6) worse.push(a + "/" + b + " light " + l.toFixed(2) + " -> dark " + d.toFixed(2));
+    });
+    check("dark mode is no harder to read than light", worse.length === 0,
+      pairs.length + " pairings measured · " + (worse.length ? worse.join(" | ") : "none worse in dark"));
+    check("body copy clears 7:1 in dark", contrast(D["--ink"], D["--paper"]) > 7 && contrast(D["--ink"], D["--card"]) > 7,
+      contrast(D["--ink"], D["--paper"]).toFixed(2) + ":1 on paper, " + contrast(D["--ink"], D["--card"]).toFixed(2) + ":1 on cards");
+    // 5. timing: the theme must be on <html> before the stylesheet is applied
+    const gateSrc = fs.readFileSync(path.join(ROOT, "assets/js/gate.js"), "utf8");
+    const late = pageSet.filter((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      if (!/assets\/css\/style\.css/.test(t)) return false;
+      const g = t.indexOf("assets/js/gate.js"), c = t.indexOf("assets/css/style.css");
+      return g < 0 || g > c;
+    });
+    check("the theme is set before the stylesheet on every themed page", late.length === 0,
+      pageSet.filter((f) => /assets\/css\/style\.css/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))).length + " pages · late on: " + (late.join(", ") || "none"));
+    check("gate.js sets data-theme before it gates the visitor",
+      gateSrc.indexOf("data-theme") < gateSrc.indexOf('var FLAG = "vvsmc-open"') && gateSrc.indexOf("setAttribute(\"data-theme\"") > 0,
+      "bootstrap is the first thing in the file");
+    // 6. behaviour: remembered choice, device default, and a store that throws
+    const themeDom = (store, prefersDark) => {
+      const j = new JSDOM('<!doctype html><html><head></head><body></body></html>',
+        { url: SITE + "index.html", runScripts: "outside-only" });
+      if (store !== undefined) {
+        try { j.window.localStorage.setItem("vvsmc-theme", store); } catch (e) { }
+      }
+      j.window.matchMedia = () => ({ matches: !!prefersDark });
+      j.window.eval(gateSrc);
+      return j.window;
+    };
+    const tSaved = themeDom("dark", false);
+    check("a stored choice wins over the device", tSaved.document.documentElement.getAttribute("data-theme") === "dark",
+      'saved "dark" on a light device -> ' + tSaved.document.documentElement.getAttribute("data-theme"));
+    const tDevice = themeDom(undefined, true);
+    check("with no choice, the device decides", tDevice.document.documentElement.getAttribute("data-theme") === "dark",
+      "no stored value, prefers-color-scheme: dark");
+    const tTog = themeDom("dark", false);
+    const after = tTog.VVTheme.toggle();
+    check("the toggle flips the theme and remembers it",
+      after === "light" && tTog.document.documentElement.getAttribute("data-theme") === "light" &&
+      tTog.localStorage.getItem("vvsmc-theme") === "light", after + ", stored " + tTog.localStorage.getItem("vvsmc-theme"));
+    const blocked = new JSDOM('<!doctype html><html><body></body></html>', { url: SITE + "index.html", runScripts: "outside-only" });
+    Object.defineProperty(blocked.window, "localStorage", { get() { throw new Error("blocked"); } });
+    blocked.window.matchMedia = () => ({ matches: false });
+    let boom = null;
+    try { blocked.window.eval(gateSrc); } catch (e) { boom = e.message; }
+    check("a browser that refuses storage still gets a theme",
+      !boom && blocked.window.document.documentElement.getAttribute("data-theme") === "light", boom || "degraded to the device default");
+    // 7. the two things dark mode must not reach
+    const siteSrc = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+    check("the header carries a switch with a pressed state",
+      /class="theme-toggle"/.test(siteSrc) && /aria-pressed/.test(siteSrc) && /VVTheme/.test(siteSrc),
+      "button + aria-pressed + wiring");
+    const masterySrc = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+    check("mastery keeps its own dark palette, untouched by the global theme",
+      !/assets\/css\/style\.css/.test(masterySrc) && /--bg:\s*#07090d/.test(masterySrc),
+      "no style.css link, its own :root intact");
+    const pdfSrc = fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8");
+    check("a journal PDF still prints light, whoever asked for dark",
+      !/data-theme|VVTheme|prefers-color-scheme/.test(pdfSrc) && /setFillColor\(31, 29, 27\)/.test(pdfSrc),
+      "raw RGB in the PDF writer, no theme reads");
+    check("the colour sweep left the split key alone", /--chat-k: "MnJuVkZFYVpMYVlGM2I="/.test(cssSrc), "--chat-k unchanged in :root");
+  }
 
   clearTimeout(watchdog);
   console.log(fail.length ? "\n" + fail.length + " FAILED: " + fail.join(", ") : "\nall checks passed (" + checks + ")");
