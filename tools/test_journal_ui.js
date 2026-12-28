@@ -644,12 +644,45 @@ watchdog.unref && 0;
   const dims = deckFiles.map((f) => pngDims(fs.readFileSync(path.join(ROOT, deckDir + "/" + f))));
   const shape = dims[0];
   const offShape = deckFiles.filter((f, i) => dims[i].w !== shape.w || dims[i].h !== shape.h);
-  // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops the slide's footer
-  const aspects = [...deckHtml.matchAll(/class="shot"[^>]*style="aspect-ratio:(\d+)\/(\d+)"/g)]
-    .map((m) => m[1] + "/" + m[2]);
-  check("every slide is the same pixel size and every box admits it",
-    offShape.length === 0 && aspects.length === 12 && aspects.every((a) => a === shape.w + "/" + shape.h),
-    shape.w + "x" + shape.h + " · " + aspects.filter((a, i) => a !== shape.w + "/" + shape.h).length + " mismatched boxes");
+  check("the twelve deck slides share one pixel size", offShape.length === 0,
+    shape.w + "x" + shape.h + (offShape.length ? " · off: " + offShape.join(", ") : " · uniform"));
+  // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops or gaps the shot
+  const realDims = (rel) => pngDims(fs.readFileSync(path.join(ROOT, rel.replace(/^\.\./, ".").replace(/[?#].*$/, ""))));
+  const misBoxes = [];
+  const boxPairs = [...deckHtml.matchAll(/class="shot"[^>]*?aspect-ratio:(\d+)\/(\d+)[\s\S]{0,600}?<img src="([^"]+)"/g)];
+  boxPairs.forEach((m) => {
+    const d = realDims(path.join("cases", m[3]));
+    if (d && d.h) {
+      const err = Math.abs(+m[1] / +m[2] - d.w / d.h) / (d.w / d.h);
+      if (err > 0.02) misBoxes.push(m[3].split("/").pop() + " declares " + m[1] + "/" + m[2] + ", file is " + d.w + "/" + d.h);
+    }
+  });
+  check("each shot box declares its image's real shape", misBoxes.length === 0,
+    boxPairs.length + " boxes on the deck page" + (misBoxes.length ? " · wrong: " + misBoxes.join(" | ") : " · all true"));
+  // the same rule across every page: a declared ratio that is not the file's ratio crops the shot
+  const allBoxes = [];
+  const shotPat = /<button class="shot"[^>]*?aspect-ratio:(\d+)\/(\d+)[^>]*>[\s\S]{0,500}?<img src="([^"]+)"/g;
+  const walkPages = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const fp = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== ".git" && e.name !== "node_modules") walkPages(fp); }
+    else if (e.name.endsWith(".html")) {
+      const html = fs.readFileSync(fp, "utf8");
+      let bm;
+      while ((bm = shotPat.exec(html))) {
+        const rel = bm[3].replace(/[?#].*$/, "");
+        if (!/\.(png|jpe?g)$/i.test(rel) || rel.startsWith("http")) continue;
+        const d = pngDims(fs.readFileSync(path.resolve(path.dirname(fp), rel)));
+        if (!d || !d.h) continue;
+        allBoxes.push({ box: rel.split("/").pop(), page: path.relative(ROOT, fp) });
+        if (Math.abs(+bm[1] / +bm[2] - d.w / d.h) / (d.w / d.h) > 0.02) {
+          misBoxes.push(rel.split("/").pop() + " in " + path.relative(ROOT, fp) + " declares " + bm[1] + "/" + bm[2] + ", file is " + d.w + "/" + d.h);
+        }
+      }
+    }
+  });
+  walkPages(ROOT);
+  check("no page anywhere declares a shape its image does not have", misBoxes.length === 0,
+    allBoxes.length + " shot boxes site-wide · " + (misBoxes.length ? "wrong: " + misBoxes.slice(0, 3).join(" | ") : "all match their files"));
   const hrefs = [...deckHtml.matchAll(/(?:src|href)="\.\.\/((?:assets|cases|mastery|checklist|results|guide|index)[^"]*)"/g)].map((m) => m[1]);
   const dead = hrefs.map((h) => h.replace(/[#?].*$/, "")).filter((h) => !fs.existsSync(path.join(ROOT, h)));
   check("nothing on the deck page points at a missing file", dead.length === 0, hrefs.length + " local links" + (dead.length ? " · dead: " + dead.join(", ") : ""));
