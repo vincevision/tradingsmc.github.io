@@ -493,6 +493,17 @@ const CASES = [
     result: "Low paid · re-entries below · ≈ 1:6.8 last tool",
     summary:
       "The December low at ≈ 1.53693 is the draw below. The 4H supplies stack above the retrace between ≈ 1.5480 and ≈ 1.5572, each sweeping its protected high before the 1H shifts off it. Four shorts ride the fall from the zones the shifts left, the books at 1.53702–1.53696 are the low itself, and the re-entry at the last supply keeps running as price prints 1.53483 at the pause."
+  },
+  {
+    pair: "Flipping Markets deck",
+    title: "The Sweep, Both Ways",
+    href: "cases/flipping-sweep-deck.html",
+    thumb: "assets/img/flipping-sweep-deck/06-fib-071-ob.png",
+    direction: "Long and short",
+    model: "sweep → body close → protected point → 0.71 inside the OB → resting limit",
+    result: "Playbook, not a journaled ticket",
+    summary:
+      "Twelve slides from Flipping Markets, the liquidity sweep worked in both directions. A bullish trend is refused because none of its lows swept the low before it; the sweep that finally happens plus a body close above the high makes that low protected; the tidy higher low that swept nothing is fuel, not a floor; the retracement is anchored 1 on the protected point and 0 on the extreme, and the 0.71 is only traded where it lands inside the order block. Their 2.5R is exact with the stop on the protected low — 0.71 ÷ 0.29 — and this site's floor of 1:2 is what a buffer does to it."
   }
 ];
 
@@ -852,6 +863,12 @@ const STUDY_PATH = [
   "q": "Which sweep was the fuel and which was the trigger - and where does the stop go that the deck forgot?"
  },
  {
+  "href": "cases/flipping-sweep-deck.html",
+  "title": "The Sweep, Both Ways",
+  "part": "Part 4 · Case studies",
+  "q": "Why does their 2.5R fall below the 1:2 floor once the stop goes beyond the protected low - and which entry model is a limit resting before the second sweep?"
+ },
+ {
   "href": "cases/xauusd-10m-external-low.html",
   "title": "XAU/USD: The Tap That Paid the External Low",
   "part": "Part 4 · Case studies",
@@ -980,7 +997,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "152" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "162" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
