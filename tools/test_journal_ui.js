@@ -398,8 +398,10 @@ watchdog.unref && 0;
   // the fourth clip: the setup timeframe
   const SETUP = "videos/setup tf.mp4";
   const sdp = up.window.document.querySelector("#clip-setup-slot video");
-  check("four clips, still one loader", up.window.document.querySelectorAll("[data-clip] video").length === 4,
-    up.window.document.querySelectorAll("[data-clip] video").length + " players");
+  check("the four pinned clips all run off the one loader",
+    ["#clip-mastery-slot", "#clip-swing-slot", "#clip-topdown-slot", "#clip-setup-slot"]
+      .every((sel) => !!up.window.document.querySelector(sel + " video")),
+    up.window.document.querySelectorAll("[data-clip] video").length + " players on the page");
   check("the setup slot is aimed at the file the owner named", !!sdp && sdp.getAttribute("src") === SETUP,
     sdp && sdp.getAttribute("src"));
   check("the setup file is a real MP4",
@@ -465,6 +467,78 @@ watchdog.unref && 0;
   check("a file that will not decode is reported as a codec problem, not a missing upload",
     /reachable but this browser would not play it/.test(slot2.textContent),
     slot2.textContent.trim().slice(0, 50));
+
+  console.log("\nthe VIDEOS tab");
+  // A card that states specs is a claim about a file. Verify the claim against the container.
+  const probe = (fp) => {
+    const buf = fs.readFileSync(fp), n = buf.length;
+    const boxes = (start, end) => {
+      let i = start; const out = [];
+      while (i + 8 <= end) {
+        let size = buf.readUInt32BE(i); const typ = buf.toString("latin1", i + 4, i + 8);
+        let hdr = 8;
+        if (size === 1) { size = Number(buf.readBigUInt64BE(i + 8)); hdr = 16; }
+        else if (size === 0) { size = end - i; }
+        if (size < 8) break;
+        out.push([i, typ, hdr]);
+        if (["moov", "trak", "mdia", "minf", "stbl"].includes(typ)) out.push(...boxes(i + hdr, i + size));
+        i += size;
+      }
+      return out;
+    };
+    const all = boxes(0, n);
+    let dur = 0, w = 0, h = 0;
+    for (const [i, typ, hdr] of all) {
+      if (typ === "mvhd") {
+        const ver = buf[i + hdr];
+        const [ts, d] = ver === 1 ? [buf.readUInt32BE(i + hdr + 20), Number(buf.readBigUInt64BE(i + hdr + 28))]
+          : [buf.readUInt32BE(i + hdr + 12), buf.readUInt32BE(i + hdr + 16)];
+        dur = d / ts;
+      }
+      if (typ === "stsd" && !w) {
+        let off = i + hdr + 8;
+        const fmt = buf.toString("latin1", off + 4, off + 8);
+        if (["avc1", "hev1", "hvc1", "mp4v"].includes(fmt)) { w = buf.readUInt16BE(off + 32); h = buf.readUInt16BE(off + 34); }
+      }
+    }
+    return { s: Math.round(dur), w, h, ftyp: buf.toString("latin1", 4, 8) === "ftyp" };
+  };
+  rd.querySelector('nav button[data-tab="videos"]').dispatchEvent(new rw.MouseEvent("click", { bubbles: true }));
+  await sleep(150);
+  check("the VIDEOS tab is a real tab", rd.getElementById("videos").classList.contains("show")
+    && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
+  check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
+  const cards = [...rd.querySelectorAll("#videos .vid")];
+  check("the wall lists five clips", cards.length === 5, cards.length + " cards");
+  const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
+  check("every card points at a file that is in the repository",
+    paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
+  check("every wall player waits for a press before it fetches anything",
+    cards.every((c) => c.querySelector("[data-clip]").getAttribute("data-clip-preload") === "none"));
+  const claims = cards.map((c) => c.querySelector(".vid-m").textContent);
+  const wrong = paths.map((p, i) => {
+    const m = probe(path.join(ROOT, p));
+    const said = claims[i].replace(/\s+/g, " ").replace(/\u00d7/g, "x");
+    const okDur = said.includes(m.s + " s");
+    const okDims = m.w && m.h ? said.includes(m.w + "x" + m.h) : false;
+    return [p + " → container says " + m.s + "s " + m.w + "x" + m.h + " ftyp:" + m.ftyp, said.slice(0, 46), okDur && okDims];
+  }).filter(([, , ok]) => !ok);
+  check("the specs each card states are the file's real ones", wrong.length === 0,
+    wrong.length ? wrong[0][0] + " vs " + wrong[0][1].slice(0, 40) : "5 of 5 match");
+  const siteJs = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+  const listed = (siteJs.match(/"mastery\.html": \[([\s\S]*?)\]/) || ["", ""])[1];
+  const listedPaths = (listed.match(/videos\/[^"]+\.mp4/g) || []);
+  check("site.js VIDEOS and the wall agree, both directions",
+    paths.every((p) => listed.includes(p)) && listedPaths.length === paths.length,
+    paths.length + " cards / " + listedPaths.length + " listed");
+  check("no clip name carries a stray space before its extension",
+    !/[ ]\.(mp4|MP4)$/.test(fs.readdirSync(path.join(ROOT, "videos")).join("\n")));
+  check("the trailing-space upload is gone", !fs.existsSync(path.join(ROOT, "videos/4hr setup .mp4")));
+  const dupReal = fs.readFileSync(path.join(ROOT, "videos/setup tf.mp4")).equals(fs.readFileSync(path.join(ROOT, "videos/mastery.mp4")));
+  const dupSaid = /same footage as/.test(cards[4].textContent);
+  check("the duplicate card is honest while the duplication is true", dupReal === dupSaid,
+    dupReal ? "identical, and stated" : "different now — the warning must go");
+  check("and no other card claims a duplicate", !/same footage as/.test(cards.slice(0, 4).map((c) => c.textContent).join(" ")));
 
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
