@@ -20,6 +20,7 @@ tens of MB — it is served from this repository, so it costs the same bytes as 
 > kept on purpose — a slot waiting for different footage, like `setup tf.mp4` — the page that uses it says so.
 | `trendforge.mp4` | the VIDEOS tab on `mastery.html`, last card — 33 s, 720×1280, H.264 + AAC, 1.0 MB, fast-start *(no topic on record: uploaded without a description, so the card states only the container's facts)* |
 | `step by step.mp4` | the VIDEOS tab on `mastery.html`, last card — 62 s, 720×1280, H.264 + AAC, 4.1 MB, fast-start, sha `7063ee58…` *(no topic on record: the filename echoes the strategy card's title but the bytes are unrelated, so the card states container facts only and is not pinned beside a rule)* |
+| `eurusd.mp4` | the VIDEOS tab on `mastery.html`, last card — 64 s, 720×1280, H.264 + AAC, 2.8 MB, fast-start, sha `d1871ddb8a` *(named after a market, not a lesson: four EUR/USD pages already exist in this repository and the filename does not say which one this is, so the card states container facts only and is not pinned beside a rule)* |
 | `4hr setup.mp4` | the VIDEOS tab on `mastery.html` — 51 s, 720×1280, H.264 + AAC, 3.5 MB, fast-start *(uploaded as `4hr setup .mp4`, with a space before the extension; trimmed)* |
 | `key steps Video by trendforge.fx.mp4` | the key points page |
 | `ig_240330.mp4`, `ig_893675.mp4`, `ssss.mp4` | the checklist reel |

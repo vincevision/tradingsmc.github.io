@@ -509,7 +509,7 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists eight clips", cards.length === 8, cards.length + " cards");
+  check("the wall lists nine clips", cards.length === 9, cards.length + " cards");
   const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
@@ -603,8 +603,8 @@ watchdog.unref && 0;
   // the tab's own numbers must describe the wall that is actually rendered
   const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
   const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
-  const nums = sub.match(/\b(eight|seven|six|five|four|three|two|one)\b/gi) || [];
-  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
+  const nums = sub.match(/\b(nine|eight|seven|six|five|four|three|two|one)\b/gi) || [];
+  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
   check("the intro counts the wall correctly",
     nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
       && word[nums[1].toLowerCase()] === cards.length - unclassified
