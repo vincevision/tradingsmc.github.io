@@ -509,7 +509,7 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists six clips", cards.length === 6, cards.length + " cards");
+  check("the wall lists seven clips", cards.length === 7, cards.length + " cards");
   const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
@@ -553,6 +553,25 @@ watchdog.unref && 0;
       && !/the entry|the sweep is|it shows how/.test(tdc), tdc.replace(/\s+/g, " ").slice(0, 52));
   check("an unclassified clip is not pinned beside a rule", !!masteryHtml.match(/TrendForge[^]*?no topic/)
     && !/id="clip-trendforge"/.test(masteryHtml));
+  // the tab's own numbers must describe the wall that is actually rendered
+  const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
+  const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
+  const nums = sub.match(/\b(seven|six|five|four|three|two)\b/gi) || [];
+  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
+  check("the intro counts the wall correctly",
+    nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
+      && word[nums[1].toLowerCase()] === cards.length - unclassified
+      && word[nums[2].toLowerCase()] === unclassified,
+    nums.join(", ") + " vs " + cards.length + " cards / " + unclassified + " undescribed");
+  check("the undescribed cards claim no lesson",
+    cards.filter((c) => /no topic on record/i.test(c.textContent))
+      .every((c) => /no description in the repository|nothing about what is on screen|no lesson is guessed/i.test(c.textContent)));
+  // a clip name has to survive a URL, a shell and a share: letters, digits, spaces, dots, hyphens, underscores
+  const odd = fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4"))
+    .filter((f) => !/^[A-Za-z0-9][A-Za-z0-9 ._\-]*\.mp4$/.test(f) || /  | \./.test(f));
+  check("no clip name carries downloader junk", odd.length === 0, odd.join(" · ") || "all clean");
+  check("and the bot-tagged upload is gone from the tree",
+    !fs.readdirSync(path.join(ROOT, "videos")).some((f) => /\[|\]|\(2\)|@/.test(f)));
   check("and the wall says why guessing is worse than waiting",
     /a card that guesses a lesson teaches the wrong one/i.test(masteryHtml)
       && /no topic, no guess, not pinned beside a rule/.test(masteryHtml));
