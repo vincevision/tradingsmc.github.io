@@ -1044,6 +1044,218 @@ watchdog.unref && 0;
     check("the colour sweep left the split key alone", /--chat-k: "MnJuVkZFYVpMYVlGM2I="/.test(cssSrc), "--chat-k unchanged in :root");
   }
 
+/* Inserted into tools/test_journal_ui.js by tools/ — the subsections and search guards.
+   Kept in its own file so the checks read as one subject rather than scattered lines. */
+  console.log("\nthe picture wall's subsections, and the site search");
+  {
+    const idxSrc = fs.readFileSync(path.join(ROOT, "assets/js/pictures.js"), "utf8");
+    const pwin = {};
+    new Function("window", idxSrc)(pwin);
+    const PICTURES = pwin.PICTURES || [], PIC_META = pwin.PICTURES_META || { groups: [] };
+    const pageSet = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).concat(
+      fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html")).map((f) => "cases/" + f));
+    const site = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+    const mastery = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+
+    // --- the headings the wall uses must be the ones the header itself publishes ---
+    const headTpl = site.slice(site.indexOf("header.innerHTML = `"));
+    const navTpl = headTpl.slice(0, headTpl.indexOf("</nav>"));
+    const navLabels = [...navTpl.matchAll(/<summary>([^<]+)<\/summary>/g)].map((m) => m[1].trim());
+    const topPages = [...navTpl.slice(0, navTpl.indexOf("<details>")).matchAll(/href="\$\{root\}([^"#]+)"/g)].map((m) => m[1]);
+    const caseHrefs = [...(site.match(/const CASES = \[([\s\S]*?)\n\];/) || [, ""])[1].matchAll(/href:\s*"([^"]+)"/g)].map((m) => m[1]);
+    const expectedGroups = ["Home", "Mastery"].concat(navLabels).concat(["Nothing embeds it", "Site chrome", "Covers & thumbnails", "Unfiled pages"]);
+
+    check("the wall's headings come from the header, not a typed list",
+      PIC_META.groups.every((g) => expectedGroups.indexOf(g) >= 0),
+      PIC_META.groups.join(", ") + " — header publishes: " + navLabels.join(", "));
+    check("the dropdown labels in the header are the wall's section order",
+      navLabels.filter((l) => PIC_META.groups.indexOf(l) >= 0).join("|") ===
+      PIC_META.groups.filter((g) => navLabels.indexOf(g) >= 0).join("|"),
+      "nav order kept");
+    check("every picture is filed under at least one heading",
+      PICTURES.every((p) => Array.isArray(p.groups) && p.groups.length >= 1 && p.group === p.groups[0]),
+      PICTURES.length + " pictures placed");
+    check("a case study's pictures are filed under Case studies",
+      PICTURES.filter((p) => p.pages.some((g) => g.startsWith("cases/")) && p.roles.includes("figure"))
+        .every((p) => p.groups.indexOf("Case studies") >= 0),
+      PICTURES.filter((p) => p.groups.indexOf("Case studies") >= 0).length + " case pictures");
+    check("the site's own case registry names them, folder slugs only as a fallback",
+      PICTURES.filter((p) => p.case && p.case.pair && p.case.title).length > 100,
+      PICTURES.filter((p) => p.case && p.case.title).length + " pictures carry a registry pair · title");
+    check("a registry card is not claimed as a page embed",
+      PICTURES.every((p) => p.pages.every((g) =>
+        fs.readFileSync(path.join(ROOT, g), "utf8").indexOf(p.file) >= 0)) &&
+      PICTURES.filter((p) => p.caseHref).every((p) => caseHrefs.indexOf(p.caseHref) >= 0),
+      PICTURES.filter((p) => p.caseHref).length + " covers linked to their case, honestly");
+    check("chrome is filed apart from lessons",
+      PICTURES.filter((p) => p.group === "Site chrome").every((p) => p.roles.indexOf("chrome") >= 0) &&
+      PICTURES.filter((p) => p.group === "Nothing embeds it").every((p) => !p.pages.length),
+      PICTURES.filter((p) => p.group === "Site chrome").length + " chrome, " +
+      PICTURES.filter((p) => p.group === "Nothing embeds it").length + " unembedded");
+    check("the renderer hardcodes no section note for a heading that does not exist",
+      (() => {
+        const notes = [...mastery.matchAll(/'([^']+)': 'referenced|'([^']+)': 'no page|'([^']+)': 'grouped/g)]
+          .map((m) => m[1] || m[2] || m[3]);
+        return notes.every((n) => PIC_META.groups.indexOf(n) >= 0 || n === "Site chrome");
+      })(), "GNOTE keys checked against the derived headings");
+
+    // --- the wall, rendered: subsections, chips, and the dual-filing promise ---
+    const wallDom = new JSDOM(masteryHtml, {
+      url: SITE + "mastery.html#pictures", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse: (w) => { w.eval(code("assets/js/pictures.js")); stubInto(w); }
+    });
+    await sleep(200);
+    const wd = wallDom.window.document;
+    const secs = [...wd.querySelectorAll("#pics .pic-sec")];
+    check("the wall renders one subsection per heading", secs.length >= 5,
+      secs.map((x) => x.querySelector("h2").textContent.trim()).join(" → "));
+    check("every rendered heading is a heading the index declared",
+      secs.every((x) => PIC_META.groups.indexOf(x.querySelector("h2").textContent.trim()) >= 0), "no invented headings");
+    const folds = [...wd.querySelectorAll("#pics .pic-fold em")].map((e) => e.textContent);
+    check("inside a subsection the folders are named by their case",
+      folds.filter((f) => f.includes("·")).length > 40, folds.filter((f) => f.includes("·")).length + " of " + folds.length + " headings use pair · title");
+    const chips = [...wd.querySelectorAll(".pic-chip")];
+    check("a chip exists for every heading, counting membership not primary filing",
+      chips.length - 1 === PIC_META.groups.filter((g) => PICTURES.some((p) => p.groups.indexOf(g) >= 0)).length &&
+      chips.slice(1).every((c) => +c.querySelector("b").textContent ===
+        PICTURES.filter((p) => p.groups.indexOf(c.getAttribute("data-g")) >= 0).length),
+      chips.map((c) => c.getAttribute("data-g") + ":" + c.querySelector("b").textContent).filter(Boolean).join(" "));
+    const dual = PICTURES.findIndex((p) => p.groups.length > 1);
+    const chipCase = chips.find((c) => c.getAttribute("data-g") !== "" && PICTURES[dual].groups.indexOf(c.getAttribute("data-g")) >= 0 && c.getAttribute("data-g") !== PICTURES[dual].group);
+    chipCase.dispatchEvent(new wallDom.window.MouseEvent("click", { bubbles: true }));
+    check("choosing a heading shows a picture filed there even when its primary is elsewhere",
+      !!wd.querySelector("#pics .pic-sec h2") && wd.querySelector("#pics .pic-sec h2").textContent.trim() === chipCase.getAttribute("data-g") &&
+      [...wd.querySelectorAll("#pics .pic .pic-t")].length === +chipCase.querySelector("b").textContent,
+      PICTURES[dual].file + ": primary " + PICTURES[dual].group + ", viewed under " + chipCase.getAttribute("data-g"));
+    check("and the card says where else it is filed",
+      /also under/.test(wd.querySelector("#pics .pic .pic-x").innerHTML), wd.querySelector("#pics .pic .pic-also").textContent);
+
+    // --- escaping: a caption is page text and page text contains quotes ---
+    const hostileDom = new JSDOM(masteryHtml, {
+      url: SITE + "mastery.html#pictures", runScripts: "dangerously", pretendToBeVisual: true,
+      beforeParse: (w) => {
+        w.eval(code("assets/js/pictures.js"));
+        w.PICTURES = [{ folder: "x", file: "a.png", src: "assets/img/x/a.png", label: "a", w: 10, h: 10,
+          bytes: 1000, ext: "png", pages: ["index.html"], roles: ["figure"], groups: ["Case studies"],
+          group: "Case studies", case: { pair: 'A"B', title: "<img src=q onerror=x>", own: true },
+          cap: '" onmouseover="alert(1)" data-x="' }];
+        w.PICTURES_META = { folders: 1, pictures: 1, kb: 1, groups: ["Case studies"] };
+        stubInto(w);
+      }
+    });
+    await sleep(150);
+    const hd = hostileDom.window.document;
+    const himg = hd.querySelector("#pics .pic img");
+    check("a caption cannot escape its attribute and install a handler",
+      !!himg && !himg.hasAttribute("onmouseover") && himg.getAttribute("src") === "assets/img/x/a.png" &&
+      /alert\(1\)/.test(himg.getAttribute("alt")), hd.querySelector("#pics .pic-btn[onmouseover]") === null ? "no injected handler anywhere in the wall" : "leaked");
+    const hfold = hd.querySelector("#pics .pic-fold");
+    check("a case title from the registry cannot inject markup either",
+      hfold && hfold.querySelector("img") === null && /onerror/.test(hfold.textContent), "registry text rendered as text");
+
+    // --- site search: the corpus it reads must be the site, entire and current ---
+    const kb = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
+    const realPages = pageSet.filter((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      return t.includes("<main");
+    });
+    const corpusPages = new Set(kb.entries.map((e) => e.u.split("#")[0]));
+    const missing = realPages.filter((f) => !corpusPages.has(f));
+    check("every real page is in the search corpus", missing.length === 0,
+      corpusPages.size + " pages indexed · missing: " + (missing.join(", ") || "none"));
+    const ghost = [...corpusPages].filter((f) => !fs.existsSync(path.join(ROOT, f)));
+    check("and the corpus names no page that is not there", ghost.length === 0,
+      ghost.join(", ") || "all resolve to a file");
+    const badAnchor = kb.entries.filter((e) => {
+      if (e.u.indexOf("#") < 0) return false;
+      const f = e.u.split("#")[0], a = e.u.split("#")[1];
+      return fs.readFileSync(path.join(ROOT, f), "utf8").indexOf('id="' + a + '"') < 0;
+    }).map((e) => e.u);
+    check("every search result link lands on an anchor that exists", badAnchor.length === 0,
+      kb.entries.filter((e) => e.u.indexOf("#") >= 0).length + " anchors checked · broken: " + (badAnchor.slice(0, 3).join(", ") || "none"));
+    /* The real invariant: a section you can link to is a section you can search. The builder
+       also emits one un-anchored chunk per page for the text before the first <section>, so
+       entry counts never equal section counts and must not be compared that way. */
+    const indexed = {};
+    kb.entries.forEach((e) => {
+      const f = e.u.split("#")[0];
+      (indexed[f] = indexed[f] || new Set()).add(e.u.indexOf("#") >= 0 ? e.u.split("#")[1] : "");
+    });
+    const unindexed = [];
+    realPages.forEach((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      const have = indexed[f] || new Set();
+      [...t.matchAll(/<section[^>]*id="([^"]+)"/g)]
+        .map((mm) => mm[1]).filter((i) => !have.has(i))
+        .forEach((i) => unindexed.push(f + "#" + i));
+    });
+    check("every anchored section on every page is in the search corpus", unindexed.length === 0,
+      kb.entries.length + " entries over " + realPages.length + " pages · not searchable: " + (unindexed.join(", ") || "none"));
+    const slugHeads = kb.entries.filter((e) => e.u.indexOf("#") >= 0 && e.h === e.u.split("#")[1]);
+    check("no indexed section is displayed as a bare anchor slug", slugHeads.length === 0,
+      slugHeads.map((e) => e.u).join(", ") || kb.entries.length + " entries all titled with page words");
+    check("a search result title stays short enough to read in a row",
+      kb.entries.every((e) => e.h.length <= 90), "longest " + Math.max(...kb.entries.map((e) => e.h.length)) + " chars");
+
+    const searchPage = fs.readFileSync(path.join(ROOT, "search.html"), "utf8");
+    const searchJs = fs.readFileSync(path.join(ROOT, "assets/js/search.js"), "utf8");
+    check("the search page is a themed page like any other",
+      /id="site-header"/.test(searchPage) && /assets\/css\/style\.css/.test(searchPage) &&
+      searchPage.indexOf("assets/js/gate.js") < searchPage.indexOf("assets/css/style.css"),
+      "header + shared CSS + theme before paint");
+    check("the search form still posts to its own page, so it is a real form",
+      /action="search\.html"/.test(searchPage) && /method="get"/.test(searchPage) && /name="q"/.test(searchPage) &&
+      /class="nav-search" action="\$\{root\}search\.html" method="get"/.test(site),
+      "GET form in the page and in the header");
+    // results are built in the browser, so the page must say so and hand over a way out —
+    // an empty #sres with no explanation reads as a broken site, not as a scripting limit
+    check("with scripting off the page admits it cannot search and offers a way out",
+      (() => {
+        const ns = searchPage.match(/<noscript>([\s\S]*?)<\/noscript>/);
+        if (!ns) return false;
+        const body = ns[1];
+        return /needs JavaScript/i.test(body) && (body.match(/href="/g) || []).length >= 3 &&
+          /knowledge\.json/.test(body) && /<div id="sres"><\/div>/.test(searchPage) &&
+          /<p class="search-stat small muted" id="sstat"[^>]*><\/p>/.test(searchPage);
+      })(), searchPage.includes("<noscript>") ? "3 exits named" : "no noscript block");
+    check("search reads the one corpus the chat already answers from",
+      /assets\/chat\/knowledge\.json/.test(searchJs) && !fs.existsSync(path.join(ROOT, "assets", "search")),
+      "no second index to forget to rebuild");
+    check("search is reachable from the shared header and from the strategy page",
+      /class="nav-search"/.test(site) && /href="search\.html">SEARCH/.test(mastery), "both doors");
+    check("the search page states what it does not search",
+      /Alt text is not searched/.test(searchPage), "no silent blind spot promised away");
+
+    const sdom = new JSDOM(searchPage.replace(/<script src="assets\/js\/gate[^"]*"><\/script>/, "")
+      .replace(/<script src="assets\/js\/site[^"]*"><\/script>/, ""),
+      { url: SITE + "search.html", runScripts: "outside-only", pretendToBeVisual: true });
+    sdom.window.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(kb) });
+    sdom.window.eval(searchJs);
+    await sleep(150);
+    const sd = sdom.window.document;
+    sd.getElementById("sq").value = "inducement";
+    sd.getElementById("sq").dispatchEvent(new sdom.window.Event("input"));
+    await sleep(250);
+    const sres = sd.querySelectorAll("#sres .sres");
+    check("a query returns grouped results with highlighted text",
+      sres.length > 10 && sd.querySelectorAll("#sres .sgrp").length > 3 && sd.querySelectorAll("#sres mark").length > 0,
+      sres.length + " sections in " + sd.querySelectorAll("#sres .sgrp").length + " pages");
+    check("results deep-link into the page, not just to it",
+      [...sres].filter((r) => /#/.test(r.querySelector("a.sres-h").getAttribute("href"))).length / sres.length > 0.8,
+      [...sres].filter((r) => /#/.test(r.querySelector("a.sres-h").getAttribute("href"))).length + " of " + sres.length + " carry an anchor");
+    sd.getElementById("sq").value = "qqzzx nothing";
+    sd.getElementById("sq").dispatchEvent(new sdom.window.Event("input"));
+    await sleep(250);
+    check("a query with no match says so and offers real terms",
+      /Nothing on the site says/.test(sd.getElementById("sstat").textContent) &&
+      sd.querySelectorAll("#sres .search-try").length === 4, sd.getElementById("sstat").textContent);
+    sd.getElementById("sq").value = "sweep";
+    sd.getElementById("sq").dispatchEvent(new sdom.window.Event("input"));
+    await sleep(250);
+    check("searching a site term finds it again", sd.querySelectorAll("#sres .sres").length > 20,
+      sd.querySelectorAll("#sres .sres").length + " sections for “sweep”");
+  }
+
   clearTimeout(watchdog);
   console.log(fail.length ? "\n" + fail.length + " FAILED: " + fail.join(", ") : "\nall checks passed (" + checks + ")");
   process.exit(fail.length ? 1 : 0);
