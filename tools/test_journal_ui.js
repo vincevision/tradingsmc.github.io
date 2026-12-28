@@ -509,7 +509,7 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists seven clips", cards.length === 7, cards.length + " cards");
+  check("the wall lists eight clips", cards.length === 8, cards.length + " cards");
   const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
@@ -583,6 +583,11 @@ watchdog.unref && 0;
       && !/the entry|the sweep is|it shows how/.test(tdc), tdc.replace(/\s+/g, " ").slice(0, 52));
   check("an unclassified clip is not pinned beside a rule", !!masteryHtml.match(/TrendForge[^]*?no topic/)
     && !/id="clip-trendforge"/.test(masteryHtml));
+  const descIdx = cards.map((c, i) => (/no topic on record/i.test(c.textContent) ? -1 : i)).filter((i) => i >= 0);
+  const undIdx = cards.map((c, i) => (/no topic on record/i.test(c.textContent) ? i : -1)).filter((i) => i >= 0);
+  check("every undescribed clip sits after every described one",
+    undIdx.length && Math.max(...descIdx) < Math.min(...undIdx),
+    "described " + descIdx.map((i) => i + 1).join(",") + " | undescribed " + undIdx.map((i) => i + 1).join(","));
   check("a classified clip is pinned, and to the file its card names",
     /id="clip-flipping-slot"[^>]*data-clip="videos\/Video by flipping markets\.mp4"/.test(
       masteryHtml.replace(/\s+/g, " ")) && /id="clip-flipping"/.test(masteryHtml));
@@ -598,8 +603,8 @@ watchdog.unref && 0;
   // the tab's own numbers must describe the wall that is actually rendered
   const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
   const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
-  const nums = sub.match(/\b(seven|six|five|four|three|two|one)\b/gi) || [];
-  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
+  const nums = sub.match(/\b(eight|seven|six|five|four|three|two|one)\b/gi) || [];
+  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8 };
   check("the intro counts the wall correctly",
     nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
       && word[nums[1].toLowerCase()] === cards.length - unclassified
