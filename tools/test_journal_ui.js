@@ -1253,6 +1253,27 @@ watchdog.unref && 0;
     sd.getElementById("sq").value = "qqzzx nothing";
     sd.getElementById("sq").dispatchEvent(new sdom.window.Event("input"));
     await sleep(250);
+    // a <title> is RCDATA, so a literal "<" can survive into the index as text; the group
+    // heading is the one place search.js prints corpus data through a helper that also
+    // un-escapes entities, so that path is proven rather than assumed
+    const tdom = new JSDOM(searchPage.replace(/<script src="assets\/js\/gate[^"]*"><\/script>/, "")
+      .replace(/<script src="assets\/js\/site[^"]*"><\/script>/, ""),
+      { url: SITE + "search.html", runScripts: "outside-only", pretendToBeVisual: true });
+    tdom.window.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ entries: [
+      { u: "evil.html", p: "Risk <img src=q onerror=window.__pwned=1> / Term", h: "A section about term",
+        t: "term appears here, with enough words to be a real section of a page." }] }) });
+    tdom.window.eval('Object.defineProperty(document, "currentScript", { value: { src: ' + JSON.stringify(SITE + "assets/js/search.js?v=1") + ' }, configurable: true });');
+    tdom.window.eval(searchJs);
+    await sleep(120);
+    tdom.window.document.getElementById("sq").value = "term";
+    tdom.window.document.getElementById("sq").dispatchEvent(new tdom.window.Event("input"));
+    await sleep(260);
+    check("a page title cannot inject markup into a result heading",
+      tdom.window.document.querySelectorAll("#sres img").length === 0 &&
+      tdom.window.document.querySelectorAll("#sres script").length === 0 &&
+      !tdom.window.__pwned && /onerror/.test(tdom.window.document.querySelector("#sres .sgrp-t a").textContent),
+      tdom.window.document.querySelector("#sres .sgrp-t a").innerHTML.slice(0, 54));
+    await sleep(60);
     check("a query with no match says so and offers real terms",
       /Nothing on the site says/.test(sd.getElementById("sstat").textContent) &&
       sd.querySelectorAll("#sres .search-try").length === 4, sd.getElementById("sstat").textContent);
