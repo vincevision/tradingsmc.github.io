@@ -19,6 +19,51 @@ const PDF = require(path.join(ROOT, "assets/js/journal-pdf.js"));
 const { jsPDF } = require(path.join(ROOT, "assets/vendor/jspdf.umd.min.js"));
 
 const SITE = "https://vincevision.github.io/tradingsmc.github.io/";
+
+/* Real pixel size, read out of the file's own bytes: PNG IHDR, JPEG SOF, GIF screen
+   descriptor, SVG width/height or viewBox. No image library, nothing typed. Every ratio the site
+   declares is checked against this, because a lightbox box sized by a ratio its file does not
+   have crops the picture and says nothing while doing it. Null for a format it cannot read, so a
+   caller skips that box rather than guessing at it. */
+/* WCAG relative luminance and contrast ratio, from hex. Used to hold a promise rather
+   than a feeling: dark mode must not be harder to read than the light page it replaces. */
+const lum = (hex) => {
+  const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+};
+const contrast = (fg, bg) => {
+  const a = lum(fg), b = lum(bg);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+const imgDims = (buf) => {
+  if (buf.length > 24 && buf.slice(1, 4).toString("latin1") === "PNG") {
+    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
+  }
+  if (buf.slice(0, 4).toString("latin1") === "GIF8") {
+    return { w: buf.readUInt16LE(6), h: buf.readUInt16LE(8) };
+  }
+  if (buf[0] === 0xff && buf[1] === 0xd8) {
+    for (let i = 2; i + 9 < buf.length;) {
+      if (buf[i] !== 0xff) { i++; continue; }
+      const m = buf[i + 1];
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) {
+        return { w: buf.readUInt16BE(i + 7), h: buf.readUInt16BE(i + 5) };
+      }
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+      i += 2 + buf.readUInt16BE(i + 2);
+    }
+    return null;
+  }
+  if (/<svg/i.test(buf.slice(0, 400).toString("utf8"))) {
+    const t = buf.toString("utf8");
+    const wh = t.match(/<svg[^>]*\swidth="([\d.]+)"[^>]*\sheight="([\d.]+)"/i);
+    if (wh) return { w: Math.round(+wh[1]), h: Math.round(+wh[2]) };
+    const vb = t.match(/viewBox="[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)"/i);
+    if (vb) return { w: Math.round(+vb[1]), h: Math.round(+vb[2]) };
+  }
+  return null;
+};
 const reads = { github: [], lazy: [], groq: [], wall: 0 };
 // a 48x28 JPEG of invented candles, so the snapshot path is exercised without a fixture file
 const JPEG = "data:image/jpeg;base64," + "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/2wBDAQcHBwoIChMKChMoGhYaKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCj/wAARCAAcADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDwTTNC1HU4GmsbfzYlbYTvVecA45I9RWbXpfw0/wCQFP8A9fLf+gpWl4e0nTpfhPLeS6faPdi0umE7QqXyDJg7sZyMDH0p0qjnOUX0Hn7o5Rg8LibOTquz20floeRVta34W1nRLVLnVLPyIXcRhvNRssQTjCknoDVu98LfZfDa6r9s3Zijk8rysfeI4zntn0r1L4oIsmn6Kkiq6NqsKsrDIIIfIIq41Iyi5R6HnZo8Vl+PwmDnFL23fXTSzVn67nhFFek694btdS17RdNtFhsftPn7pIoR/CoYZAxnp6965bxt4c/4RjVYrL7V9q8yETb/AC9mMswxjJ/u/rRSqe0gpo7sx9ngMe8unO9RJPZ7NfcdD8PdQs7XRZkuru3hc3DMFkkVSRtXnBNY1j421Gy8MtocUFobRopIi7I2/Dlied2M/MccVy9FKFJQlKXc2zGtDMcPRw9eCapbevc9B1fULOTwDHbpd27XAt4F8oSKWyCmRjOeMGqd745v/EF1plvqUdlDbw3sU5eNWXGDjkliMYJriqKVOioRcU9y8wxMMwxNHFVYLmpJKPyd/wAT0TxT4iTT9W0fUdKmtLqa2875d+9RuULztOehPftXJ+KPEF14k1CO8vo4I5UiEQEKkDAJPcnn5jWPRVUqfs4KCMcxnDH414+cEptJfJK1j//Z";
@@ -313,6 +358,94 @@ watchdog.unref && 0;
   rd.querySelector('nav button[data-tab="mastery"]').dispatchEvent(new rw.MouseEvent("click", { bubbles: true }));
   await sleep(120);
   check("and narrows again on MASTERY", !rd.querySelector("main").className.includes("jr-wide"));
+
+  // ---- the PICTURES tab -------------------------------------------------------------
+  // A third pass, entered straight at #pictures, with the generated index in place before
+  // the page's own scripts run — the way a browser would fetch assets/js/pictures.js.
+  const picPass = new JSDOM(masteryHtml, {
+    url: SITE + "mastery.html#pictures", runScripts: "dangerously", pretendToBeVisual: true,
+    beforeParse: (w) => { w.eval(code("assets/js/pictures.js")); stubInto(w); }
+  });
+  await sleep(150);
+  const pd = picPass.window.document, pw = picPass.window;
+  const picSection = (masteryHtml.match(/<section id="pictures"[\s\S]*?<\/section>/) || [""])[0];
+  check("the fifth tab is offered in the page's own nav",
+    !!rd.querySelector('nav button[data-tab="pictures"]') && !!rd.getElementById("pictures"),
+    "PICTURES button + section");
+  check("the tab's prose states no count a folder could outgrow",
+    !/\b\d+\s+(pictures|folders|files|images)\b/i.test(picSection),
+    "counts come from the files at render time");
+  const diskImgs = [];
+  (function imgWalk(dir) {
+    fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+      const fp = path.join(dir, e.name);
+      if (e.isDirectory()) imgWalk(fp);
+      else if (/\.(png|jpe?g|gif|webp|svg)$/i.test(e.name)) diskImgs.push(fp);
+    });
+  })(path.join(ROOT, "assets/img"));
+  const cards0 = pd.querySelectorAll("#pics .pic");
+  check("the wall draws one card for every picture on disk",
+    pw.PICTURES.length === diskImgs.length && cards0.length === diskImgs.length,
+    cards0.length + " cards · " + pw.PICTURES.length + " entries · " + diskImgs.length + " files");
+  // the index must not only be complete, it must be truthful about each file
+  const wrongIdx = [];
+  (pw.PICTURES || []).forEach((p) => {
+    const fp = path.join(ROOT, p.src);
+    if (!fs.existsSync(fp)) { wrongIdx.push(p.src + " is not on disk"); return; }
+    const d = imgDims(fs.readFileSync(fp));
+    if (d && (d.w !== p.w || d.h !== p.h)) wrongIdx.push(p.file + " indexed " + p.w + "x" + p.h + ", file is " + d.w + "x" + d.h);
+    if (!p.pages.length) return;
+    const host = fs.readFileSync(path.join(ROOT, p.pages[0]), "utf8");
+    if (host.indexOf(p.file) < 0) wrongIdx.push(p.file + " claims " + p.pages[0] + " embeds it, and it does not");
+  });
+  check("every index entry tells the truth about its file", wrongIdx.length === 0,
+    wrongIdx.length ? wrongIdx.slice(0, 2).join(" | ") : pw.PICTURES.length + " entries re-measured against the bytes");
+  check("a card's box admits the picture's real shape",
+    [...cards0].every((c) => {
+      const b = c.querySelector(".pic-btn"), st = b.getAttribute("style") || "";
+      const e = pw.PICTURES[+b.getAttribute("data-i")];
+      return !e.w || st.indexOf("aspect-ratio:" + e.w + "/" + e.h) >= 0;
+    }),
+    cards0.length + " boxes, none cropping its own file");
+  check("no card guesses a lesson: its caption is the page's own",
+    (pw.PICTURES || []).filter((p) => p.cap).length >= pw.PICTURES.length * 0.9 &&
+    [...cards0].filter((c) => c.querySelector(".pic-c")).length === (pw.PICTURES || []).filter((p) => p.cap).length,
+    (pw.PICTURES || []).filter((p) => p.cap).length + " of " + pw.PICTURES.length + " reuse a figcaption");
+  check("the folder filter lists each folder and the orphan bucket",
+    pd.querySelectorAll("#pic-f option").length === new Set(pw.PICTURES.map((p) => p.folder)).size + 2,
+    pd.querySelectorAll("#pic-f option").length + " options");
+  check("the loose bucket finds pictures no page embeds",
+    !!pd.querySelector('#pic-f option[value="__loose__"]') && /Nothing embeds it/.test(pd.getElementById("pic-f").textContent),
+    pd.querySelector('#pic-f option[value="__loose__"]').textContent.trim());
+  const firstBtn = pd.querySelector("#pics .pic-btn");
+  const firstIdx = +firstBtn.getAttribute("data-i");
+  firstBtn.dispatchEvent(pw.MouseEvent && new pw.MouseEvent("click", { bubbles: true }));
+  check("pressing a card opens the viewer with the file's facts",
+    pd.getElementById("picbox").classList.contains("on") &&
+    new RegExp(String(pw.PICTURES[firstIdx].w)).test(pd.querySelector("#picbox figcaption").textContent) &&
+    pd.querySelector("#picbox figcaption b").textContent.includes(pw.PICTURES[firstIdx].file),
+    pd.querySelector("#picbox figcaption b") && pd.querySelector("#picbox figcaption b").textContent);
+  pd.dispatchEvent(new pw.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  check("escape closes it", !pd.getElementById("picbox").classList.contains("on"));
+  // lazy: a reader who never opens the tab never pays for the wall
+  const picLazy = new JSDOM(masteryHtml, {
+    url: SITE + "mastery.html#mastery", runScripts: "dangerously", pretendToBeVisual: true,
+    beforeParse: (w) => { w.eval(code("assets/js/pictures.js")); stubInto(w); }
+  });
+  await sleep(150);
+  check("the wall is not built until the tab is opened",
+    picLazy.window.document.querySelectorAll("#pics .pic").length === 0, "0 cards on a cold load");
+  picLazy.window.document.querySelector('nav button[data-tab="pictures"]')
+    .dispatchEvent(picLazy.window.document.createEvent ? new picLazy.window.MouseEvent("click", { bubbles: true }) : null);
+  await sleep(120);
+  check("opening it builds the wall", picLazy.window.document.querySelectorAll("#pics .pic").length === diskImgs.length,
+    picLazy.window.document.querySelectorAll("#pics .pic").length + " cards after the click");
+  const lq = picLazy.window.document.getElementById("pic-q");
+  lq.value = "sweep"; lq.dispatchEvent(new picLazy.window.Event("input"));
+  const seen = picLazy.window.document.querySelectorAll("#pics .pic").length;
+  check("the search narrows the wall and says how much it kept",
+    seen > 0 && seen < diskImgs.length && /of \d+/.test(picLazy.window.document.getElementById("pic-n").textContent),
+    seen + " of " + diskImgs.length + " match \"sweep\"");
   check("no key or token written into the shipped files",
     !fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8").includes("gsk_")
     && !fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8").includes("ghp_"));
@@ -634,22 +767,53 @@ watchdog.unref && 0;
   const deckPage = "cases/flipping-sweep-deck.html";
   const deckHtml = fs.readFileSync(path.join(ROOT, deckPage), "utf8");
   const deckDir = "assets/img/flipping-sweep-deck";
-  const pngDims = (buf) => (buf.length > 24 && buf.slice(1, 4).toString("latin1") === "PNG"
-    ? { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } : null);
   const deckFiles = fs.readdirSync(path.join(ROOT, deckDir)).filter((f) => /\.png$/.test(f)).sort();
   const used = (deckHtml.match(/flipping-sweep-deck\/[0-9a-z\-]+\.png/g) || []).map((u) => u.split("/").pop());
   check("the deck carries twelve slides, each used once", deckFiles.length === 12 && used.length === 12
     && new Set(used).size === 12 && deckFiles.every((f) => used.includes(f)),
     deckFiles.length + " files / " + used.length + " references");
-  const dims = deckFiles.map((f) => pngDims(fs.readFileSync(path.join(ROOT, deckDir + "/" + f))));
+  const dims = deckFiles.map((f) => imgDims(fs.readFileSync(path.join(ROOT, deckDir + "/" + f))));
   const shape = dims[0];
   const offShape = deckFiles.filter((f, i) => dims[i].w !== shape.w || dims[i].h !== shape.h);
-  // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops the slide's footer
-  const aspects = [...deckHtml.matchAll(/class="shot"[^>]*style="aspect-ratio:(\d+)\/(\d+)"/g)]
-    .map((m) => m[1] + "/" + m[2]);
-  check("every slide is the same pixel size and every box admits it",
-    offShape.length === 0 && aspects.length === 12 && aspects.every((a) => a === shape.w + "/" + shape.h),
-    shape.w + "x" + shape.h + " · " + aspects.filter((a, i) => a !== shape.w + "/" + shape.h).length + " mismatched boxes");
+  check("the twelve deck slides share one pixel size", offShape.length === 0,
+    shape.w + "x" + shape.h + (offShape.length ? " · off: " + offShape.join(", ") : " · uniform"));
+  // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops or gaps the shot
+  const realDims = (rel) => imgDims(fs.readFileSync(path.join(ROOT, rel.replace(/^\.\./, ".").replace(/[?#].*$/, ""))));
+  const misBoxes = [];
+  const boxPairs = [...deckHtml.matchAll(/class="shot"[^>]*?aspect-ratio:(\d+)\/(\d+)[\s\S]{0,600}?<img src="([^"]+)"/g)];
+  boxPairs.forEach((m) => {
+    const d = realDims(path.join("cases", m[3]));
+    if (d && d.h) {
+      const err = Math.abs(+m[1] / +m[2] - d.w / d.h) / (d.w / d.h);
+      if (err > 0.02) misBoxes.push(m[3].split("/").pop() + " declares " + m[1] + "/" + m[2] + ", file is " + d.w + "/" + d.h);
+    }
+  });
+  check("each shot box declares its image's real shape", misBoxes.length === 0,
+    boxPairs.length + " boxes on the deck page" + (misBoxes.length ? " · wrong: " + misBoxes.join(" | ") : " · all true"));
+  // the same rule across every page: a declared ratio that is not the file's ratio crops the shot
+  const allBoxes = [];
+  const shotPat = /<button class="shot"[^>]*?aspect-ratio:(\d+)\/(\d+)[^>]*>[\s\S]{0,500}?<img src="([^"]+)"/g;
+  const walkPages = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+    const fp = path.join(dir, e.name);
+    if (e.isDirectory()) { if (e.name !== ".git" && e.name !== "node_modules") walkPages(fp); }
+    else if (e.name.endsWith(".html")) {
+      const html = fs.readFileSync(fp, "utf8");
+      let bm;
+      while ((bm = shotPat.exec(html))) {
+        const rel = bm[3].replace(/[?#].*$/, "");
+        if (!/\.(png|jpe?g)$/i.test(rel) || rel.startsWith("http")) continue;
+        const d = imgDims(fs.readFileSync(path.resolve(path.dirname(fp), rel)));
+        if (!d || !d.h) continue;
+        allBoxes.push({ box: rel.split("/").pop(), page: path.relative(ROOT, fp) });
+        if (Math.abs(+bm[1] / +bm[2] - d.w / d.h) / (d.w / d.h) > 0.02) {
+          misBoxes.push(rel.split("/").pop() + " in " + path.relative(ROOT, fp) + " declares " + bm[1] + "/" + bm[2] + ", file is " + d.w + "/" + d.h);
+        }
+      }
+    }
+  });
+  walkPages(ROOT);
+  check("no page anywhere declares a shape its image does not have", misBoxes.length === 0,
+    allBoxes.length + " shot boxes site-wide · " + (misBoxes.length ? "wrong: " + misBoxes.slice(0, 3).join(" | ") : "all match their files"));
   const hrefs = [...deckHtml.matchAll(/(?:src|href)="\.\.\/((?:assets|cases|mastery|checklist|results|guide|index)[^"]*)"/g)].map((m) => m[1]);
   const dead = hrefs.map((h) => h.replace(/[#?].*$/, "")).filter((h) => !fs.existsSync(path.join(ROOT, h)));
   check("nothing on the deck page points at a missing file", dead.length === 0, hrefs.length + " local links" + (dead.length ? " · dead: " + dead.join(", ") : ""));
@@ -723,6 +887,162 @@ watchdog.unref && 0;
   const key = un(A) + un(B) + un(C) + un(D);
   check("the four split parts still assemble", key.length > 40 && /^gsk_/.test(key), key.replace(/.(?=.{6})/g, "·"));
   check("journal.js ships no key of its own", !fs.readFileSync(path.join(ROOT, "assets/js/journal.js"), "utf8").includes("gsk_"));
+
+  console.log("\nthe theme, and what it may not break");
+  {
+    const cssSrc = fs.readFileSync(path.join(ROOT, "assets/css/style.css"), "utf8");
+    const rootBlock = (cssSrc.match(/:root\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const darkBlock = (cssSrc.match(/html\[data-theme="dark"\]\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const mediaBlock = (cssSrc.match(/@media \(prefers-color-scheme: dark\)\s*\{\s*html:not\(\[data-theme="light"\]\):not\(\[data-theme="dark"\]\)\s*\{([\s\S]*?)\}/) || [, ""])[1];
+    const decls = (b) => {
+      const m = {};
+      [...b.matchAll(/--([a-z0-9-]+)\s*:\s*([^;]+);/g)].forEach((d) => { m["--" + d[1]] = d[2].trim().toLowerCase(); });
+      return m;
+    };
+    const L = decls(rootBlock), D = decls(darkBlock), M = decls(mediaBlock);
+    check("the stylesheet defines a token set in each theme", Object.keys(L).length > 30 && Object.keys(D).length > 30,
+      Object.keys(L).length + " light / " + Object.keys(D).length + " dark tokens");
+    check("dark is declared twice, and identically",
+      JSON.stringify(Object.keys(D).sort()) === JSON.stringify(Object.keys(M).sort()) &&
+      Object.keys(D).every((k) => D[k] === M[k]),
+      Object.keys(D).length + " values in both, " + Object.keys(D).filter((k) => D[k] !== M[k]).length + " disagreements");
+    const notInDark = Object.keys(L).filter((k) => !(k in D));
+    check("the only tokens dark leaves alone carry no colour",
+      notInDark.every((k) => !/^#/.test(L[k])),
+      notInDark.length ? notInDark.join(", ") + " are sizes and a key, not paints" : "dark restates every token");
+    const colourTokens = Object.keys(L).filter((k) => /^#[0-9a-f]{3,8}$/i.test(L[k]));
+    check("dark answers every colour token light sets",
+      colourTokens.filter((k) => !(k in D)).length === 0,
+      colourTokens.length + " colour tokens · unanswered in dark: " +
+      (colourTokens.filter((k) => !(k in D)).join(", ") || "none") +
+      " (radius, max and the chat key carry no colour and need no dark value)");
+    check("a themed token is a colour in both themes",
+      colourTokens.every((k) => /^#[0-9a-f]{6}$/i.test(D[k])),
+      colourTokens.length + " swatched tokens checked in both themes");
+    // 1. no rule paints a colour the tokens do not name
+    const body = cssSrc.replace(/:root\s*\{[\s\S]*?\}/, "").replace(/html\[data-theme="dark"\]\s*\{[\s\S]*?\}/, "")
+      .replace(/@media \(prefers-color-scheme: dark\)\s*\{\s*html[^{]*\{[\s\S]*?\}/, "");
+    const declText = body.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\[[a-z-]+="[^"]*"[^\]]*\]/g, "");
+    const stray = [...declText.matchAll(/#[0-9a-fA-F]{3,8}\b|rgba?\(\s*\d/g)].map((m) => m[0]);
+    check("no rule paints a colour the tokens do not name", stray.length === 0,
+      stray.length ? stray.length + " literals left: " + [...new Set(stray)].slice(0, 4).join(", ") : "every colour comes from :root");
+    // 2. var() typos
+    const defined = new Set(Object.keys(L).concat(Object.keys(D)));
+    const pageSet = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).concat(
+      fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html")).map((f) => "cases/" + f));
+    const cssVars = [...cssSrc.matchAll(/var\(--([a-z0-9-]+)/g)].map((m) => "--" + m[1]);
+    // a custom property may be declared anywhere in the cascade — .pl-chart sets --h, --b,
+    // --n, --w per candle — so "defined" means set somewhere, not necessarily in :root
+    const alsoSet = new Set([...cssSrc.matchAll(/(^|[{;\s])--([a-z0-9-]+)\s*:/g)].map((m) => "--" + m[2]));
+    const pageVars = [];
+    pageSet.forEach((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      if (!/assets\/css\/style\.css/.test(t)) return;   // mastery.html is its own dark app
+      [...t.matchAll(/var\(--([a-z0-9-]+)/g)].forEach((m) => pageVars.push("--" + m[1]));
+    });
+    const undef = [...new Set(cssVars.concat(pageVars))].filter((v) => !defined.has(v) && !alsoSet.has(v));
+    check("every var() the site asks for is defined", undef.length === 0,
+      cssVars.length + " in css + " + pageVars.length + " in pages · undefined: " + (undef.join(", ") || "none"));
+    // 3. the SVG attribute mapping: complete, and invisible in light mode
+    // read the selectors as pairs: a stroke rule does not cover a fill, so a palette mapped
+    // one way and painted the other would theme half a diagram and leave the rest light
+    const mapRules = [];
+    const mappedPairs = new Set();
+    [...cssSrc.matchAll(/([^{}]+)\{\s*(fill|stroke|stop-color):\s*var\((--[a-z0-9-]+)\);\s*\}/g)].forEach((m) => {
+      [...m[1].matchAll(/\[(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,6})" i\]/g)].forEach((a) => {
+        mapRules.push({ attr: a[1], hex: a[2].toLowerCase(), tok: a[3] });
+        mappedPairs.add(a[1] + "=" + a[2].toLowerCase());
+      });
+    });
+    const repaint = mapRules.filter((r) => /^#/.test(L[r.tok]) && L[r.tok] !== r.hex);
+    check("the mapping leaves the light site exactly as it was", repaint.length === 0,
+      mapRules.length + " rules · " + repaint.length + " that would change a light-mode colour");
+    const usedAttrs = new Set();
+    pageSet.forEach((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      [...t.matchAll(/\b(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g)].forEach((m) => {
+        let h = m[2].toLowerCase();
+        if (h.length === 4) h = "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3];
+        usedAttrs.add(m[1] + "=" + h);
+      });
+    });
+    const unmapped = [...usedAttrs].filter((pair) => !mappedPairs.has(pair));
+    check("every colour an inline diagram paints is mapped", unmapped.length === 0,
+      usedAttrs.size + " attribute-colours painted by the pages · unmapped: " +
+      (unmapped.length ? unmapped.slice(0, 4).map((u) => u.replace("=", " ")).join(", ") : "none"));
+    // 4. legibility, measured
+    const pairs = [["--ink", "--paper"], ["--ink", "--card"], ["--ink", "--paper-2"], ["--ink", "--plate"],
+      ["--ink", "--field-bg"], ["--ink-2", "--paper"], ["--ink-2", "--card"], ["--ink-3", "--paper"],
+      ["--on-accent", "--demand"], ["--on-accent", "--supply"], ["--on-accent", "--target"],
+      ["--pill-fg", "--pill-1"], ["--note-fg", "--note-bg"], ["--alert", "--card"],
+      ["--supply", "--supply-bg"], ["--demand", "--demand-bg"], ["--target", "--target-bg"], ["--risk", "--risk-bg"]];
+    const worse = [];
+    pairs.forEach(([a, b]) => {
+      const l = contrast(L[a], L[b]), d = contrast(D[a], D[b]);
+      if (l >= 4.5 && d < 4.5) worse.push(a + "/" + b + " drops below AA: " + d.toFixed(2));
+      else if (d < l * 0.6) worse.push(a + "/" + b + " light " + l.toFixed(2) + " -> dark " + d.toFixed(2));
+    });
+    check("dark mode is no harder to read than light", worse.length === 0,
+      pairs.length + " pairings measured · " + (worse.length ? worse.join(" | ") : "none worse in dark"));
+    check("body copy clears 7:1 in dark", contrast(D["--ink"], D["--paper"]) > 7 && contrast(D["--ink"], D["--card"]) > 7,
+      contrast(D["--ink"], D["--paper"]).toFixed(2) + ":1 on paper, " + contrast(D["--ink"], D["--card"]).toFixed(2) + ":1 on cards");
+    // 5. timing: the theme must be on <html> before the stylesheet is applied
+    const gateSrc = fs.readFileSync(path.join(ROOT, "assets/js/gate.js"), "utf8");
+    const late = pageSet.filter((f) => {
+      const t = fs.readFileSync(path.join(ROOT, f), "utf8");
+      if (!/assets\/css\/style\.css/.test(t)) return false;
+      const g = t.indexOf("assets/js/gate.js"), c = t.indexOf("assets/css/style.css");
+      return g < 0 || g > c;
+    });
+    check("the theme is set before the stylesheet on every themed page", late.length === 0,
+      pageSet.filter((f) => /assets\/css\/style\.css/.test(fs.readFileSync(path.join(ROOT, f), "utf8"))).length + " pages · late on: " + (late.join(", ") || "none"));
+    check("gate.js sets data-theme before it gates the visitor",
+      gateSrc.indexOf("data-theme") < gateSrc.indexOf('var FLAG = "vvsmc-open"') && gateSrc.indexOf("setAttribute(\"data-theme\"") > 0,
+      "bootstrap is the first thing in the file");
+    // 6. behaviour: remembered choice, device default, and a store that throws
+    const themeDom = (store, prefersDark) => {
+      const j = new JSDOM('<!doctype html><html><head></head><body></body></html>',
+        { url: SITE + "index.html", runScripts: "outside-only" });
+      if (store !== undefined) {
+        try { j.window.localStorage.setItem("vvsmc-theme", store); } catch (e) { }
+      }
+      j.window.matchMedia = () => ({ matches: !!prefersDark });
+      j.window.eval(gateSrc);
+      return j.window;
+    };
+    const tSaved = themeDom("dark", false);
+    check("a stored choice wins over the device", tSaved.document.documentElement.getAttribute("data-theme") === "dark",
+      'saved "dark" on a light device -> ' + tSaved.document.documentElement.getAttribute("data-theme"));
+    const tDevice = themeDom(undefined, true);
+    check("with no choice, the device decides", tDevice.document.documentElement.getAttribute("data-theme") === "dark",
+      "no stored value, prefers-color-scheme: dark");
+    const tTog = themeDom("dark", false);
+    const after = tTog.VVTheme.toggle();
+    check("the toggle flips the theme and remembers it",
+      after === "light" && tTog.document.documentElement.getAttribute("data-theme") === "light" &&
+      tTog.localStorage.getItem("vvsmc-theme") === "light", after + ", stored " + tTog.localStorage.getItem("vvsmc-theme"));
+    const blocked = new JSDOM('<!doctype html><html><body></body></html>', { url: SITE + "index.html", runScripts: "outside-only" });
+    Object.defineProperty(blocked.window, "localStorage", { get() { throw new Error("blocked"); } });
+    blocked.window.matchMedia = () => ({ matches: false });
+    let boom = null;
+    try { blocked.window.eval(gateSrc); } catch (e) { boom = e.message; }
+    check("a browser that refuses storage still gets a theme",
+      !boom && blocked.window.document.documentElement.getAttribute("data-theme") === "light", boom || "degraded to the device default");
+    // 7. the two things dark mode must not reach
+    const siteSrc = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+    check("the header carries a switch with a pressed state",
+      /class="theme-toggle"/.test(siteSrc) && /aria-pressed/.test(siteSrc) && /VVTheme/.test(siteSrc),
+      "button + aria-pressed + wiring");
+    const masterySrc = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+    check("mastery keeps its own dark palette, untouched by the global theme",
+      !/assets\/css\/style\.css/.test(masterySrc) && /--bg:\s*#07090d/.test(masterySrc),
+      "no style.css link, its own :root intact");
+    const pdfSrc = fs.readFileSync(path.join(ROOT, "assets/js/journal-pdf.js"), "utf8");
+    check("a journal PDF still prints light, whoever asked for dark",
+      !/data-theme|VVTheme|prefers-color-scheme/.test(pdfSrc) && /setFillColor\(31, 29, 27\)/.test(pdfSrc),
+      "raw RGB in the PDF writer, no theme reads");
+    check("the colour sweep left the split key alone", /--chat-k: "MnJuVkZFYVpMYVlGM2I="/.test(cssSrc), "--chat-k unchanged in :root");
+  }
 
   clearTimeout(watchdog);
   console.log(fail.length ? "\n" + fail.length + " FAILED: " + fail.join(", ") : "\nall checks passed (" + checks + ")");

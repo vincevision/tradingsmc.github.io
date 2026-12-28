@@ -239,6 +239,37 @@
   .vid .clip.auto.portrait{max-width:320px}
   .vid-x{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
   .vid-x a{color:var(--accent)}
+  /* Site plumbing, added: the PICTURES tab. One card per file under assets/img/, listed by
+     tools/index_images.js into assets/js/pictures.js. Boxes are sized from the file's real
+     pixels, so no thumbnail crops the shot it shows. */
+  .pic-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+  .pic-bar input,.pic-bar select{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    border-radius:10px;padding:9px 12px;font:inherit;font-size:13.5px}
+  .pic-bar input{flex:1 1 220px;min-width:170px}
+  .pic-bar input::placeholder{color:var(--muted)}
+  .pic-bar input:focus,.pic-bar select:focus{outline:none;border-color:var(--accent)}
+  .pic-count{margin:0;font-size:12.5px;color:var(--muted)}
+  .pics{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));margin-top:16px}
+  .pic{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
+  .pic-btn{display:block;width:100%;overflow:hidden;padding:0;cursor:zoom-in;
+    border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+  .pic-btn img{display:block;width:100%;height:100%;object-fit:cover}
+  .pic-t{display:block;margin-top:10px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .pic-m{margin:5px 0 0;font-size:12px;color:var(--muted)}
+  .pic-m code{color:var(--text)}
+  .pic-c{margin:8px 0 0;font-size:13px;line-height:1.55;color:var(--text);opacity:.85}
+  .pic-x{margin:8px 0 0;font-size:12px;color:var(--muted)}
+  .pic-x a{color:var(--accent2)}
+  .pic-none{grid-column:1/-1;padding:26px;text-align:center;font-size:14px;color:var(--muted)}
+  #picbox{position:fixed;inset:0;z-index:98;display:none;align-items:center;justify-content:center;
+    padding:22px;background:rgba(2,4,8,.93)}
+  #picbox.on{display:flex}
+  #picbox figure{margin:0;max-width:min(1120px,96vw);display:flex;flex-direction:column;gap:10px}
+  #picbox img{max-width:100%;max-height:72vh;object-fit:contain;border:1px solid var(--line);
+    border-radius:12px;background:var(--bg)}
+  #picbox figcaption{font-size:13.5px;line-height:1.6;color:var(--muted)}
+  #picbox figcaption b{display:block;margin-bottom:4px;font-size:15px;color:var(--text)}
+  #picbox figcaption a{color:var(--accent2)}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -263,6 +294,8 @@
   <button data-tab="journal" class="jr-jnav">JOURNAL</button>
   <!-- Site plumbing, added: the fourth tab — every clip the site carries, in one place. -->
   <button data-tab="videos" class="jr-jnav">VIDEOS</button>
+  <!-- Site plumbing, added: the fifth tab — every picture the site carries, in one place. -->
+  <button data-tab="pictures" class="jr-jnav">PICTURES</button>
 </nav>
 
 <main>
@@ -1002,6 +1035,130 @@
     </div>
   </section>
   <!-- =============== END VIDEOS TAB =============== -->
+  <!-- =============== PICTURES TAB =============== -->
+  <section id="pictures" class="tab">
+    <h1>PICTURES</h1>
+    <p class="sub">Every chart image the site carries, in one wall. The library is the filesystem itself: one folder under
+    <code>assets/img/</code> named for the case or the rule it illustrates, and the pictures inside it numbered in the
+    order the lesson reads. <code>tools/index_images.js</code> lists that folder into <code>assets/js/pictures.js</code>,
+    and this tab is drawn from the listing &mdash; so a picture added for a new case shows up here the next time the index
+    is rebuilt, and there is no separate list to remember to update. <span id="pic-stats"></span>
+    Each card states what the file actually is &mdash; its real pixels, its weight, its folder &mdash; and which page embeds
+    it. The line under the name is the caption already written on that page, not a second guess at what the picture means;
+    a picture that appears on several pages says so. Press one to enlarge it. If a picture belongs to no page at all, the
+    folder filter calls it <em>Nothing embeds it</em> &mdash; usually a folder that was added and never wired in, which is
+    worth finding.</p>
+
+    <div class="pic-bar">
+      <input id="pic-q" type="search" placeholder="Search a name, a folder or a caption" aria-label="Search pictures">
+      <select id="pic-f" aria-label="Filter pictures by folder"></select>
+      <p class="pic-count" id="pic-n"></p>
+    </div>
+
+    <div class="pics" id="pics"></div>
+  </section>
+  <!-- =============== END PICTURES TAB =============== -->
+
+  <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
+  <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
+
+  <script src="assets/js/pictures.js?v=167"></script>
+  <script>
+  /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
+     hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
+     cannot drift out of date the way a typed list does. The wall is built the first time the tab
+     is opened, not on page load, because reading the strategy should not pay for the library. */
+  (function () {
+    var P = window.PICTURES;
+    var grid = document.getElementById('pics');
+    if (!grid || !P || !P.length) return;
+    var sel = document.getElementById('pic-f'), q = document.getElementById('pic-q'),
+        cnt = document.getElementById('pic-n'), stats = document.getElementById('pic-stats'),
+        box = document.getElementById('picbox');
+
+    function esc(v) {
+      return String(v).replace(/[&<>"]/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+      });
+    }
+    function weight(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB'; }
+
+    var folders = {}, bytes = 0, loose = 0;
+    P.forEach(function (p) { folders[p.folder] = (folders[p.folder] || 0) + 1; bytes += p.bytes; if (!p.pages.length) loose++; });
+    var keys = Object.keys(folders).sort();
+
+    if (stats) {
+      stats.textContent = keys.length + ' folders, ' + P.length + ' pictures, ' + weight(bytes) + ' of them.';
+    }
+    sel.innerHTML = '<option value="">Every folder</option>' +
+      keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' &mdash; ' + folders[k] + '</option>'; }).join('') +
+      (loose ? '<option value="__loose__">Nothing embeds it &mdash; ' + loose + '</option>' : '');
+
+    function hit(p, term, f) {
+      if (f === '__loose__') return !p.pages.length;
+      if (f && p.folder !== f) return false;
+      if (!term) return true;
+      return (p.folder + ' ' + p.file + ' ' + p.label + ' ' + p.cap + ' ' + p.pages.join(' '))
+        .toLowerCase().indexOf(term) >= 0;
+    }
+    function card(p, i) {
+      var shape = p.w && p.h ? ' style="aspect-ratio:' + p.w + '/' + p.h + '"' : '';
+      var alt = p.cap ? p.cap.slice(0, 300) : p.label + ' &mdash; from ' + p.folder;
+      var where = p.pages.length
+        ? p.pages.slice(0, 3).map(function (g) { return '<a href="' + esc(g) + '">' + esc(g) + '</a>'; }).join(', ') +
+          (p.pages.length > 3 ? ' +' + (p.pages.length - 3) + ' more' : '')
+        : '<em>no page embeds it</em>';
+      return '<article class="pic">' +
+        '<button class="pic-btn" type="button" data-i="' + i + '"' + shape +
+          ' aria-label="Enlarge ' + esc(p.folder + ' / ' + p.file) + '">' +
+          '<img src="' + esc(p.src) + '" loading="lazy" decoding="async" alt="' + alt + '"></button>' +
+        '<span class="pic-t">' + esc(p.label) + '</span>' +
+        '<p class="pic-m">' + (p.w && p.h ? p.w + '&times;' + p.h + ' &middot; ' : '') + weight(p.bytes) +
+          ' &middot; ' + esc(p.ext) + ' &middot; <code>' + esc(p.folder) + '</code></p>' +
+        (p.cap ? '<p class="pic-c">' + esc(p.cap) + '</p>' : '') +
+        '<p class="pic-x">' + where + '</p>' +
+      '</article>';
+    }
+    function render() {
+      var term = (q.value || '').trim().toLowerCase(), f = sel.value || '';
+      var out = [];
+      P.forEach(function (p, i) { if (hit(p, term, f)) out.push(card(p, i)); });
+      cnt.textContent = out.length === P.length ? 'showing all ' + P.length : out.length + ' of ' + P.length;
+      grid.innerHTML = out.length ? out.join('') : '<p class="pic-none">No picture matches that.</p>';
+    }
+    var built = false;
+    function build() { if (built) return; built = true; render(); }
+    document.querySelectorAll('nav button[data-tab]').forEach(function (b) {
+      if (b.dataset.tab === 'pictures') b.addEventListener('click', build);
+    });
+    q.addEventListener('input', function () { build(); render(); });
+    sel.addEventListener('change', function () { build(); render(); });
+    if ((location.hash || '').slice(1) === 'pictures') build();
+
+    // the backdrop closes the viewer; the cards live in the grid, so they need their own listener
+    box.addEventListener('click', function (e) {
+      if (e.target === box || (e.target.closest && e.target.closest('figcaption') && e.target.tagName === 'A')) {
+        box.classList.remove('on');
+      }
+    });
+    grid.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.pic-btn') : null;
+      if (!btn) return;
+      var p = P[+btn.getAttribute('data-i')];
+      if (!p) return;
+      box.innerHTML = '<figure><img src="' + esc(p.src) + '" alt="' + (p.cap ? esc(p.cap) : esc(p.label)) + '">' +
+        '<figcaption><b>' + esc(p.folder) + ' / ' + esc(p.file) + '</b>' +
+        esc((p.w && p.h ? p.w + '\u00d7' + p.h + ' \u00b7 ' : '') + weight(p.bytes) + ' \u00b7 ' + p.ext) +
+        '<br>' + (p.cap ? esc(p.cap) : 'No caption is written for this one on any page.') +
+        '<br>' + (p.pages.length
+          ? p.pages.map(function (g) { return '<a href="' + esc(g) + '">' + esc(g) + '</a>'; }).join(' \u00b7 ')
+          : 'No page embeds this file.') +
+        '</figcaption></figure>';
+      box.classList.add('on');
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('on'); });
+  })();
+  </script>
 </main>
 
 <script>
@@ -1101,7 +1258,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=166"></script>
-<script src="assets/js/journal.js?v=166"></script>
+<script src="assets/js/journal-pdf.js?v=167"></script>
+<script src="assets/js/journal.js?v=167"></script>
 </body>
 </html>

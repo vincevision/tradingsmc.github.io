@@ -6,6 +6,44 @@
  * happens in the visitor's browser. A successful unlock is remembered in
  * localStorage so the code is entered once per device.
  */
+/* VinceVision SMC — theme bootstrap, run before the gate and before any stylesheet.
+ *
+ * The visitor's chosen theme (or, with no choice yet, the device's own preference) is put on
+ * <html data-theme> while the document is still being parsed. That timing is the whole point:
+ * a dark-mode visitor who loaded the theme from a script at the end of <body> would watch every
+ * page flash paper-white first. gate.js is the one file on all 94 pages, in <head>, ahead of the
+ * CSS link — so this runs in time, and no page had to be edited to make it so.
+ *
+ * localStorage can throw (private browsing, blocked storage). An unreadable store costs the
+ * visitor their saved choice and nothing else: the page falls back to the device preference.
+ */
+(function () {
+  var KEY = "vvsmc-theme";
+  var root = document.documentElement;
+  function stored() {
+    try {
+      var v = localStorage.getItem(KEY);
+      return v === "light" || v === "dark" ? v : null;
+    } catch (e) { return null; }
+  }
+  function device() {
+    try {
+      return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    } catch (e) { return "light"; }
+  }
+  root.setAttribute("data-theme", stored() || device());
+  window.VVTheme = {
+    get: function () { return root.getAttribute("data-theme"); },
+    chosen: function () { return !!stored(); },
+    set: function (v) {
+      root.setAttribute("data-theme", v);
+      try { localStorage.setItem(KEY, v); } catch (e) { }
+      return v;
+    },
+    toggle: function () { return this.set(this.get() === "dark" ? "light" : "dark"); }
+  };
+})();
+
 (function () {
   var FLAG = "vvsmc-open";
   var HASH = "ffa38c5b8fd5563563623d09fb4f4284545c9528859e08bf922f96102602328e";

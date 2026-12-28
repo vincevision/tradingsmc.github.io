@@ -70,6 +70,60 @@ Plain static HTML, no build step. Preview locally with `python3 -m http.server`.
 
 The root-level `<slug>.html` files are redirects to `cases/<slug>.html`, so the short address works too. Add one for each new case.
 
+## Adding pictures (the PICTURES tab)
+
+`mastery.html#pictures` is a wall of every file under `assets/img/` — one card each, with the picture's
+real pixel size, its weight, the pages that embed it, and the caption those pages already carry.
+
+There is no list to keep in sync. `tools/index_images.js` reads the folder and rewrites
+`assets/js/pictures.js`, and the tab renders that file. Run it after adding or renaming images:
+
+    node tools/index_images.js
+
+The folder filter ends with **Nothing embeds it**, which lists pictures no page uses — usually a folder
+added and never wired in. A picture that shows up there is either put into a page or removed.
+
+Two conventions the generator leans on, both already how the site works:
+
+- one folder per case or rule, named for it, with its files numbered in reading order (`01-…`);
+- a `<figure>` writes its lesson in `<figcaption>` — that text becomes the card's caption. A picture
+  with no caption on any page shows no caption here either; the wall does not invent one.
+
+`tools/test_journal_ui.js` compares the wall against the folder, so forgetting to re-index fails the
+suite rather than quietly hiding a picture. It also checks every card's box against the file's true
+ratio: a lightbox box sized by a ratio its image does not have crops the picture and says nothing.
+
+## Light and dark
+
+Both themes ship. `<html data-theme="light|dark">` picks one, and `assets/css/style.css` holds both as
+values of the same custom properties — so no rule ever asks which theme it is in, it asks for `--card`
+or `--demand-bg` and gets the colour that suits the current one.
+
+What to keep true when editing:
+
+- **The theme is applied before first paint.** `assets/js/gate.js` loads in `<head>` ahead of the
+  stylesheet on every page, and its first block writes `data-theme` from `localStorage` (`vvsmc-theme`)
+  or, with no choice saved yet, from the device's `prefers-color-scheme`. A visitor who chose dark never
+  sees the page flash paper-white on the way. Blocked storage costs them their saved choice, nothing more.
+- **The switch** is injected into the shared header by `assets/js/site.js`: a `.theme-toggle` button
+  carrying `aria-pressed`, labelled with the theme it would move you to.
+- **No colour literals outside `:root`.** Every hex in the stylesheet resolves through a token, and an
+  alpha of a token colour is written `rgb(var(--shadow-rgb) / .15)`. Writing a literal colour is the one
+  easy way to break theming, so `tools/test_journal_ui.js` fails the build when one appears.
+  (`:root` also holds `--chat-k`, which is a string, not a colour — never sweep it with the palette.)
+- **The diagrams theme themselves without being edited.** Case pages draw inline SVG with presentation
+  attributes (`fill="#1f1d1b"`), and a CSS rule outranks an attribute, so the mapping block at the end of
+  `style.css` re-points every colour the pages paint at a token. Each mapping resolves in light mode to
+  exactly the hex it replaces — the current drawings are unchanged — and follows the theme in dark. Paint
+  a diagram with a colour that is not in the mapping and the test says so; add its line.
+- **The dark palette is measured, not eyeballed.** The suite computes WCAG contrast for the site's real
+  foreground/background pairings in both themes and fails any pairing readable in light but not in dark.
+- **Dark values live twice, deliberately**: once as `html[data-theme="dark"]` for the remembered choice,
+  once inside `prefers-color-scheme` for scripting that never ran. The test asserts the two stay identical.
+- **`mastery.html` keeps its own palette.** It is a dark app with its own inline tokens and does not load
+  `style.css`, so the global theme never reaches it. A journal PDF prints light for the same reason:
+  `assets/js/journal-pdf.js` writes raw RGB, because paper wants ink whichever theme asked for it.
+
 ## Trade journal (the JOURNAL tab)
 
 `mastery.html` carries a third tab, **JOURNAL** (`mastery.html#journal`), that turns a trade into a
