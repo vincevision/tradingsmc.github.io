@@ -468,6 +468,26 @@
         <li><b>Setup timeframe — the trend and the zones:</b> this is the timeframe that shows the trend, so it is the one whose zones we trade. Read the structure here, draw the supply or demand that agrees with the direction, keep 1-2 per pair, set the alerts and close the chart. Its points of interest are the addresses; everything below only works at one of them.</li>
         <li><b>Low timeframe — confirmation and entry:</b> open it only once price taps a setup-timeframe zone. Wait for the confirmation there — sweep + shift, retrace into that shift's zone, second sweep + shift — then enter, stop beyond the confirming sweep, target the next low-timeframe liquidity or the setup timeframe's if structure supports it.</li>
       </ol>
+
+      <!-- Site addition, at the owner's instruction: the setup-timeframe clip -->
+      <p><b>The setup timeframe, chosen and then waited for.</b> The three jobs above are the rule in writing; this frame
+      is the setup rung itself — the timeframe that shows the trend, the one whose zones get marked, the one the chart is
+      closed on until price taps one of them.</p>
+      <div class="clip" id="clip-setup-slot" data-clip="videos/setup tf.mp4"
+           data-clip-title="Setup timeframe — the one whose zones we trade"><p class="clip-none">Loading the clip…</p></div>
+      <p class="clip-len" hidden></p>
+      <p class="small"><a href="videos/setup tf.mp4">Open the clip file</a> — <code>videos/setup tf.mp4</code>, served from this repository.</p>
+      <ul>
+        <li><b>Read it as a question about the rung, not the clock.</b> The setup timeframe is the one where your zones get
+        respected: tapped and defended, sweeps taken at the levels you marked. If a timeframe cuts through them without
+        reacting, it is not the setup timeframe today — <b>move a rung up or down until the reactions line up with the marks</b>.</li>
+        <li><b>Two zones per pair, then the chart closes.</b> The setup timeframe’s job ends at the address and the alert.
+        The entry is a different timeframe’s job, and it only starts once price taps one of those two zones.</li>
+        <li><b>The file at that address is, as of this build, the same footage as <code>videos/mastery.mp4</code>.</b>
+        Identical bytes, uploaded a second time under the name <code>setup tf</code> — so the two frames currently show one
+        clip. Nothing is broken and nothing needs editing on the page: put the setup footage at <code>videos/setup tf.mp4</code>
+        and it plays here on the next build, with the walkthrough keeping its own copy.</li>
+      </ul>
       <div class="fixes">
         <p><span>Which rung is the setup timeframe</span>By default the high is the Daily, the setup is the 4H and the low is the 15m. But the setup rung is named by reaction, not by habit: if the 4H cuts through your zones and the 1H is the one defending them, the 1H is standing in as the setup timeframe. The three jobs never change order — the rungs are a dial.</p>
         <p><span>No tap, no entry</span>A clean low-timeframe confirmation printed while price is nowhere near a setup-timeframe zone is not this setup. The tap is what makes the lower timeframe relevant at all, and a lower-timeframe zone only matters if it sits inside the setup zone and formed after the tap.</p>
@@ -848,7 +868,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=156"></script>
-<script src="assets/js/journal.js?v=156"></script>
+<script src="assets/js/journal-pdf.js?v=157"></script>
+<script src="assets/js/journal.js?v=157"></script>
 </body>
 </html>

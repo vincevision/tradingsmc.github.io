@@ -380,8 +380,8 @@ watchdog.unref && 0;
   // the third clip: the top-down walkthrough, pinned inside the ladder note
   const TOPDOWN = "videos/top down.mp4";
   const td = up.window.document.querySelector("#clip-topdown-slot video");
-  check("three clips, still one loader", up.window.document.querySelectorAll("[data-clip] video").length === 3,
-    up.window.document.querySelectorAll("[data-clip] video").length + " players");
+  check("the first two clips share the one loader",
+    !!up.window.document.querySelector("#clip-mastery-slot video") && !!up.window.document.querySelector("#clip-swing-slot video"));
   check("the top-down clip points at the file with the extension it needed",
     !!td && td.getAttribute("src") === TOPDOWN, td && td.getAttribute("src"));
   check("and no clip in videos/ is left without an extension",
@@ -395,6 +395,34 @@ watchdog.unref && 0;
   check("it is pinned inside the ladder note, next to the rungs it walks",
     masteryHtml.indexOf("clip-topdown-slot") > masteryHtml.indexOf("Pinned ladder \u00b7 the three timeframes")
       && masteryHtml.indexOf("clip-topdown-slot") < masteryHtml.indexOf("Pinned rule \u00b7 the mirror"));
+  // the fourth clip: the setup timeframe
+  const SETUP = "videos/setup tf.mp4";
+  const sdp = up.window.document.querySelector("#clip-setup-slot video");
+  check("four clips, still one loader", up.window.document.querySelectorAll("[data-clip] video").length === 4,
+    up.window.document.querySelectorAll("[data-clip] video").length + " players");
+  check("the setup slot is aimed at the file the owner named", !!sdp && sdp.getAttribute("src") === SETUP,
+    sdp && sdp.getAttribute("src"));
+  check("the setup file is a real MP4",
+    fs.readFileSync(path.join(ROOT, SETUP)).slice(4, 8).toString("latin1") === "ftyp");
+  const suFrom = masteryHtml.indexOf('id="clip-setup-slot"');
+  const suStart = masteryHtml.lastIndexOf('Site addition, at the owner\u0027s instruction: the setup-timeframe clip', suFrom);
+  const su = masteryHtml.slice(suStart > -1 ? suStart : suFrom, masteryHtml.indexOf('<div class="fixes">', suFrom));
+  check("it is pinned inside the note that defines the setup timeframe",
+    masteryHtml.indexOf("Pinned rule \u00b7 direction, setup, confirmation") < suFrom
+      && suFrom < masteryHtml.indexOf("Which rung is the setup timeframe"));
+  check("and the copy says what it is about, not what it shows",
+    /the setup rung itself/.test(su) && /tapped and defended/.test(su));
+  // the honesty rule: the page may only call the file a duplicate while it actually is one
+  const identical = fs.readFileSync(path.join(ROOT, SETUP)).equals(fs.readFileSync(path.join(ROOT, "videos/mastery.mp4")));
+  const saysSo = /same footage as/.test(su);
+  check("the note about the file matches the file itself", identical === saysSo,
+    identical ? "identical bytes, and the note says so" : "different bytes, and the warning is gone");
+  check("videos/readme.md records the duplicate too",
+    /`setup tf\.mp4`/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8"))
+      && /identical bytes to `mastery\.mp4`/.test(fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8")));
+  check("site.js lists all four clips for mastery.html",
+    /"mastery\.html": \[[^\]]*videos\/mastery\.mp4[^\]]*INTERNAL AND SWING STRUCTURE\.mp4[^\]]*videos\/top down\.mp4[^\]]*videos\/setup tf\.mp4[^\]]*\]/s
+      .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
   check("site.js lists all three clips for mastery.html",
     /"mastery\.html": \[[^\]]*videos\/mastery\.mp4[^\]]*INTERNAL AND SWING STRUCTURE\.mp4[^\]]*videos\/top down\.mp4[^\]]*\]/s
       .test(fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8")));
