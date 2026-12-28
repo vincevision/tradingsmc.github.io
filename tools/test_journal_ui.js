@@ -568,16 +568,37 @@ watchdog.unref && 0;
   check("and videos/readme.md tells uploaders the rule", /One file, one name/.test(dupNote)
     && /identical blob/.test(dupNote));
 
-  const tdc = cards[5].textContent;
+  const tfCard = cards.find((c) => /TrendForge/.test(c.querySelector('.vid-t').textContent));
+  const flCard = cards.find((c) => /Flipping/.test(c.querySelector('.vid-t').textContent));
+  check("the clip the deck describes is no longer parked in the tail",
+    !!tfCard && !!flCard && cards.indexOf(flCard) < cards.indexOf(tfCard)
+      && !/no topic on record/i.test(flCard.textContent),
+    'flipping #' + (cards.indexOf(flCard) + 1) + ' of ' + cards.length + ", trendforge #" + (cards.indexOf(tfCard) + 1));
+  check("and its card says where the topic came from",
+    /from those slides/.test(flCard.textContent) && /cases\/flipping-sweep-deck\.html/.test(flCard.innerHTML),
+    flCard.textContent.replace(/\s+/g, " ").slice(0, 46));
+  const tdc = tfCard.textContent;
   check("the TrendForge card states the file's facts and claims no lesson",
     /no description in the repository/.test(tdc) && /nothing about what is/.test(tdc)
       && !/the entry|the sweep is|it shows how/.test(tdc), tdc.replace(/\s+/g, " ").slice(0, 52));
   check("an unclassified clip is not pinned beside a rule", !!masteryHtml.match(/TrendForge[^]*?no topic/)
     && !/id="clip-trendforge"/.test(masteryHtml));
+  check("a classified clip is pinned, and to the file its card names",
+    /id="clip-flipping-slot"[^>]*data-clip="videos\/Video by flipping markets\.mp4"/.test(
+      masteryHtml.replace(/\s+/g, " ")) && /id="clip-flipping"/.test(masteryHtml));
+  check("the pinned note admits its source is the slides, not the footage",
+    /from <b>the slides the owner supplied<\/b>/.test(masteryHtml)
+      && !/the clip shows these slides/i.test(masteryHtml));
+  // the 0.71 is the first Fibonacci level this repository names: it may never appear unanchored
+  const fibSaid = (masteryHtml.match(/0\.71/g) || []).length;
+  check("the 0.71 is always taught with its anchors",
+    fibSaid > 0 && /1 on the protected point, 0 on the extreme/.test(masteryHtml)
+      && /if the 0\.71 does not land in a block, there is no setup/i.test(masteryHtml),
+    fibSaid + " mentions, anchored once, refusal stated");
   // the tab's own numbers must describe the wall that is actually rendered
   const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
   const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
-  const nums = sub.match(/\b(seven|six|five|four|three|two)\b/gi) || [];
+  const nums = sub.match(/\b(seven|six|five|four|three|two|one)\b/gi) || [];
   const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7 };
   check("the intro counts the wall correctly",
     nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
@@ -603,6 +624,66 @@ watchdog.unref && 0;
     (howBlk.match(/<h2>(\w+) things, then it plays<\/h2>/) || [])[1]] || -1);
   const howLi = howBlk.slice(0, howBlk.indexOf("</ul>")).match(/<li>/g) || [];
   check("the upload checklist heading counts its own list", howN === howLi.length, howN + " vs " + howLi.length + " bullets");
+
+  // ---- the Flipping Markets deck: files, geometry, links, and the counts that advertise it ----
+  const deckPage = "cases/flipping-sweep-deck.html";
+  const deckHtml = fs.readFileSync(path.join(ROOT, deckPage), "utf8");
+  const deckDir = "assets/img/flipping-sweep-deck";
+  const pngDims = (buf) => (buf.length > 24 && buf.slice(1, 4).toString("latin1") === "PNG"
+    ? { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) } : null);
+  const deckFiles = fs.readdirSync(path.join(ROOT, deckDir)).filter((f) => /\.png$/.test(f)).sort();
+  const used = (deckHtml.match(/flipping-sweep-deck\/[0-9a-z\-]+\.png/g) || []).map((u) => u.split("/").pop());
+  check("the deck carries twelve slides, each used once", deckFiles.length === 12 && used.length === 12
+    && new Set(used).size === 12 && deckFiles.every((f) => used.includes(f)),
+    deckFiles.length + " files / " + used.length + " references");
+  const dims = deckFiles.map((f) => pngDims(fs.readFileSync(path.join(ROOT, deckDir + "/" + f))));
+  const shape = dims[0];
+  const offShape = deckFiles.filter((f, i) => dims[i].w !== shape.w || dims[i].h !== shape.h);
+  // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops the slide's footer
+  const aspects = [...deckHtml.matchAll(/class="shot"[^>]*style="aspect-ratio:(\d+)\/(\d+)"/g)]
+    .map((m) => m[1] + "/" + m[2]);
+  check("every slide is the same pixel size and every box admits it",
+    offShape.length === 0 && aspects.length === 12 && aspects.every((a) => a === shape.w + "/" + shape.h),
+    shape.w + "x" + shape.h + " · " + aspects.filter((a, i) => a !== shape.w + "/" + shape.h).length + " mismatched boxes");
+  const hrefs = [...deckHtml.matchAll(/(?:src|href)="\.\.\/((?:assets|cases|mastery|checklist|results|guide|index)[^"]*)"/g)].map((m) => m[1]);
+  const dead = hrefs.map((h) => h.replace(/[#?].*$/, "")).filter((h) => !fs.existsSync(path.join(ROOT, h)));
+  check("nothing on the deck page points at a missing file", dead.length === 0, hrefs.length + " local links" + (dead.length ? " · dead: " + dead.join(", ") : ""));
+  const caps = [...deckHtml.matchAll(/<figcaption>Slide (\d+) ·/g)].map((m) => +m[1]);
+  check("the captions number the slides in the order the files are named",
+    caps.length === 12 && caps.every((n, i) => n === i + 1), caps.join(",").slice(0, 40));
+  // the site's own claim about how big the library is
+  const idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const caseFiles = fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html"));
+  const stated = +(idx.match(/<a href="#cases">(\d+) case studies<\/a>/) || [])[1];
+  check("the library states its real size", stated === caseFiles.length, stated + " claimed / " + caseFiles.length + " files");
+  const region = idx.slice(idx.indexOf('id="case-list"'), idx.indexOf("</section>", idx.indexOf('id="case-list"')));
+  const misgrouped = region.split('<div class="pair-heading">').slice(1)
+    .map((b) => { const t = b.match(/<h3>([^<]+)<\/h3><span>(\d+)/); const n = (b.match(/class="card case-card"/g) || []).length;
+      return t && +t[2] !== n ? t[1] + " " + t[2] + "≠" + n : null; }).filter(Boolean);
+  check("each case group counts its own cards", misgrouped.length === 0, misgrouped.join(" · ") || "14 groups honest");
+  const misNums = [...idx.matchAll(/<div class="num">([A-Z ]+) MODEL · (\d+) CASES<\/div>([\s\S]*?)<\/ul>/g)]
+    .map((m) => (+m[2] === (m[3].match(/<li>/g) || []).length ? null : m[1].trim() + " " + m[2])).filter(Boolean);
+  check("the model cards count their own case lists", misNums.length === 0, misNums.join(" · ") || "both honest");
+  const guide = fs.readFileSync(path.join(ROOT, "guide.html"), "utf8");
+  const pn = [...guide.matchAll(/class="path-n">(\d+)</g)].map((m) => m[1]);
+  check("the guide's path numbers are still unique", new Set(pn).size === pn.length, pn.length + " steps");
+  const siteSrc = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+  // the chat bot reads knowledge.json through SMC_CHAT.v; a number that lags ships a stale index
+  const siteForV = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+  const chatV = (siteForV.match(/SMC_CHAT \|\| \{ v: "(\d+)" \}/) || [])[1];
+  const assetV = (idx.match(/assets\/js\/site\.js\?v=(\d+)/) || [])[1];
+  check("the chat cache number matches the one the pages ship", chatV === assetV,
+    "SMC_CHAT.v " + chatV + " vs site.js?v=" + assetV);
+  const kbIdx = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
+  const kbBlob = kbIdx.entries.map((e) => (e.h || "") + " " + (e.t || "")).join("\n");
+  check("the chat index was rebuilt after the deck landed",
+    /The 2\.5R, measured/.test(kbBlob) && /0\.71 sits right inside the order block|inside the order block/.test(kbBlob),
+    kbIdx.entries.length + " entries indexed");
+
+  check("the deck is registered where the site lists cases",
+    siteSrc.indexOf(deckPage) > -1 && siteSrc.includes("assets/img/flipping-sweep-deck/")
+      && /flipping-sweep-deck\.html",\s*\n\s*"title": "The Sweep, Both Ways"/.test(siteSrc),
+    "in CASES and in the reading questions");
 
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
