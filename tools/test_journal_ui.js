@@ -676,16 +676,22 @@ watchdog.unref && 0;
   const guideSteps = +((guide.match(/<li[^>]*data-step=/g) || []).length);
   const guideSaid = +((guide.match(/<li[^>]*>(\d+) steps<\/li>/) || [])[1] || -1);
   check("the guide hero counts its own steps", guideSaid === guideSteps, guideSaid + " claimed / " + guideSteps + " listed");
-  const notes = fs.readFileSync(path.join(ROOT, "notes.html"), "utf8");
-  const noteCount = (notes.match(/class="step-no"/g) || []).length;
-  const numWord = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14 };
-  const notesLead = numWord[((notes.match(/as (\w+) short notes/) || [])[1] || "").toLowerCase()] || -1;
-  const notesChip = +((notes.match(/>(\d+) notes<\/li>/) || [])[1] || -1);
-  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-  const readmeSays = numWord[((readme.match(/as (\w+) short notes/) || [])[1] || "").toLowerCase()] || -1;
-  check("the notes page and the README all agree on how many notes there are",
-    notesLead === noteCount && notesChip === noteCount && readmeSays === noteCount,
-    "lead " + notesLead + " / chip " + notesChip + " / README " + readmeSays + " / actual " + noteCount);
+  // one fact lives in six places across four files: sweep them all, do not spot-check three
+  const notesSrc = fs.readFileSync(path.join(ROOT, "notes.html"), "utf8");
+  const noteCount = (notesSrc.match(/class="step-no"/g) || []).length;
+  const numWord = { eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15 };
+  const noteClaims = [];
+  ["README.md", "notes.html", "guide.html", "index.html", "assets/js/site.js"].forEach((rel) => {
+    const txt = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    for (const m of txt.matchAll(/\b(\w+) short notes\b/gi)) noteClaims.push([rel, m[1]]);
+    for (const m of txt.matchAll(/\bthe (\w+) notes from memory\b/gi)) noteClaims.push([rel, m[1]]);
+    for (const m of txt.matchAll(/>(\d+) notes<\/li>/g)) noteClaims.push([rel, m[1]]);
+  });
+  const asN = (w) => (/^\d+$/.test(String(w)) ? +w : numWord[String(w).toLowerCase()]);
+  const staleNotes = noteClaims.filter(([, w]) => asN(w) !== noteCount);
+  check("every claim about the note count matches the page", staleNotes.length === 0,
+    noteClaims.length + " claims across " + new Set(noteClaims.map((c) => c[0])).size + " files, all " + noteCount +
+      (staleNotes.length ? " · stale: " + staleNotes.map((c) => c[0] + ":" + c[1]).join(", ") : ""));
   const siteSrc = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   // the chat bot reads knowledge.json through SMC_CHAT.v; a number that lags ships a stale index
   const siteForV = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");

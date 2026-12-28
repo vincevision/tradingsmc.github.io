@@ -663,7 +663,7 @@ const STUDY_PATH = [
   "href": "notes.html",
   "title": "Trading notes: the routine in order",
   "part": "Part 3 · The method",
-  "q": "Can you say the twelve notes from memory?"
+  "q": "Can you say the thirteen notes from memory?"
  },
  {
   "href": "strategy.html",
@@ -998,7 +998,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "165" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "166" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1070,7 +1070,7 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "165" };
           <details>
             <summary>Strategy</summary>
             <div class="menu">
-              <a href="${root}notes.html"${cur("notes.html")}>Notes<small>The routine in ten short notes</small></a>
+              <a href="${root}notes.html"${cur("notes.html")}>Notes<small>The routine in thirteen short notes</small></a>
               <a href="${root}strategy.html"${cur("strategy.html")}>Zone model<small>Step by step: from a demand or supply zone</small></a>
               <a href="${root}sweep-model.html"${cur("sweep-model.html")}>Sweep model<small>Step by step: a swept low or high, then a shift</small></a>
               <a href="${root}index.html#models">Both models &amp; their cases<small>Zone and sweep side by side, every case filed under the model that led</small></a>
