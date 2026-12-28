@@ -89,9 +89,50 @@ Two conventions the generator leans on, both already how the site works:
 - a `<figure>` writes its lesson in `<figcaption>` — that text becomes the card's caption. A picture
   with no caption on any page shows no caption here either; the wall does not invent one.
 
+The wall is split into **subsections**, and the headings are not a list anyone maintains. They are the
+site's own filing: `tools/index_images.js` reads the header navigation in `assets/js/site.js` (its
+dropdown labels, plus Home, Mastery, the case registry, and the two leftovers — pictures no page embeds,
+and site chrome such as favicons) and files every picture under the heading its page sits in. A picture
+inside a case study is filed under **Case studies**; a picture inside `structure-entries.html` is filed
+under **Concepts**, which is where the entry models live. Move a page in the nav and it moves in the wall.
+
+So a picture is placed once but reachable from anywhere it belongs: chips above the wall count
+*membership* rather than primary filing, picking a chip overrides the primary, and a card filed under two
+headings says `also under …` instead of pretending it has one home. Inside a subsection, folders are named
+from the case registry (`GBP/AUD · Trade Breakdown`) rather than by their slug. Nothing here is invented: a
+folder the registry does not know is printed as its folder name.
+
 `tools/test_journal_ui.js` compares the wall against the folder, so forgetting to re-index fails the
 suite rather than quietly hiding a picture. It also checks every card's box against the file's true
 ratio: a lightbox box sized by a ratio its image does not have crops the picture and says nothing.
+
+## Site search
+
+`search.html` searches the whole site, and the shared header carries the box on every page (`/` focuses it).
+
+It reads the index the chatbot already answers from — `assets/chat/knowledge.json` — rather than keeping a
+second one that can drift. That file is generated from the pages by:
+
+    python3 tools/build_knowledge.py
+
+One entry per `<section>`: page title, section heading, section text. Ranking is heading above page title
+above body, terms are AND-ed, and a term that matches nowhere as a whole word is retried as a fragment. The
+link carries the section's anchor, so a result lands on the part of the page that says it. It runs entirely
+in the browser: a query never becomes a log line anywhere.
+
+Two rules follow from that design, both guarded by the suite:
+
+- **A section you can link to must be a section you can search.** `tools/build_knowledge.py` drops a chunk
+  with almost no text, so a section whose words only exist after a script runs — the reels wall, the results
+  wall — is invisible to search, to a crawler and to a screen reader alike. Give such a section a heading and
+  a sentence of static prose, as `reels.html#wall` and `results.html#wall` now do.
+- **A result must be readable in one line.** A heading falls back to the page's `h1`, then its first `h3`/`h4`,
+  then a step slug spelled out (`#s3` becomes `Step 3`), then the section's first `<figcaption>`. A result
+  titled `s1` tells the reader nothing, and the suite fails on one.
+
+With JavaScript off the box only changes the address, and the page says so rather than showing an empty
+column: it names the home page, the PICTURES tab, and the index file itself, which is plain JSON you can
+open and search with the browser's find.
 
 ## Light and dark
 

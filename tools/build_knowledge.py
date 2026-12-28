@@ -17,6 +17,11 @@ OUT = os.path.join(ROOT, "assets", "chat", "knowledge.json")
 SKIP = {"script", "style", "svg", "header", "footer", "button"}
 BLOCK = {"p", "li", "h1", "h2", "h3", "h4", "tr", "figcaption", "div", "ul", "ol", "table", "section"}
 
+# which heading slot each tag feeds, and the slot that a closing tag seals. The first heading
+# of a rank wins, in full: a heading can hold a <strong> inside it, so its text arrives in
+# several pieces and only the last piece would survive a plain assignment.
+SLOTS = {"h1": "h1", "h2": "h", "h3": "sub", "h4": "sub"}
+
 
 class Page(HTMLParser):
     def __init__(self):
@@ -28,7 +33,10 @@ class Page(HTMLParser):
         self.h1 = ""
 
     def start_chunk(self, anchor):
-        self.cur = {"id": anchor, "h": "", "t": []}
+        # a tab section leads with an h1 and never repeats itself as an h2; a case-study step
+        # often has only an h3 or h4. Keep every rank so a search result shows a real title
+        # instead of the raw anchor slug.
+        self.cur = {"id": anchor, "h": "", "h1": "", "sub": "", "cap": "", "t": []}
         self.chunks.append(self.cur)
 
     def handle_starttag(self, tag, attrs):
@@ -52,6 +60,13 @@ class Page(HTMLParser):
             self.cur["t"].append(" | ")
 
     def handle_endtag(self, tag):
+        if tag == "figcaption" and self.cur is not None and not self.cur.get("cap_locked"):
+            self.cur["cap"] = " ".join(self.cur["cap"].split())
+            self.cur["cap_locked"] = True
+        slot = SLOTS.get(tag)
+        if slot and self.cur is not None and not self.cur.get(slot + "_locked"):
+            self.cur[slot] = " ".join(self.cur[slot].split())
+            self.cur[slot + "_locked"] = True
         if tag in SKIP:
             self.skip = max(0, self.skip - 1)
             return
@@ -67,9 +82,36 @@ class Page(HTMLParser):
             return
         if self.tag == "h1":
             self.h1 += data
-        if self.tag == "h2" and not self.cur["h"]:
-            self.cur["h"] = data.strip()
+        slot = SLOTS.get(self.tag)
+        if slot and not self.cur.get(slot + "_locked"):
+            self.cur[slot] += data
+        if self.tag == "figcaption" and not self.cur.get("cap_locked"):
+            self.cur["cap"] += data
         self.cur["t"].append(data)
+
+
+def heading_of(chunk):
+    """The label one section shows in a search result, in order of trustworthiness.
+
+    h2 is the site's convention for a section title. A tab section has only an h1, and a case
+    study's steps often head themselves with an h3/h4, so those come next. A step slug such as
+    "s3" is spelled out as "Step 3" — that much the anchor does say about itself. Anything else
+    stays the raw anchor, and tools/test_journal_ui.js fails when it does: a result reading "s1"
+    is a result the reader cannot judge without opening it.
+    """
+    for key in ("h", "h1", "sub"):
+        h = (chunk.get(key) or "").strip()
+        if h:
+            return h
+    if not chunk["id"]:
+        return "Introduction"            # the text before the first section: the page's own opening
+    m = re.fullmatch(r"s(\d+)", chunk["id"])
+    if m:
+        return "Step " + m.group(1)      # a step slug states its number; nothing more is invented
+    cap = (chunk.get("cap") or "").strip()
+    if cap:
+        return cap if len(cap) <= 80 else " ".join(cap[:80].split()[:-1]) + "\u2026"
+    return chunk["id"]
 
 
 def clean(parts):
@@ -107,7 +149,7 @@ def main():
             entries.append({
                 "u": p + ("#" + c["id"] if c["id"] else ""),
                 "p": title,
-                "h": c["h"] or ("Introduction" if not c["id"] else c["id"]),
+                "h": heading_of(c),
                 "t": text,
             })
     meta = {}

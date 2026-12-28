@@ -55,6 +55,64 @@ function dims(buf, name) {
   return null;
 }
 
+/* --- the site's own taxonomy, read from the shipped code -------------------
+ * The header nav files each page under a heading, and CASES files each case
+ * study with its pair, title and source. Reading both here means the picture
+ * library inherits the site's structure instead of inventing a second one: a page
+ * moved in the nav moves in the wall too, with no edit to this script.
+ */
+const siteJs = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
+
+const navMap = {};   // "top-down.html" -> "Concepts"
+const navOrder = [];
+(function readNav() {
+  const head = siteJs.slice(siteJs.indexOf("header.innerHTML = `"));
+  const open = head.slice(0, head.indexOf("</nav>"));
+  // a bare link before any dropdown is a top-level page of its own
+  const tops = [...open.slice(0, open.indexOf("<details>")).matchAll(/href="\$\{root\}([^"#]+)"/g)].map((m) => m[1]);
+  const brand = (open.match(/class="brand" href="\$\{root\}([^"#]+)"/) || [, ""])[1];
+  // the header's own reading order: brand first, then the top-level links, then the dropdowns
+  if (brand && !(brand in navMap)) { navMap[brand] = "Home"; navOrder.push("Home"); }
+  tops.forEach((p) => { if (!(p in navMap)) { navMap[p] = "Mastery"; if (navOrder.indexOf("Mastery") < 0) navOrder.push("Mastery"); } });
+  [...open.matchAll(/<summary>([^<]+)<\/summary>([\s\S]*?)(?=<details>|<\/nav>)/g)].forEach((g) => {
+    const label = g[1].trim();
+    navOrder.push(label);
+    [...g[2].matchAll(/href="\$\{root\}([^"#]+)"/g)].forEach((l) => {
+      if (!(l[1] in navMap)) navMap[l[1]] = label;
+    });
+  });
+})();
+
+const caseByHref = {};
+(function readCases() {
+  const arr = (siteJs.match(/const CASES = \[([\s\S]*?)\n\];/) || [, ""])[1];
+  [...arr.matchAll(/\{([\s\S]*?)\n  \}/g)].forEach((m) => {
+    const f = {};
+    ["pair", "title", "href", "thumb", "direction", "result"].forEach((k) => {
+      const v = m[1].match(new RegExp(k + ':\\s*"([^"]*)"'));
+      if (v) f[k] = v[1];
+    });
+    f.own = !/own:\s*false/.test(m[1]);
+    if (f.href) caseByHref[f.href.replace(/^\.\//, "")] = f;
+  });
+})();
+
+/* How a file is referenced decides what it is for: a picture inside a <figure> is
+   the lesson, one inside <div class="thumb"> or a CASES thumb is a card image, a
+   favicon or og:image is site chrome. Same bytes, different job. */
+function roleOf(html, at) {
+  const back = html.slice(Math.max(0, at - 320), at);
+  const tail = back.slice(-170);
+  if (/<link[^>]*(rel="icon"|apple-touch-icon|mask-icon)/i.test(tail)) return "chrome";
+  if (/og:image|twitter:image/i.test(tail)) return "chrome";
+  const fig = back.lastIndexOf("<figure");
+  const figc = back.lastIndexOf("</figure>");
+  const th = back.lastIndexOf('class="thumb"');
+  if (fig > figc) return "figure";
+  if (th > fig && th > figc) return "thumb";
+  return "other";
+}
+
 /* --- which page embeds this file, and what its caption says ---------------- */
 const pages = [];
 (function walk(dir) {
@@ -89,10 +147,45 @@ function findEmbeds(rel) {
       // the img tag itself, so the caption can be read from where it sits
       const tag = html.indexOf('src="' + file, at);
       const start = tag >= 0 && tag - at < 200 ? tag : at;
-      hits.push({ page, cap: captionNear(html, start) });
+      hits.push({ page, role: roleOf(html, start), cap: captionNear(html, start) });
     }
   });
+  // a case card's cover is registered in site.js, where no HTML tag is involved
+  const reg = caseByHref && siteJs.indexOf('"' + rel + '"') >= 0
+    ? Object.values(caseByHref).find((c) => c.thumb === rel) : null;
+  /* A case card's cover is listed in site.js, so no page tag contains it. Recorded with
+     via:"registry" and kept out of `pages`, because claiming a case page "embeds" its own
+     cover would be a lie the test would then be written to believe. */
+  if (reg) hits.push({ page: reg.href, role: "thumb", case: reg, cap: "", via: "registry" });
   return hits.sort((a, b) => (b.cap.length - a.cap.length) || a.page.localeCompare(b.page));
+}
+
+/* The wall's subsections, derived: the picture follows the filing of the page that
+   teaches with it. A lesson picture wins over a thumbnail of the same file, and
+   favicons are chrome rather than content, so they cannot crowd out a lesson. */
+function groupsOf(rel, hits) {
+  if (!hits.length) return ["Nothing embeds it"];
+  const labels = [];
+  const add = (l) => { if (l && labels.indexOf(l) < 0) labels.push(l); };
+  const lessons = hits.filter((h) => h.role === "figure");
+  const cards = hits.filter((h) => h.role === "thumb" || h.case);
+  const chrome = hits.filter((h) => h.role === "chrome");
+  const key = (p) => (p in caseByHref ? "Case studies" : navMap[p]);
+  if (lessons.length) {
+    lessons.forEach((h) => add(key(h.page) || (h.page.startsWith("cases/") ? "Case studies" : "Unfiled pages")));
+  } else if (cards.length) {
+    cards.forEach((h) => add(key(h.page) || (h.page.startsWith("cases/") ? "Case studies" : "Covers & thumbnails")));
+    if (!labels.length) labels.push("Covers & thumbnails");
+  } else if (chrome.length) {
+    labels.push("Site chrome");
+  } else {
+    hits.forEach((h) => add(key(h.page) || "Unfiled pages"));
+  }
+  // nav order first, then anything unusual, so the wall reads like the header
+  return labels.sort((a, b) => {
+    const ia = navOrder.indexOf(a), ib = navOrder.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+  });
 }
 
 /* --- build ----------------------------------------------------------------- */
@@ -115,6 +208,9 @@ files.forEach(({ fp, folder }) => {
     const buf = fs.readFileSync(path.join(ROOT, rel));
     const d = dims(buf, f);
     const embeds = findEmbeds(rel);
+    const groups = groupsOf(rel, embeds);
+    const kase = embeds.map((e) => e.case).filter(Boolean)[0]
+      || Object.values(caseByHref).find((c) => c.href === (embeds[0] || {}).page);
     // 01-h4-15m-1m.png -> "h4 15m 1m"; the file's own name, not a story about it
     const label = f.replace(/\.[a-z0-9]+$/i, "").replace(/^\d+[-_]/, "").replace(/[-_]+/g, " ").trim();
     list.push({
@@ -122,7 +218,11 @@ files.forEach(({ fp, folder }) => {
       w: d ? d.w : 0, h: d ? d.h : 0,
       bytes: buf.length,
       ext: (f.match(/\.([a-z0-9]+)$/i) || [, ""])[1].toLowerCase(),
-      pages: embeds.map((e) => e.page),
+      pages: [...new Set(embeds.filter((e) => !e.via).map((e) => e.page))],
+      caseHref: kase && kase.href ? kase.href : "",
+      roles: [...new Set(embeds.map((e) => e.role))],
+      groups: groups, group: groups[0],
+      case: kase ? { pair: kase.pair, title: kase.title, own: kase.own } : null,
       cap: embeds.length ? embeds[0].cap : ""
     });
   }
@@ -130,11 +230,17 @@ files.forEach(({ fp, folder }) => {
 
 const folders = [...new Set(list.map((p) => p.folder))].sort();
 const kb = Math.round(list.reduce((n, p) => n + p.bytes, 0) / 1024);
+/* the subsection order travels with the data, so the wall mirrors the header instead of
+   keeping a list of labels that could outlive it */
+const gOrder = [...new Set(list.flatMap((p) => p.groups))].sort((a, b) => {
+  const ia = navOrder.indexOf(a), ib = navOrder.indexOf(b);
+  return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+});
 const body = "/* GENERATED by tools/index_images.js — do not hand-edit, re-run the indexer.\n" +
   " * " + folders.length + " folders, " + list.length + " pictures, " + kb + " KB under assets/img/.\n" +
   " * Each entry: where it lives, what it really measures, and which page embeds it.\n" +
   " */\nwindow.PICTURES = " + JSON.stringify(list) + ";\n" +
-  "window.PICTURES_META = " + JSON.stringify({ folders: folders.length, pictures: list.length, kb: kb }) + ";\n";
+  "window.PICTURES_META = " + JSON.stringify({ folders: folders.length, pictures: list.length, kb: kb, groups: gOrder }) + ";\n";
 fs.writeFileSync(path.join(ROOT, "assets", "js", "pictures.js"), body);
 
 const unlinked = list.filter((p) => !p.pages.length).map((p) => p.src);

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-root="">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <script src="assets/js/gate.js?v=152"></script>
+  <title>Search — VinceVision SMC</title>
+  <meta name="description" content="Search every page of the VinceVision SMC site: section headings, page titles and the body text of each section, with a direct link to the part of the page that matched.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="assets/img/favicon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=168">
+</head>
+<body>
+<div class="preloader" aria-hidden="true"><div class="pl-chart"><i></i><i></i><i class="dn"></i><i class="dn"></i><i></i><i></i></div></div>
+<header id="site-header"></header>
+
+<main>
+  <section id="s" class="wrap narrow-search">
+    <p class="eyebrow">The whole site · one box</p>
+    <h1>Search</h1>
+    <p class="lead">Type a word the site uses — <em>inducement</em>, <em>protected low</em>, <em>0.71</em>, <em>GBP/JPY</em>,
+      <em>spread buffer</em> — and it returns every section that says it, grouped by the page it is on, linking straight to
+      that part of the page rather than to its top.
+      <span id="scorpus" class="muted small"></span></p>
+
+    <form id="sf" class="search-form" role="search" action="search.html" method="get">
+      <input id="sq" name="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="Search the site" aria-label="Search the site">
+      <button class="btn" type="submit">Search</button>
+    </form>
+    <p class="search-hint small muted" id="shint">The words are AND-ed: <code>sweep 0.71</code> finds sections that say both.
+      Nothing is sent anywhere — the text being searched is this repository's own.</p>
+
+    <noscript>
+      <div class="card">
+        <h3>Searching needs JavaScript</h3>
+        <p>There is no server to ask. The index is a file in this repository and this page reads it in your
+          browser, so with scripting off the box above only changes the address. Nothing is lost: every page is
+          linked from <a href="index.html">the home page</a>, the pictures are listed with their captions in
+          <a href="mastery.html#pictures">the PICTURES tab</a>, and the whole searchable text is plain JSON at
+          <a href="assets/chat/knowledge.json">assets/chat/knowledge.json</a> — open it and use your browser's
+          find, which is what the box does.</p>
+      </div>
+    </noscript>
+
+    <p class="search-stat small muted" id="sstat" role="status" aria-live="polite"></p>
+    <div id="sres"></div>
+
+    <details class="search-how" id="show">
+      <summary>What is searched, and what is not</summary>
+      <div class="card">
+        <p>Same corpus the site's chat answers from, rebuilt from the pages by
+          <code>tools/build_knowledge.py</code>: one entry per <code>&lt;section&gt;</code> of every real page, holding the page
+          title, the section heading and the section's text. Redirect stubs are not in it, because they hold no content.</p>
+        <ul>
+          <li><strong>Headings rank above body text</strong>, and a page title above a heading — a section titled
+            <em>Inducement</em> beats a section that merely mentions the word.</li>
+          <li><strong>Whole words first.</strong> If a term matches nowhere as a word, it is retried as a fragment, so
+            <code>reent</code> still reaches <em>re-entering</em>.</li>
+          <li><strong>The link carries the anchor</strong> where the page has one, so you land on the section, not the header.</li>
+          <li><strong>Alt text is not searched</strong>, and neither are the pictures themselves — this reads the words of the
+            pages. Chart images are listed by caption in the <a href="mastery.html#pictures">PICTURES</a> tab of the strategy page.</li>
+        </ul>
+        <p class="small muted">A page that was added today is searchable the next time the index is rebuilt and pushed.
+          The <a href="assets/chat/knowledge.json">index file</a> is the record of what is currently searchable.</p>
+      </div>
+    </details>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Educational material only, not financial advice. Search covers the site's own text; it does not rank outside sources.</p>
+  </div>
+</footer>
+
+<script src="assets/js/search.js?v=168"></script>
+<script src="assets/js/site.js?v=168"></script>
+</body>
+</html>

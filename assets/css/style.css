@@ -308,6 +308,50 @@ tr:last-child td { border-bottom: 0; }
 /* The theme switch, sitting at the end of the header bar. Inheriting the header's own
    surface keeps it legible in both themes. On narrow screens the word drops and
    the glyph stays, because the row it lives in is already crowded. */
+/* ---- Site search. The header box is the door; search.html is the room. ---- */
+.nav-search { display: flex; align-items: center; gap: 0; margin-left: auto; }
+.nav-search input { width: 118px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px 0 0 999px;
+  border-right: 0; background: var(--card); color: var(--ink); font: inherit; font-size: .84rem; }
+.nav-search input::placeholder { color: var(--ink-3); }
+.nav-search input:focus { outline: none; border-color: var(--target); width: 164px; background: var(--field-bg); }
+.nav-search button { display: inline-flex; align-items: center; padding: 7px 10px; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 0 999px 999px 0; background: var(--paper-2); color: var(--ink-2); }
+.nav-search button:hover { color: var(--ink); border-color: var(--ink-3); }
+.nav-search svg { display: block; width: 14px; height: 14px; }
+.theme-toggle { margin-left: 10px; }
+@media (max-width: 900px) { .nav-search input { width: 96px; } .nav-search input:focus { width: 112px; } }
+@media (max-width: 720px) { .nav-search { margin-left: 0; } }
+
+.narrow-search { max-width: 840px; }
+.search-form { display: flex; gap: 10px; margin: 20px 0 8px; }
+.search-form input { flex: 1; padding: 13px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--field-bg); color: var(--ink); font: inherit; font-size: 1.05rem; }
+.search-form input::placeholder { color: var(--ink-3); }
+.search-form input:focus { outline: none; border-color: var(--target); box-shadow: 0 0 0 3px rgb(var(--target-rgb) / .18); }
+.search-hint { margin: 0 0 6px; }
+.search-hint code { background: var(--paper-2); padding: 1px 5px; border-radius: 5px; font-size: .86em; }
+.search-stat { margin: 14px 0 0; min-height: 1.5em; }
+.search-stat b { color: var(--ink); }
+.sgrp { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--line); }
+.sgrp-t { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px;
+  font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .11em; color: var(--ink-3); }
+.sgrp-t a { color: var(--ink); text-decoration: none; font-weight: 700; }
+.sgrp-t a:hover { color: var(--target); text-decoration: underline; }
+.sgrp-t span { margin-left: auto; font-size: .7rem; letter-spacing: .06em; }
+.sres { margin-bottom: 15px; }
+.sres-h { display: block; font-weight: 600; color: var(--target); text-decoration: none; }
+.sres-h:hover { color: var(--ink); text-decoration: underline; }
+.sres-x { margin: 3px 0 0; font-size: .92rem; line-height: 1.62; color: var(--ink-2); }
+.sres-h mark, .sres-x mark { background: rgb(var(--demand-rgb) / .38); color: inherit; padding: 0 3px; border-radius: 4px; }
+.search-none { color: var(--ink-3); }
+.search-try { margin: 6px 6px 0 0; padding: 4px 11px; cursor: pointer; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--card); color: var(--ink-2); font: inherit; font-size: .82em; }
+.search-try:hover { color: var(--ink); border-color: var(--target); }
+.search-how { margin-top: 36px; }
+.search-how summary { cursor: pointer; font-weight: 600; color: var(--ink-2); }
+.search-how .card { margin-top: 12px; }
+@media (max-width: 620px) { .search-form { flex-wrap: wrap; } .search-form .btn { width: 100%; } }
+
 .theme-toggle {
   display: inline-flex; align-items: center; gap: 7px; margin-left: auto;
   padding: 7px 13px; border: 1px solid var(--line); border-radius: 999px;

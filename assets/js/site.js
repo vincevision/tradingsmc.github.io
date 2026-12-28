@@ -998,7 +998,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "167" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "168" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
@@ -1108,6 +1108,10 @@ window.SMC_CHAT = window.SMC_CHAT || { v: "167" };
             <div class="menu"><p class="menu-key"><span><i class="src own" aria-hidden="true"></i>Your captures</span><span><i class="src tf" aria-hidden="true"></i>TrendForge.FX</span></p>${menu}</div>
           </details>
         </nav>
+        <form class="nav-search" action="${root}search.html" method="get" role="search">
+          <input type="search" name="q" placeholder="Search" aria-label="Search the site" autocomplete="off">
+          <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.02 4.02 1.42-1.42-4.02-4.02A7.5 7.5 0 0 0 10.5 3zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11z" fill="currentColor"/></svg></button>
+        </form>
         <button class="theme-toggle" type="button" aria-pressed="false" title="Switch theme">
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M20.5 14.2A8.7 8.7 0 1 1 9.8 3.5a7.2 7.2 0 0 0 10.7 10.7z" fill="currentColor"/></svg>
           <span class="tt-label">Dark</span>

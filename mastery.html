@@ -249,7 +249,21 @@
   .pic-bar input::placeholder{color:var(--muted)}
   .pic-bar input:focus,.pic-bar select:focus{outline:none;border-color:var(--accent)}
   .pic-count{margin:0;font-size:12.5px;color:var(--muted)}
-  .pics{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));margin-top:16px}
+  .pic-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:16px}
+  .pic-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--line);background:var(--panel);color:var(--muted);font:inherit;font-size:12.5px}
+  .pic-chip:hover{color:var(--text);border-color:var(--accent)}
+  .pic-chip.on{color:#021a14;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;font-weight:700}
+  .pic-chip b{font-weight:700;opacity:.7;font-size:11px}
+  .pic-sec{margin-top:34px}
+  .pic-sec>h2{margin:0 0 2px;font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .pic-sec>.pic-lead{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .pic-fold{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;margin:20px 0 2px;padding-top:14px;
+    border-top:1px dashed var(--line);font-size:13px;color:var(--muted)}
+  .pic-fold:first-of-type{margin-top:4px;padding-top:0;border-top:0}
+  .pic-fold em{font-style:normal;font-weight:800;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text)}
+  .pic-fold a{color:var(--accent2)}
+  .pic-also{color:var(--muted)}  .pics{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));margin-top:16px}
   .pic{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px}
   .pic-btn{display:block;width:100%;overflow:hidden;padding:0;cursor:zoom-in;
     border:1px solid var(--line);border-radius:11px;background:var(--bg)}
@@ -296,6 +310,8 @@
   <button data-tab="videos" class="jr-jnav">VIDEOS</button>
   <!-- Site plumbing, added: the fifth tab — every picture the site carries, in one place. -->
   <button data-tab="pictures" class="jr-jnav">PICTURES</button>
+  <!-- Site plumbing, added: search covers every page, this one included. -->
+  <a class="sibling" href="search.html">SEARCH</a>
 </nav>
 
 <main>
@@ -1043,26 +1059,32 @@
     order the lesson reads. <code>tools/index_images.js</code> lists that folder into <code>assets/js/pictures.js</code>,
     and this tab is drawn from the listing &mdash; so a picture added for a new case shows up here the next time the index
     is rebuilt, and there is no separate list to remember to update. <span id="pic-stats"></span>
-    Each card states what the file actually is &mdash; its real pixels, its weight, its folder &mdash; and which page embeds
-    it. The line under the name is the caption already written on that page, not a second guess at what the picture means;
-    a picture that appears on several pages says so. Press one to enlarge it. If a picture belongs to no page at all, the
-    folder filter calls it <em>Nothing embeds it</em> &mdash; usually a folder that was added and never wired in, which is
-    worth finding.</p>
+    <b>The wall is cut into subsections, and the cuts are not invented.</b> A picture is filed under the heading its own
+    page sits under in the site menu &mdash; Case studies, Concepts, Practice, Strategy, Start, Mastery &mdash; because the
+    picture belongs where the lesson lives. Inside a subsection the cards are grouped again by folder, which is one case or
+    one rule, and the heading names it: for a case that is its pair and title, read out of the same registry the case wall
+    uses. A favicon is filed under Site chrome rather than mixed in with lessons, since being referenced by every page is a
+    different job from teaching one. Each card states what the file actually is &mdash; its real pixels, its weight, its
+    folder &mdash; and which page embeds it. The line under the name is the caption already written on that page, not a
+    second guess at what the picture means; a picture used under two headings says so, and choosing that heading brings it
+    back. Press one to enlarge it. If a picture belongs to no page at all it is filed under <em>Nothing embeds it</em>
+    &mdash; usually a folder that was added and never wired in, which is worth finding.</p>
 
+    <div class="pic-chips" id="pic-chips"></div>
     <div class="pic-bar">
       <input id="pic-q" type="search" placeholder="Search a name, a folder or a caption" aria-label="Search pictures">
       <select id="pic-f" aria-label="Filter pictures by folder"></select>
       <p class="pic-count" id="pic-n"></p>
     </div>
 
-    <div class="pics" id="pics"></div>
+    <div id="pics"></div>
   </section>
   <!-- =============== END PICTURES TAB =============== -->
 
   <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
   <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
 
-  <script src="assets/js/pictures.js?v=167"></script>
+  <script src="assets/js/pictures.js?v=168"></script>
   <script>
   /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
      hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
@@ -1072,6 +1094,7 @@
     var P = window.PICTURES;
     var grid = document.getElementById('pics');
     if (!grid || !P || !P.length) return;
+    var META = window.PICTURES_META || {};
     var sel = document.getElementById('pic-f'), q = document.getElementById('pic-q'),
         cnt = document.getElementById('pic-n'), stats = document.getElementById('pic-stats'),
         box = document.getElementById('picbox');
@@ -1087,26 +1110,60 @@
     P.forEach(function (p) { folders[p.folder] = (folders[p.folder] || 0) + 1; bytes += p.bytes; if (!p.pages.length) loose++; });
     var keys = Object.keys(folders).sort();
 
-    if (stats) {
-      stats.textContent = keys.length + ' folders, ' + P.length + ' pictures, ' + weight(bytes) + ' of them.';
-    }
     sel.innerHTML = '<option value="">Every folder</option>' +
       keys.map(function (k) { return '<option value="' + esc(k) + '">' + esc(k) + ' &mdash; ' + folders[k] + '</option>'; }).join('') +
       (loose ? '<option value="__loose__">Nothing embeds it &mdash; ' + loose + '</option>' : '');
 
+    // the chips are the subsections, counted by membership rather than by primary
+    // filing, so a chip always delivers every picture a reader expects to find under it
+    var chipBox = document.getElementById('pic-chips');
+    var gCounts = {};
+    P.forEach(function (p) { p.groups.forEach(function (g) { gCounts[g] = (gCounts[g] || 0) + 1; }); });
+    var gOrder = (META.groups || []).filter(function (g) { return gCounts[g]; });
+    var activeGroup = '';
+    chipBox.innerHTML = '<button class="pic-chip on" type="button" data-g="">' + esc('All') + ' <b>' + P.length + '</b></button>' +
+      gOrder.map(function (g) {
+        return '<button class="pic-chip" type="button" data-g="' + esc(g) + '">' + esc(g) + ' <b>' + gCounts[g] + '</b></button>';
+      }).join('');
+    chipBox.addEventListener('click', function (e) {
+      var c = e.target.closest ? e.target.closest('.pic-chip') : null;
+      if (!c) return;
+      activeGroup = c.getAttribute('data-g');
+      chipBox.querySelectorAll('.pic-chip').forEach(function (b) { b.classList.toggle('on', b === c); });
+      render();
+    });
+
+    if (stats) {
+      stats.textContent = keys.length + ' folders, ' + P.length + ' pictures, ' + weight(bytes) +
+        ' of them, filed under ' + gOrder.length + ' headings.';
+    }
+
+
+    /* A section note is allowed only about the derivation itself, never about the picture. */
+    var GNOTE = {
+      'Site chrome': 'referenced as a favicon or a share image, not as a lesson',
+      'Nothing embeds it': 'no page in the repository points at these files',
+      'Case studies': 'grouped by the case, named from the case registry'
+    };
     function hit(p, term, f) {
       if (f === '__loose__') return !p.pages.length;
       if (f && p.folder !== f) return false;
+      if (activeGroup && p.groups.indexOf(activeGroup) < 0) return false;
       if (!term) return true;
-      return (p.folder + ' ' + p.file + ' ' + p.label + ' ' + p.cap + ' ' + p.pages.join(' '))
+      return (p.folder + ' ' + p.file + ' ' + p.label + ' ' + p.cap + ' ' + p.pages.join(' ') + ' ' +
+        p.groups.join(' ') + ' ' + (p.case ? p.case.pair + ' ' + p.case.title : ''))
         .toLowerCase().indexOf(term) >= 0;
     }
-    function card(p, i) {
+    function card(p, i, placed) {
       var shape = p.w && p.h ? ' style="aspect-ratio:' + p.w + '/' + p.h + '"' : '';
-      var alt = p.cap ? p.cap.slice(0, 300) : p.label + ' &mdash; from ' + p.folder;
-      var where = p.pages.length
-        ? p.pages.slice(0, 3).map(function (g) { return '<a href="' + esc(g) + '">' + esc(g) + '</a>'; }).join(', ') +
-          (p.pages.length > 3 ? ' +' + (p.pages.length - 3) + ' more' : '')
+      // a caption is quoted text from the page and is full of double quotes: it must be escaped
+      // before it goes into an attribute, or it closes alt= early and smuggles markup in
+      var alt = esc(p.cap ? p.cap.slice(0, 300) : p.label + ' \u2014 from ' + p.folder);
+      var also = p.groups.filter(function (g) { return g !== placed; });
+      var seen = p.pages.slice(0, 3).map(function (g) { return '<a href="' + esc(g) + '">' + esc(g) + '</a>'; }).join(', ');
+      var via = p.caseHref && p.pages.indexOf(p.caseHref) < 0
+        ? (seen ? ' · ' : '') + 'the card for <a href="' + esc(p.caseHref) + '">' + esc(p.caseHref) + '</a>' : '';
+      var where = (seen || p.caseHref) ? seen + via + (p.pages.length > 3 ? ' +' + (p.pages.length - 3) + ' more' : '')
         : '<em>no page embeds it</em>';
       return '<article class="pic">' +
         '<button class="pic-btn" type="button" data-i="' + i + '"' + shape +
@@ -1116,15 +1173,54 @@
         '<p class="pic-m">' + (p.w && p.h ? p.w + '&times;' + p.h + ' &middot; ' : '') + weight(p.bytes) +
           ' &middot; ' + esc(p.ext) + ' &middot; <code>' + esc(p.folder) + '</code></p>' +
         (p.cap ? '<p class="pic-c">' + esc(p.cap) + '</p>' : '') +
-        '<p class="pic-x">' + where + '</p>' +
+        '<p class="pic-x">' + where +
+        (also.length ? ' <span class="pic-also">also under ' + esc(also.join(', ')) + '</span>' : '') + '</p>' +
       '</article>';
     }
     function render() {
       var term = (q.value || '').trim().toLowerCase(), f = sel.value || '';
-      var out = [];
-      P.forEach(function (p, i) { if (hit(p, term, f)) out.push(card(p, i)); });
-      cnt.textContent = out.length === P.length ? 'showing all ' + P.length : out.length + ' of ' + P.length;
-      grid.innerHTML = out.length ? out.join('') : '<p class="pic-none">No picture matches that.</p>';
+      var kept = [];
+      P.forEach(function (p, i) { if (hit(p, term, f)) kept.push(i); });
+      cnt.textContent = kept.length === P.length ? 'showing all ' + P.length : kept.length + ' of ' + P.length;
+      if (!kept.length) { grid.innerHTML = '<p class="pic-none">No picture matches that.</p>'; return; }
+
+      // one placement per picture: the chip being viewed wins over the primary filing,
+      // so filtering by "Case studies" shows every case picture, not only the primary ones
+      var secs = {}, order = [];
+      kept.forEach(function (i) {
+        var p = P[i], key = activeGroup || p.group;
+        if (!secs[key]) { secs[key] = []; order.push(key); }
+        secs[key].push(i);
+      });
+      order.sort(function (a, b) {
+        var ia = gOrder.indexOf(a), ib = gOrder.indexOf(b);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+      });
+      grid.innerHTML = order.map(function (key) {
+        var ids = secs[key], folds = [], cur = null;
+        ids.forEach(function (i) {
+          var p = P[i];
+          if (!cur || cur.folder !== p.folder) { cur = { folder: p.folder, items: [] }; folds.push(cur); }
+          cur.items.push(i);
+        });
+        return '<section class="pic-sec"><h2>' + esc(key) + '</h2>' +
+          '<p class="pic-lead">' + ids.length + (ids.length === 1 ? ' picture' : ' pictures') +
+          ' in ' + folds.length + (folds.length === 1 ? ' folder' : ' folders') +
+          (GNOTE[key] ? ' &middot; ' + GNOTE[key] : '') + '</p>' +
+          folds.map(function (fd) {
+            var first = P[fd.items[0]], c = first.case;
+            var pages = [];
+            fd.items.forEach(function (i) { P[i].pages.forEach(function (g) { if (pages.indexOf(g) < 0) pages.push(g); }); });
+            var name = c ? (c.pair ? esc(c.pair) + ' &middot; ' + esc(c.title) : esc(c.title)) : esc(fd.folder);
+            return '<p class="pic-fold"><em>' + name + '</em>' +
+              '<span>' + fd.items.length + (fd.items.length === 1 ? ' picture' : ' pictures') +
+              ' &middot; <code>' + esc(fd.folder) + '</code></span>' +
+              (pages.length ? '<a href="' + esc(pages[0]) + '">' + esc(pages[0]) + '</a>' : '') +
+              '</p>' +
+              '<div class="pics">' + fd.items.map(function (i) { return card(P[i], i, key); }).join('') + '</div>';
+          }).join('') +
+          '</section>';
+      }).join('');
     }
     var built = false;
     function build() { if (built) return; built = true; render(); }
@@ -1258,7 +1354,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=167"></script>
-<script src="assets/js/journal.js?v=167"></script>
+<script src="assets/js/journal-pdf.js?v=168"></script>
+<script src="assets/js/journal.js?v=168"></script>
 </body>
 </html>
