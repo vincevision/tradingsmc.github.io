@@ -509,7 +509,7 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists five clips", cards.length === 5, cards.length + " cards");
+  check("the wall lists six clips", cards.length === 6, cards.length + " cards");
   const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
@@ -524,7 +524,7 @@ watchdog.unref && 0;
     return [p + " → container says " + m.s + "s " + m.w + "x" + m.h + " ftyp:" + m.ftyp, said.slice(0, 46), okDur && okDims];
   }).filter(([, , ok]) => !ok);
   check("the specs each card states are the file's real ones", wrong.length === 0,
-    wrong.length ? wrong[0][0] + " vs " + wrong[0][1].slice(0, 40) : "5 of 5 match");
+    wrong.length ? wrong[0][0] + " vs " + wrong[0][1].slice(0, 40) : paths.length + " of " + paths.length + " match");
   const siteJs = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   const listed = (siteJs.match(/"mastery\.html": \[([\s\S]*?)\]/) || ["", ""])[1];
   const listedPaths = (listed.match(/videos\/[^"]+\.mp4/g) || []);
@@ -534,11 +534,28 @@ watchdog.unref && 0;
   check("no clip name carries a stray space before its extension",
     !/[ ]\.(mp4|MP4)$/.test(fs.readdirSync(path.join(ROOT, "videos")).join("\n")));
   check("the trailing-space upload is gone", !fs.existsSync(path.join(ROOT, "videos/4hr setup .mp4")));
-  const dupReal = fs.readFileSync(path.join(ROOT, "videos/setup tf.mp4")).equals(fs.readFileSync(path.join(ROOT, "videos/mastery.mp4")));
-  const dupSaid = /same footage as/.test(cards[4].textContent);
-  check("the duplicate card is honest while the duplication is true", dupReal === dupSaid,
-    dupReal ? "identical, and stated" : "different now — the warning must go");
-  check("and no other card claims a duplicate", !/same footage as/.test(cards.slice(0, 4).map((c) => c.textContent).join(" ")));
+  // every card's honesty, generally: a file that repeats another's bytes must say so, and one that
+  // does not repeat must not. Recomputed from the files, so it survives any upload or replacement.
+  const crypto = require("crypto");
+  const dig = (p) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, p))).digest("hex");
+  const first = {};
+  paths.forEach((p) => { const k = dig(p); if (!(k in first)) first[k] = p; });
+  const lies = cards.map((c, i) => ({
+    file: paths[i],
+    isCopy: first[dig(paths[i])] !== paths[i],
+    saysSo: /same footage as/.test(c.textContent)
+  })).filter((x) => x.isCopy !== x.saysSo);
+  check("every card matches its file's real standing — copy or original", lies.length === 0,
+    lies.length ? lies.map((x) => x.file).join(", ") : paths.length + " cards, none lying");
+  const tdc = cards[5].textContent;
+  check("the TrendForge card states the file's facts and claims no lesson",
+    /no description in the repository/.test(tdc) && /nothing about what is/.test(tdc)
+      && !/the entry|the sweep is|it shows how/.test(tdc), tdc.replace(/\s+/g, " ").slice(0, 52));
+  check("an unclassified clip is not pinned beside a rule", !!masteryHtml.match(/TrendForge[^]*?no topic/)
+    && !/id="clip-trendforge"/.test(masteryHtml));
+  check("and the wall says why guessing is worse than waiting",
+    /a card that guesses a lesson teaches the wrong one/i.test(masteryHtml)
+      && /no topic, no guess, not pinned beside a rule/.test(masteryHtml));
 
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
