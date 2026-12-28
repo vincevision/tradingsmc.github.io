@@ -228,6 +228,17 @@
   nav button.jr-jnav{border:1px solid var(--line);color:var(--muted);letter-spacing:.1em}
   nav button.jr-jnav:hover{color:var(--text);border-color:var(--accent);box-shadow:0 0 12px rgba(0,224,164,.28)}
   nav button.jr-jnav.active{color:#021a14;background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent;font-weight:800}
+  /* Site plumbing, added: the VIDEOS tab. A wall of cards, one per clip; nothing here changes
+     how a clip plays, it only lists the clips that already exist on the page. */
+  .vids{display:grid;gap:16px;margin-top:22px}
+  .vid{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .vid-t{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+  .vid-m{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .vid-m code{color:var(--text)}
+  .vid-d{margin:10px 0 0;font-size:14.5px;line-height:1.62}
+  .vid .clip.auto.portrait{max-width:320px}
+  .vid-x{margin:10px 0 0;font-size:12.5px;color:var(--muted)}
+  .vid-x a{color:var(--accent)}
 
   /* Access gate, matching the rest of the site. Scoped to the locked state only:
      once this device is unlocked, gate.js removes html.gated and none of this shows. */
@@ -250,6 +261,8 @@
   <a class="sibling" href="mastery-charts.html">MASTERY · CHARTS</a>
   <!-- Site plumbing, added: the third tab — the journal. Same tab machinery as MASTERY. -->
   <button data-tab="journal" class="jr-jnav">JOURNAL</button>
+  <!-- Site plumbing, added: the fourth tab — every clip the site carries, in one place. -->
+  <button data-tab="videos" class="jr-jnav">VIDEOS</button>
 </nav>
 
 <main>
@@ -771,6 +784,102 @@
     <div id="journal-app" class="jr"><p class="sub">Loading the journal…</p></div>
   </section>
   <!-- =============== END JOURNAL TAB =============== -->
+
+  <!-- =============== VIDEOS TAB =============== -->
+  <!-- Site plumbing, added at the owner's instruction: the home for this page's clips. Each card holds its
+       own player and the clips are ordered the way the method is, walkthrough first. Nothing above
+       on this page was altered to make room for it. -->
+  <section id="videos" class="tab">
+    <h1>VIDEOS</h1>
+    <p class="sub">Every clip this page carries, in one place — five of them, in the order the method runs. Other pages
+    hold their own reels and reference clips; this wall is the strategy&rsquo;s. The files live in <code>videos/</code> in this repository and
+    play here — nothing streams from a platform, so a blocked network, a dead account or a taken-down post
+    cannot cost you the lesson.</p>
+
+    <div class="vids">
+
+      <article class="vid">
+        <span class="vid-t">The strategy, step by step</span>
+        <p class="vid-m">65 s · 720×1280 · H.264 + AAC · 3.3 MB · fast-start · <code>videos/mastery.mp4</code></p>
+        <p class="vid-d">The whole method in one run — <b>draw, sweep, retrace, shift, ticket</b> — the same five steps the
+        MASTERY tab writes out. Short enough to play before a session, with the page there for the word you need to look up.</p>
+        <div class="clip" id="clip-v-mastery" data-clip="videos/mastery.mp4" data-clip-preload="none"
+             data-clip-title="MASTERY — the strategy, step by step"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Also pinned at the foot of the <a href="#mastery">MASTERY</a> tab.</p>
+      </article>
+
+      <article class="vid">
+        <span class="vid-t">Top down &mdash; the three timeframes, in order</span>
+        <p class="vid-m">65 s · 720×1280 · H.264 + AAC · 3.4 MB · fast-start · <code>videos/top down.mp4</code></p>
+        <p class="vid-d">The ladder worked through: <b>direction named on one rung, the trend and the zone on the next,
+        the confirmation and the entry on the one below</b>. The rungs move; the order never does.</p>
+        <div class="clip" id="clip-v-topdown" data-clip="videos/top down.mp4" data-clip-preload="none"
+             data-clip-title="Top down — direction, the trend and the zone, confirmation and entry"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Also pinned inside the <a href="#mastery">pinned ladder</a> note, and on its own page at
+        <a href="top-down.html">top-down</a>.</p>
+      </article>
+
+      <article class="vid">
+        <span class="vid-t">The 4H setup</span>
+        <p class="vid-m">51 s · 720×1280 · H.264 + AAC · 3.5 MB · fast-start · <code>videos/4hr setup.mp4</code></p>
+        <p class="vid-d">The middle rung of the Daily → 4H → 15m rule: <b>mark only the zones that agree with the direction,
+        one or two per pair, set the alerts and close the chart.</b> The 4H is where the address is decided; the entry is
+        a lower timeframe&rsquo;s job and it does not start until price taps one of those zones.</p>
+        <div class="clip" id="clip-v-4hr" data-clip="videos/4hr setup.mp4" data-clip-preload="none"
+             data-clip-title="The 4H setup — the zones that agree with the direction"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Read it beside <a href="#mastery">Step 2</a> and the <a href="top-down.html#ladder">ladder</a>.
+        The upload was named <code>4hr setup .mp4</code>, with a stray space before the extension; the file is now
+        <code>videos/4hr setup.mp4</code>.</p>
+      </article>
+
+      <article class="vid">
+        <span class="vid-t">Swing structure and internal structure</span>
+        <p class="vid-m">55 s · 720×1280 · H.264 + AAC · 3.1 MB · fast-start · <code>videos/INTERNAL AND SWING STRUCTURE.mp4</code></p>
+        <p class="vid-d">The line that decides whether a pullback is a new leg or noise: <b>as long as price does not break
+        the swing point</b>, the range it left is still the zone and the retracements inside it are internal structure.</p>
+        <div class="clip" id="clip-v-swing" data-clip="videos/INTERNAL AND SWING STRUCTURE.mp4" data-clip-preload="none"
+             data-clip-title="Swing structure and internal structure"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Pinned under the trend-timeframe rule in <a href="#mastery">Step 2</a>.</p>
+      </article>
+
+      <article class="vid">
+        <span class="vid-t">Setup timeframe</span>
+        <p class="vid-m">65 s · 720×1280 · H.264 + AAC · 3.3 MB · fast-start · <code>videos/setup tf.mp4</code></p>
+        <p class="vid-d"><b>This file is, as of this build, the same footage as <code>videos/mastery.mp4</code></b> — identical
+        bytes, uploaded twice under two names. It is listed so the slot exists and the naming is on the record: replace the
+        file at that path with the setup-timeframe footage and this card plays it on the next build, with no edit to the page.</p>
+        <div class="clip" id="clip-v-setup" data-clip="videos/setup tf.mp4" data-clip-preload="none"
+             data-clip-title="Setup timeframe — the one whose zones we trade"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">The rule it will cover is the <a href="#mastery">direction, setup, confirmation</a> note.</p>
+      </article>
+
+    </div>
+
+    <div class="step">
+      <div class="num">+</div>
+      <span class="tf">HOW A CLIP GETS HERE</span>
+      <h2>Four things, then it plays</h2>
+      <ul>
+        <li><b>Export as H.264 + AAC in an MP4.</b> That is what every browser here will play. Anything else downloads
+        instead of starting, however good the footage is.</li>
+        <li><b>Name it cleanly.</b> <code>videos/4hr setup.mp4</code>, not <code>videos/4hr setup .mp4</code> — a missing
+        extension or a stray space before one is the difference between a clip and a file nobody can open.</li>
+        <li><b>Put it in the <code>videos/</code> folder</b> in this repository. It is served from the site itself, so it
+        costs the same bytes as a screenshot wall — keep a clip to a few minutes.</li>
+        <li><b>List it:</b> one card in the wall above, one entry in <code>VIDEOS</code> under
+        <code>&quot;mastery.html&quot;</code> in <code>assets/js/site.js</code>, and raise the <code>?v=</code> number so
+        browsers reload the script.</li>
+      </ul>
+      <p class="small" style="margin-top:12px">New clips land in this tab first. The ones already pinned inside a rule —
+      Step 2, the ladder note — stay pinned there, because a clip that explains a step belongs beside it.</p>
+    </div>
+  </section>
+  <!-- =============== END VIDEOS TAB =============== -->
 </main>
 
 <script>
@@ -847,7 +956,9 @@
       });
     }
     var v = document.createElement('video');
-    v.controls = true; v.playsInline = true; v.preload = 'metadata'; v.src = SRC; v.title = TITLE;
+    v.controls = true; v.playsInline = true;
+    v.preload = slot.getAttribute('data-clip-preload') || 'metadata';
+    v.src = SRC; v.title = TITLE;
     v.addEventListener('error', diagnose);
     v.addEventListener('loadedmetadata', function () {
       slot.classList.toggle('portrait', v.videoHeight > v.videoWidth);
@@ -868,7 +979,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=157"></script>
-<script src="assets/js/journal.js?v=157"></script>
+<script src="assets/js/journal-pdf.js?v=158"></script>
+<script src="assets/js/journal.js?v=158"></script>
 </body>
 </html>

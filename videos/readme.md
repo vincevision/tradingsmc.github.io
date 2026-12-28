@@ -14,6 +14,7 @@ tens of MB — it is served from this repository, so it costs the same bytes as 
 | `INTERNAL AND SWING STRUCTURE.mp4` | pinned inside Step 2 of `mastery.html`, under the trend-timeframe rule — 55 s, 720×1280, H.264 + AAC, 3.1 MB, fast-start |
 | `top down.mp4` | the pinned ladder note on `mastery.html` — 65 s, 720×1280, H.264 + AAC, 3.4 MB, fast-start *(uploaded as `top down`; the extension was added so the server answers `video/mp4` instead of a download)* |
 | `setup tf.mp4` | the setup-timeframe note on `mastery.html` — **currently identical bytes to `mastery.mp4`** (uploaded twice under two names); replace it with the setup footage and nothing else needs changing |
+| `4hr setup.mp4` | the VIDEOS tab on `mastery.html` — 51 s, 720×1280, H.264 + AAC, 3.5 MB, fast-start *(uploaded as `4hr setup .mp4`, with a space before the extension; trimmed)* |
 | `key steps Video by trendforge.fx.mp4` | the key points page |
 | `ig_240330.mp4`, `ig_893675.mp4`, `ssss.mp4` | the checklist reel |
 | `reels/` | the reels wall, listed in `reels/reels.json` |
