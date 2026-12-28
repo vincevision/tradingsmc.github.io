@@ -672,6 +672,20 @@ watchdog.unref && 0;
   const guide = fs.readFileSync(path.join(ROOT, "guide.html"), "utf8");
   const pn = [...guide.matchAll(/class="path-n">(\d+)</g)].map((m) => m[1]);
   check("the guide's path numbers are still unique", new Set(pn).size === pn.length, pn.length + " steps");
+  // prose that counts a list has to keep counting it, whichever page it sits on
+  const guideSteps = +((guide.match(/<li[^>]*data-step=/g) || []).length);
+  const guideSaid = +((guide.match(/<li[^>]*>(\d+) steps<\/li>/) || [])[1] || -1);
+  check("the guide hero counts its own steps", guideSaid === guideSteps, guideSaid + " claimed / " + guideSteps + " listed");
+  const notes = fs.readFileSync(path.join(ROOT, "notes.html"), "utf8");
+  const noteCount = (notes.match(/class="step-no"/g) || []).length;
+  const numWord = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14 };
+  const notesLead = numWord[((notes.match(/as (\w+) short notes/) || [])[1] || "").toLowerCase()] || -1;
+  const notesChip = +((notes.match(/>(\d+) notes<\/li>/) || [])[1] || -1);
+  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const readmeSays = numWord[((readme.match(/as (\w+) short notes/) || [])[1] || "").toLowerCase()] || -1;
+  check("the notes page and the README all agree on how many notes there are",
+    notesLead === noteCount && notesChip === noteCount && readmeSays === noteCount,
+    "lead " + notesLead + " / chip " + notesChip + " / README " + readmeSays + " / actual " + noteCount);
   const siteSrc = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   // the chat bot reads knowledge.json through SMC_CHAT.v; a number that lags ships a stale index
   const siteForV = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");

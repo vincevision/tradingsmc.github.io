@@ -1,12 +1,31 @@
 # VinceVision SMC
 
-Site: https://vincevision.github.io/tradingsmc.github.io/
+## Access the site
+
+**Live site: <https://vincevision.github.io/tradingsmc.github.io/>**
+
+GitHub Pages publishes the `main` branch of this repository at that address. It is plain static HTML —
+no build step, no custom domain, nothing to install or authorise. Read the repository here on GitHub,
+or open the link above and use it.
+
+Straight to the pages people come for:
+
+- **MASTERY** — the strategy step by step, with the JOURNAL and VIDEOS tabs:
+  <https://vincevision.github.io/tradingsmc.github.io/mastery.html>
+- **The study path** — every page in the order to study them, one step per sitting:
+  <https://vincevision.github.io/tradingsmc.github.io/guide.html>
+- **The case library** — one page per trade, grouped by pair:
+  <https://vincevision.github.io/tradingsmc.github.io/#cases>
+- **The live checklist** — tick it before placing an order:
+  <https://vincevision.github.io/tradingsmc.github.io/checklist.html>
+- **The results wall** — every journaled case at the moment it paid, losses kept on purpose included:
+  <https://vincevision.github.io/tradingsmc.github.io/results.html>
 
 SMC trade case studies: why each trade was taken, where the stop and target go, and a repeatable checklist.
 
 - `index.html` — home page and case-study menu
 - `guide.html` — "Start here": the study path through every page in order. The same order is in `STUDY_PATH` in `assets/js/site.js`, which adds the next/previous bar to each page. When a page is added, add it to both.
-- `notes.html` — the routine as ten short notes (first item in the Strategy menu)
+- `notes.html` — the routine as thirteen short notes (first item in the Strategy menu)
 - `strategy.html` — the strategy step by step, from direction to journal, with inline SVG diagrams (top-level menu item)
 - `sweep-model.html` — the sweep model step by step (second item in the Strategy menu)
 - `key-points.html` — the whole method distilled on one page: sequence, origin-and-target rule, skips, timeframe pairs, the 50/75 doors, risk (top-level menu item)
