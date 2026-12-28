@@ -509,7 +509,7 @@ const CASES = [
 const VIDEOS = {
   "mastery.html": ["videos/mastery.mp4", "videos/INTERNAL AND SWING STRUCTURE.mp4",
     "videos/top down.mp4", "videos/setup tf.mp4", "videos/4hr setup.mp4",
-    "videos/trendforge.mp4"],
+    "videos/trendforge.mp4", "videos/Video by flipping markets.mp4"],
   "structure-entries.html": [
     "https://youtu.be/Pd9ASRCHWmQ",
     "https://youtu.be/ygleB1CLhUE",
