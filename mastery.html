@@ -791,7 +791,7 @@
        on this page was altered to make room for it. -->
   <section id="videos" class="tab">
     <h1>VIDEOS</h1>
-    <p class="sub">Every clip this page carries, in one place — five of them, in the order the method runs. Other pages
+    <p class="sub">Every clip this page carries, in one place — six of them, in the order the method runs. Other pages
     hold their own reels and reference clips; this wall is the strategy&rsquo;s. The files live in <code>videos/</code> in this repository and
     play here — nothing streams from a platform, so a blocked network, a dead account or a taken-down post
     cannot cost you the lesson.</p>
@@ -858,6 +858,20 @@
         <p class="vid-x">The rule it will cover is the <a href="#mastery">direction, setup, confirmation</a> note.</p>
       </article>
 
+      <article class="vid">
+        <span class="vid-t">TrendForge &mdash; no topic on record yet</span>
+        <p class="vid-m">33 s · 720×1280 · H.264 + AAC · 1.0 MB · fast-start · <code>videos/trendforge.mp4</code></p>
+        <p class="vid-d">Thirty-three seconds from <b>trendforge.fx</b>, the same source behind the key-steps clip the
+        <a href="key-points.html">key points page</a> carries. The file arrived with no description in the repository, so
+        this card states only what its container proves &mdash; length, shape, codec &mdash; and nothing about what is on
+        screen. That is deliberate: a card that guesses a lesson teaches the wrong one.</p>
+        <div class="clip" id="clip-v-trendforge" data-clip="videos/trendforge.mp4" data-clip-preload="none"
+             data-clip-title="TrendForge clip"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Not pinned beside a rule, because no rule claims it yet. One line about what it covers moves it
+        next to the step it belongs to.</p>
+      </article>
+
     </div>
 
     <div class="step">
@@ -869,6 +883,9 @@
         instead of starting, however good the footage is.</li>
         <li><b>Name it cleanly.</b> <code>videos/4hr setup.mp4</code>, not <code>videos/4hr setup .mp4</code> — a missing
         extension or a stray space before one is the difference between a clip and a file nobody can open.</li>
+        <li><b>Say what it covers, or say nothing.</b> A card may state the file&rsquo;s facts &mdash; seconds, pixels, codec,
+        size &mdash; straight out of the container. What a clip <i>teaches</i> comes from whoever watched it. Until that
+        line exists, the card says so, the way the TrendForge one does: no topic, no guess, not pinned beside a rule.</li>
         <li><b>Put it in the <code>videos/</code> folder</b> in this repository. It is served from the site itself, so it
         costs the same bytes as a screenshot wall — keep a clip to a few minutes.</li>
         <li><b>List it:</b> one card in the wall above, one entry in <code>VIDEOS</code> under
@@ -979,7 +996,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=158"></script>
-<script src="assets/js/journal.js?v=158"></script>
+<script src="assets/js/journal-pdf.js?v=159"></script>
+<script src="assets/js/journal.js?v=159"></script>
 </body>
 </html>
