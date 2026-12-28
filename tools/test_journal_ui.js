@@ -557,6 +557,13 @@ watchdog.unref && 0;
     /a card that guesses a lesson teaches the wrong one/i.test(masteryHtml)
       && /no topic, no guess, not pinned beside a rule/.test(masteryHtml));
 
+  // a heading that counts its own list must keep counting it
+  const howBlk = masteryHtml.slice(masteryHtml.indexOf("HOW A CLIP GETS HERE"));
+  const howN = ({ One: 1, Two: 2, Three: 3, Four: 4, Five: 5, Six: 6, Seven: 7, Eight: 8 }[
+    (howBlk.match(/<h2>(\w+) things, then it plays<\/h2>/) || [])[1]] || -1);
+  const howLi = howBlk.slice(0, howBlk.indexOf("</ul>")).match(/<li>/g) || [];
+  check("the upload checklist heading counts its own list", howN === howLi.length, howN + " vs " + howLi.length + " bullets");
+
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
   const kb = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
