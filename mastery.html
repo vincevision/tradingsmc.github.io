@@ -892,7 +892,7 @@
     <div class="step">
       <div class="num">+</div>
       <span class="tf">HOW A CLIP GETS HERE</span>
-      <h2>Five things, then it plays</h2>
+      <h2>Six things, then it plays</h2>
       <ul>
         <li><b>Export as H.264 + AAC in an MP4.</b> That is what every browser here will play. Anything else downloads
         instead of starting, however good the footage is.</li>
@@ -909,6 +909,10 @@
         <li><b>List it:</b> one card in the wall above, one entry in <code>VIDEOS</code> under
         <code>&quot;mastery.html&quot;</code> in <code>assets/js/site.js</code>, and raise the <code>?v=</code> number so
         browsers reload the script.</li>
+        <li><b>Check it is not already here.</b> If the bytes already sit in <code>videos/</code> under another name, it is
+        not a new clip — it is the same clip twice, and the folder keeps one name for it. A duplicate that is deliberately
+        kept (a slot waiting for footage) has to say so on its card, or the test suite fails. This has happened: it is why
+        the <b>Setup timeframe</b> card reads the way it does.</li>
       </ul>
       <p class="small" style="margin-top:12px">New clips land in this tab first. The ones already pinned inside a rule —
       Step 2, the ladder note — stay pinned there, because a clip that explains a step belongs beside it.</p>
@@ -1014,7 +1018,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=160"></script>
-<script src="assets/js/journal.js?v=160"></script>
+<script src="assets/js/journal-pdf.js?v=161"></script>
+<script src="assets/js/journal.js?v=161"></script>
 </body>
 </html>
