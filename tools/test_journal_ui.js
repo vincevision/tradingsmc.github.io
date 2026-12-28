@@ -1229,8 +1229,15 @@ watchdog.unref && 0;
     const sdom = new JSDOM(searchPage.replace(/<script src="assets\/js\/gate[^"]*"><\/script>/, "")
       .replace(/<script src="assets\/js\/site[^"]*"><\/script>/, ""),
       { url: SITE + "search.html", runScripts: "outside-only", pretendToBeVisual: true });
-    sdom.window.fetch = () => Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(kb) });
+    // the path the index is fetched from is the whole difference between working on
+    // https://…/tradingsmc.github.io/ and 404ing there, so it is asserted, not assumed
+    const asked = [];
+    sdom.window.fetch = (u) => { asked.push(String(u)); return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(kb) }); };
+    sdom.window.eval('Object.defineProperty(document, "currentScript", { value: { src: ' + JSON.stringify(SITE + "assets/js/search.js?v=1") + ' }, configurable: true });');
     sdom.window.eval(searchJs);
+    check("search fetches its index relative to the page, so a project path still resolves",
+      asked.length === 1 && /^(\.\.\/)?assets\/chat\/knowledge\.json(\?v=\d+)?$/.test(asked[0]) && asked[0][0] !== "/",
+      asked[0] || "nothing fetched");
     await sleep(150);
     const sd = sdom.window.document;
     sd.getElementById("sq").value = "inducement";

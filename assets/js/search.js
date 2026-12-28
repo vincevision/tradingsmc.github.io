@@ -16,8 +16,15 @@
  * because the words are in it.
  */
 (function () {
-  var root = (document.documentElement.getAttribute("data-root") || "") + "/";
-  var CORPUS = root + "assets/chat/knowledge.json";
+  /* data-root is a prefix with no trailing slash — "" on a page at the site root, "../" on a
+     page in cases/. Appending "/" here turns it site-absolute, which is a 404 on GitHub Pages
+     under a project path, so the site's own convention is followed exactly. */
+  var root = document.documentElement.getAttribute("data-root") || "";
+  /* This file's own ?v= is the index's cache version too: the corpus changes exactly when the
+     pages change, and the pages change exactly when the version is bumped. One number, no drift. */
+  var src = (document.currentScript && document.currentScript.src) || "";
+  var ver = (src.match(/[?&]v=([^&]+)/) || [])[1] || "";
+  var CORPUS = root + "assets/chat/knowledge.json" + (ver ? "?v=" + ver : "");
   var input = document.getElementById("sq");
   var stat = document.getElementById("sstat");
   var res = document.getElementById("sres");
