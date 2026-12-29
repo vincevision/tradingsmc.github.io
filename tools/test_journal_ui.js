@@ -905,6 +905,35 @@ watchdog.unref && 0;
       && /flipping-sweep-deck\.html",\s*\n\s*"title": "The Sweep, Both Ways"/.test(siteSrc),
     "in CASES and in the reading questions");
 
+  // a page filed in cases/ that the registry does not know about is invisible to the cards,
+  // the bot's reading questions and the search corpus all at once
+  const regd = new Set([...siteSrc.matchAll(/href:\s*"(cases\/[^"]+)"/g)].map((m) => m[1]));
+  const asked = new Set([...siteSrc.matchAll(/"href":\s*"(cases\/[^"]+)"/g)].map((m) => m[1]));
+  const filed = caseFiles.map((f) => "cases/" + f);
+  const unregd = filed.filter((h) => !regd.has(h));
+  const unasked = filed.filter((h) => !asked.has(h));
+  check("every case page is registered and asked about", unregd.length === 0 && unasked.length === 0,
+    filed.length + " pages \u00b7 " + (unregd.length ? "missing from CASES: " + unregd.join(", ")
+      : unasked.length ? "no reading question: " + unasked.join(", ") : "all in CASES, all in the questions"));
+
+  // the sentence above the two model cards counts them, and it sat at thirty-nine while the
+  // cards listed twenty-eight: a prose number that no list was ever checked against
+  const tensW = { twenty: 20, thirty: 30, forty: 40, fifty: 50 };
+  const unitW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const wordNum = (w) => {
+    const t = String(w).toLowerCase().split("-");
+    if (/^\d+$/.test(t[0])) return +t[0];
+    if (t.length === 1) return unitW[t[0]] !== undefined ? unitW[t[0]] : (tensW[t[0]] !== undefined ? tensW[t[0]] : NaN);
+    const base = tensW[t[0]];
+    return base === undefined ? NaN : base + (unitW[t[t.length - 1]] || 0);
+  };
+  const modelsLead = (idx.match(/<p class="lead">The site teaches two ways[\s\S]*?<\/p>/) || [""])[0];
+  const leadSaid = wordNum(((modelsLead.match(/(\d+|[A-Za-z][A-Za-z-]*) of them are listed below/) || [])[1]) || "");
+  const cardLi = [...idx.matchAll(/<div class="num">[A-Z ]+ MODEL \u00b7 (\d+) CASES<\/div>([\s\S]*?)<\/ul>/g)]
+    .reduce((n, m) => n + (m[2].match(/<li>/g) || []).length, 0);
+  check("the models lead counts the cases the cards list", leadSaid === cardLi,
+    leadSaid + " claimed / " + cardLi + " listed in both cards");
+
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
   const kb = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
