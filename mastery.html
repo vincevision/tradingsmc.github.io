@@ -883,8 +883,8 @@
        on this page was altered to make room for it. -->
   <section id="videos" class="tab">
     <h1>VIDEOS</h1>
-    <p class="sub">Every clip this page carries, in the wall below — nine of them. Six belong to a step and run in the
-    order of the method; three are clips with no description in the repository yet, so they wait at the end. Other pages
+    <p class="sub">Every clip this page carries, in the wall below — ten of them. Six belong to a step and run in the
+    order of the method; four are clips with no description in the repository yet, so they wait at the end. Other pages
     hold their own reels and reference clips; this wall is the strategy&rsquo;s. The files live in <code>videos/</code> in this repository and
     play here — nothing streams from a platform, so a blocked network, a dead account or a taken-down post
     cannot cost you the lesson.</p>
@@ -1019,6 +1019,27 @@
         probably onto the page that already documents it.</p>
       </article>
 
+      <article class="vid">
+        <span class="vid-t">Guide &mdash; no topic on record yet</span>
+        <p class="vid-m">41 s &middot; 720&times;1280 &middot; H.264 + AAC &middot; 3.0 MB &middot; fast-start &middot; <code>videos/guide.mp4</code></p>
+        <p class="vid-d">Forty-one seconds named after a <b>format</b>, not after a lesson: <code>guide.mp4</code>. The
+        container is the whole record &mdash; 3,150,658 bytes, 40.73 s, 720&times;1280 portrait, H.264 (<code>avc1</code>) with
+        AAC stereo at 44.1 kHz, 1,218 video frames at 30 fps, <code>moov</code> before <code>mdat</code> so it starts before
+        it finishes downloading, sha256 <code>fd1f47e5c0</code>. <b>No hash in <code>videos/</code> matches it</b>, and it is
+        not a second name for the key-points clip it nearly matches on length: that file carries 1,197 video frames and
+        338,808 bytes of audio against this one&rsquo;s 1,218 and 259,620, so they are two recordings rather than one clip
+        twice. Nothing about what is on screen is on record, and no lesson is guessed from a filename.</p>
+        <div class="clip" id="clip-v-guide" data-clip="videos/guide.mp4" data-clip-preload="none"
+             data-clip-title="Guide clip"><p class="clip-none">Press play to load.</p></div>
+        <p class="clip-len" hidden></p>
+        <p class="vid-x">Not pinned beside a rule, because <i>guide</i> names a shape, not a step. The one page in this
+        repository named for the same word is <a href="guide.html"><code>guide.html</code></a>, and one line &mdash; that this
+        is its walkthrough, or that it is something else &mdash; is enough to move the card out of the tail, and onto that
+        page if it is the walkthrough. <code>videos/audio.mp3</code> arrived in the same upload: 68.7 s of AAC inside an MP4
+        container, which is an <code>.m4a</code> wearing an <code>.mp3</code> name, and its audio matches no clip&rsquo;s
+        audio track &mdash; a separate recording, with no page yet to put it on.</p>
+      </article>
+
     </div>
 
     <div class="step">
@@ -1084,7 +1105,7 @@
   <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
   <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
 
-  <script src="assets/js/pictures.js?v=169"></script>
+  <script src="assets/js/pictures.js?v=170"></script>
   <script>
   /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
      hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
@@ -1354,7 +1375,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=169"></script>
-<script src="assets/js/journal.js?v=169"></script>
+<script src="assets/js/journal-pdf.js?v=170"></script>
+<script src="assets/js/journal.js?v=170"></script>
 </body>
 </html>
