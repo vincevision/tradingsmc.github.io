@@ -504,6 +504,17 @@ const CASES = [
     result: "Playbook, not a journaled ticket",
     summary:
       "Twelve slides from Flipping Markets, the liquidity sweep worked in both directions. A bullish trend is refused because none of its lows swept the low before it; the sweep that finally happens plus a body close above the high makes that low protected; the tidy higher low that swept nothing is fuel, not a floor; the retracement is anchored 1 on the protected point and 0 on the extreme, and the 0.71 is only traded where it lands inside the order block. Their 2.5R is exact with the stop on the protected low — 0.71 ÷ 0.29 — and this site's floor of 1:2 is what a buffer does to it."
+  },
+  {
+    pair: "EUR/USD",
+    title: "One Fall, Drawn in Two Pans",
+    href: "cases/eurusd-1h-supply-reentries.html",
+    thumb: "assets/img/eurusd-1h-supply-reentries/01-1h-upper-stack-and-shifts.png",
+    direction: "Short",
+    model: "1h supply \u2192 protected high \u2192 x \u2192 bos / MSS \u2192 SSS \u2192 inducement, shelf after shelf",
+    result: "Playbook, not a journaled ticket",
+    summary:
+      "Two pans of one 1h EUR/USD board, photographed eleven seconds apart; the printed scales run from 1.09100 down to the live print at 1.06373. Nine words do the talking: SUPPLY, protected high, x, bos, MSS, mitigated zone, STRONG HIGH, SSS and inducement, repeated down the length of one decline, each zone sold only after its protected high was taken and a body close answered. No position tool appears on either capture, so the case is filed as a map and kept off the results wall. The trap it records: the upper pan's status line reads about 1.068 while nothing on that pan trades there, because that readout is the crosshair bar at Mon 21 Dec '26 00:00 and not the market."
   }
 ];
 
@@ -972,6 +983,12 @@ const STUDY_PATH = [
   "q": "Which rung held the zones and which held the shift, and what made the fourth ticket a new setup rather than a chase?"
  },
  {
+  "href": "cases/eurusd-1h-supply-reentries.html",
+  "title": "EUR/USD: One Fall, Drawn in Two Pans",
+  "part": "Part 4 · Case studies",
+  "q": "Which bar does the upper pan's 1.068 status line belong to, and why is an inducement label not an entry?"
+ },
+ {
   "href": "results.html",
   "title": "The results wall",
   "part": "Part 5 · Practice",
@@ -998,7 +1015,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "171" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "172" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";
