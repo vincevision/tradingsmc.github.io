@@ -642,8 +642,24 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists nine clips", cards.length === 9, cards.length + " cards");
+  check("the wall lists ten clips", cards.length === 10, cards.length + " cards");
   const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
+  // A clip uploaded into videos/ that nothing references is invisible: it costs this repository
+  // its bytes and no visitor ever sees it. Measured against the folder, so the next unlisted
+  // upload fails the suite instead of waiting for someone to notice it on the wall.
+  {
+    const refFiles = ["assets/js/site.js", "assets/js/checklist.js", "assets/js/reels.js"]
+      .filter((f) => fs.existsSync(path.join(ROOT, f))).map((f) => path.join(ROOT, f));
+    fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).forEach((f) => refFiles.push(path.join(ROOT, f)));
+    fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html"))
+      .forEach((f) => refFiles.push(path.join(ROOT, "cases", f)));
+    // %20 is how a space in a filename reaches a page, and it is still the same file
+    const hay = refFiles.map((f) => fs.readFileSync(f, "utf8").replace(/%20/g, " ")).join("\n");
+    const clips = fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4")).map((f) => "videos/" + f);
+    check("every clip in videos/ is referenced by a page or the registry",
+      clips.every((v) => hay.indexOf(v) >= 0),
+      clips.filter((v) => hay.indexOf(v) < 0).join(", ") || clips.length + " clips on disk, all listed");
+  }
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
   check("every wall player waits for a press before it fetches anything",
@@ -700,6 +716,15 @@ watchdog.unref && 0;
   const dupNote = fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8");
   check("and videos/readme.md tells uploaders the rule", /One file, one name/.test(dupNote)
     && /identical blob/.test(dupNote));
+  // the folder's ledger must not fall behind the folder: a clip that appears in the tree and in
+  // no row of videos/readme.md is a clip whose provenance nobody will remember next month
+  const unled = fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4"))
+    .filter((f) => dupNote.indexOf(f) < 0);
+  check("videos/readme.md has a row for every clip in the folder", unled.length === 0,
+    unled.join(", ") || fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4")).length + " clips, all recorded");
+  check("and it flags the upload whose extension does not match its bytes",
+    /audio\.mp3/.test(dupNote) && /ftyp isom|MP4 wearing a|single `mp4a`/i.test(dupNote),
+    /audio\.mp3/.test(dupNote) ? "recorded" : "audio.mp3 missing from the ledger");
 
   const tfCard = cards.find((c) => /TrendForge/.test(c.querySelector('.vid-t').textContent));
   const flCard = cards.find((c) => /Flipping/.test(c.querySelector('.vid-t').textContent));
@@ -736,8 +761,8 @@ watchdog.unref && 0;
   // the tab's own numbers must describe the wall that is actually rendered
   const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
   const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
-  const nums = sub.match(/\b(nine|eight|seven|six|five|four|three|two|one)\b/gi) || [];
-  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const nums = sub.match(/\b(ten|nine|eight|seven|six|five|four|three|two|one)\b/gi) || [];
+  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
   check("the intro counts the wall correctly",
     nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
       && word[nums[1].toLowerCase()] === cards.length - unclassified
