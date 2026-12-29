@@ -803,7 +803,12 @@ watchdog.unref && 0;
   check("the twelve deck slides share one pixel size", offShape.length === 0,
     shape.w + "x" + shape.h + (offShape.length ? " · off: " + offShape.join(", ") : " · uniform"));
   // the lightbox box is sized by an inline aspect-ratio; a wrong number silently crops or gaps the shot
-  const realDims = (rel) => imgDims(fs.readFileSync(path.join(ROOT, rel.replace(/^\.\./, ".").replace(/[?#].*$/, ""))));
+  // readFileSync on a path a page invented used to throw here and end the whole run; a crash
+  // reports nothing, so an unreadable file yields null and is named by the check added below
+  const realDims = (rel) => {
+    try { return imgDims(fs.readFileSync(path.join(ROOT, rel.replace(/^\.\./, ".").replace(/[?#].*$/, "")))); }
+    catch (e) { return null; }
+  };
   const misBoxes = [];
   const boxPairs = [...deckHtml.matchAll(/class="shot"[^>]*?aspect-ratio:(\d+)\/(\d+)[\s\S]{0,600}?<img src="([^"]+)"/g)];
   boxPairs.forEach((m) => {
@@ -827,7 +832,8 @@ watchdog.unref && 0;
       while ((bm = shotPat.exec(html))) {
         const rel = bm[3].replace(/[?#].*$/, "");
         if (!/\.(png|jpe?g)$/i.test(rel) || rel.startsWith("http")) continue;
-        const d = imgDims(fs.readFileSync(path.resolve(path.dirname(fp), rel)));
+        let d = null;
+        try { d = imgDims(fs.readFileSync(path.resolve(path.dirname(fp), rel))); } catch (e) { d = null; }
         if (!d || !d.h) continue;
         allBoxes.push({ box: rel.split("/").pop(), page: path.relative(ROOT, fp) });
         if (Math.abs(+bm[1] / +bm[2] - d.w / d.h) / (d.w / d.h) > 0.02) {
@@ -1112,6 +1118,42 @@ watchdog.unref && 0;
         fs.readFileSync(path.join(ROOT, g), "utf8").indexOf(p.file) >= 0)) &&
       PICTURES.filter((p) => p.caseHref).every((p) => caseHrefs.indexOf(p.caseHref) >= 0),
       PICTURES.filter((p) => p.caseHref).length + " covers linked to their case, honestly");
+  // a page reaches an image only through a literal path, so "the file is there" is checkable
+  // here; two sweeps above read those paths, and both now survive a missing one instead of
+  // aborting the run before any verdict is printed
+  {
+    const missingImg = [];
+    const imgPat = /<img[^>]*src="([^"]+\.(?:png|jpe?g|svg|gif|webp))"/gi;
+    (function walkImgs(dir) {
+      fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => {
+        const fp = path.join(dir, e.name);
+        if (e.isDirectory()) { if (e.name !== ".git" && e.name !== "node_modules") walkImgs(fp); return; }
+        if (!e.name.endsWith(".html")) return;
+        const html = fs.readFileSync(fp, "utf8");
+        let mm;
+        while ((mm = imgPat.exec(html))) {
+          const rel = mm[1].replace(/[?#].*$/, "");
+          if (/^(https?:|data:)/i.test(rel)) continue;
+          if (!fs.existsSync(path.resolve(path.dirname(fp), decodeURIComponent(rel)))) {
+            missingImg.push(path.relative(ROOT, fp) + " -> " + mm[1]);
+          }
+        }
+      });
+    })(ROOT);
+    check("every image a page references is in the repository", missingImg.length === 0,
+      missingImg.slice(0, 3).join(" \u00b7 ") || "all referenced image files present");
+  }
+
+    // The wall lists them, so an unembedded picture is at least visible — but "visible in the
+    // loose bucket" is not "accounted for". Each one has to be named here with a reason, so the
+    // next file that lands in assets/img/ and reaches no page fails the suite by name instead of
+    // quietly joining the tail.
+    const declaredLoose = ["assets/img/strategy/thumb.svg"];   // a strategy thumbnail no page ever wired in
+    const loose = PICTURES.filter((x) => !x.pages.length).map((x) => x.src).sort();
+    check("every picture that no page embeds is declared, with a reason",
+      loose.length === declaredLoose.length && loose.every((v, i) => v === declaredLoose[i]),
+      "loose: " + (loose.filter((v) => declaredLoose.indexOf(v) < 0).join(", ") || "none undeclared") +
+      " | declared " + declaredLoose.length);
     check("chrome is filed apart from lessons",
       PICTURES.filter((p) => p.group === "Site chrome").every((p) => p.roles.indexOf("chrome") >= 0) &&
       PICTURES.filter((p) => p.group === "Nothing embeds it").every((p) => !p.pages.length),
