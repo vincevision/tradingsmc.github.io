@@ -934,6 +934,44 @@ watchdog.unref && 0;
   check("the models lead counts the cases the cards list", leadSaid === cardLi,
     leadSaid + " claimed / " + cardLi + " listed in both cards");
 
+  // the reels wall builds itself from a JSON manifest, so nothing in the HTML can catch a
+  // dangling file, an unplayable URL shape or a concept link whose anchor was renamed
+  const reelsMan = JSON.parse(fs.readFileSync(path.join(ROOT, "videos/reels/reels.json"), "utf8"));
+  const reelFaults = [];
+  const reelIds = new Set();
+  const shapeOk = (u) => /(?:instagram\.com|tiktok\.com|youtu\.be|youtube\.com|drive\.google\.com)\//.test(String(u));
+  reelsMan.forEach((d) => {
+    const who = d.id || "<no id>";
+    if (!d.id) reelFaults.push("an entry has no id");
+    else if (reelIds.has(d.id)) reelFaults.push(who + " \u00b7 id used twice");
+    reelIds.add(d.id);
+    if (!d.title) reelFaults.push(who + " \u00b7 no title");
+    if (!!d.file === !!d.url) reelFaults.push(who + " \u00b7 needs exactly one of file/url");
+    if (d.file && !fs.existsSync(path.join(ROOT, decodeURIComponent(d.file))))
+      reelFaults.push(who + " \u00b7 hosted file is not in the repository: " + d.file);
+    if (d.url && !shapeOk(d.url)) reelFaults.push(who + " \u00b7 url shape reels.js cannot play: " + d.url);
+    (d.concepts || []).forEach((c) => {
+      const page = String(c[0]).split("#")[0];
+      const anchor = String(c[0]).split("#")[1] || "";
+      if (!c[1]) reelFaults.push(who + " \u00b7 concept link with no label: " + c[0]);
+      if (!fs.existsSync(path.join(ROOT, page))) { reelFaults.push(who + " \u00b7 concept page missing: " + c[0]); return; }
+      if (anchor && !new RegExp('id="' + anchor.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + '"')
+        .test(fs.readFileSync(path.join(ROOT, page), "utf8")))
+        reelFaults.push(who + " \u00b7 concept anchor missing: " + c[0]);
+    });
+  });
+  check("the reels manifest names files, urls and concepts that exist", reelFaults.length === 0,
+    reelsMan.length + " entries \u00b7 " + (reelFaults.length ? "broken: " + reelFaults.join(", ") : "all resolve"));
+
+  // a manifest edit is invisible to every returning visitor unless the fetch that reads it carries
+  // the cache number the pages ship, and the script holding that fetch is versioned too
+  const reelsJs = fs.readFileSync(path.join(ROOT, "assets/js/reels.js"), "utf8");
+  const reelsPage = fs.readFileSync(path.join(ROOT, "reels.html"), "utf8");
+  const reelsJsonV = (reelsJs.match(/reels\.json\?v=(\d+)/) || [])[1];
+  const reelsTagV = (reelsPage.match(/assets\/js\/reels\.js\?v=(\d+)/) || [])[1];
+  check("the reels wall is versioned with the site", reelsJsonV === assetV && reelsTagV === assetV,
+    "reels.js?v=" + reelsTagV + " \u00b7 reels.json?v=" + reelsJsonV + " \u00b7 site v=" + assetV);
+
   console.log("\nkey assembly");
   const un = (s) => Buffer.from(String(s).replace(/["'\s]/g, ""), "base64").toString("binary").split("").reverse().join("");
   const kb = JSON.parse(fs.readFileSync(path.join(ROOT, "assets/chat/knowledge.json"), "utf8"));
