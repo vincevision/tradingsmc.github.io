@@ -662,8 +662,21 @@ watchdog.unref && 0;
     && !rd.getElementById("mastery").classList.contains("show") && !rd.getElementById("journal").classList.contains("show"));
   check("and it hands the measure back to a narrow page", !rd.querySelector("main").className.includes("jr-wide"));
   const cards = [...rd.querySelectorAll("#videos .vid")];
-  check("the wall lists ten clips", cards.length === 10, cards.length + " cards");
-  const paths = cards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
+  /* A card is either a file in this repository — a .clip div carrying data-clip, which the player
+     script fills with a <video> on press — or a copy that lives on someone else's host, which is an
+     iframe. They are different promises, so the byte-level checks below run on file cards only and
+     the embed has its own guards. Nothing is allowed to fall between the two groups. */
+  const fileCards = cards.filter((c) => c.querySelector("[data-clip]"));
+  const embCards = cards.filter((c) => c.querySelector(".clip iframe"));
+  check("the wall lists eleven clips, ten files and one embed",
+    cards.length === 11 && fileCards.length === 10 && embCards.length === 1
+      && fileCards.length + embCards.length === cards.length,
+    cards.length + " cards · " + fileCards.length + " files · " + embCards.length + " embed");
+  const paths = fileCards.map((c) => c.querySelector("[data-clip]").getAttribute("data-clip"));
+  // the file id videos/readme.md records for the clip that is not in this repository; the embed
+  // guards and the registry check both read it from here, so it is stated exactly once
+  const DRIVE = "1OC2QT4Tcb2h65SraVBPxdw3247XD0iBb";
+
   // A clip uploaded into videos/ that nothing references is invisible: it costs this repository
   // its bytes and no visitor ever sees it. Measured against the folder, so the next unlisted
   // upload fails the suite instead of waiting for someone to notice it on the wall.
@@ -683,8 +696,8 @@ watchdog.unref && 0;
   check("every card points at a file that is in the repository",
     paths.every((p) => fs.existsSync(path.join(ROOT, p))), paths.filter((p) => !fs.existsSync(path.join(ROOT, p))).join(", ") || "all present");
   check("every wall player waits for a press before it fetches anything",
-    cards.every((c) => c.querySelector("[data-clip]").getAttribute("data-clip-preload") === "none"));
-  const claims = cards.map((c) => c.querySelector(".vid-m").textContent);
+    fileCards.every((c) => c.querySelector("[data-clip]").getAttribute("data-clip-preload") === "none"));
+  const claims = fileCards.map((c) => c.querySelector(".vid-m").textContent);
   const wrong = paths.map((p, i) => {
     const m = probe(path.join(ROOT, p));
     const said = claims[i].replace(/\s+/g, " ").replace(/\u00d7/g, "x");
@@ -754,7 +767,7 @@ watchdog.unref && 0;
       if (c.fast !== true) claimFaults.push(label + " claims fast-start, moov is " + (c.fast === false ? "after mdat" : "not beside mdat"));
     }
   };
-  cards.forEach((card, n) => checkClaims("wall card " + (n + 1) + " (" + paths[n] + ")", paths[n],
+  fileCards.forEach((card, n) => checkClaims("wall card " + (n + 1) + " (" + paths[n] + ")", paths[n],
     card.querySelector(".vid-m").textContent));
   // the ledger makes the same two claims about clips that never reach the wall
   const ledger = fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8");
@@ -791,6 +804,71 @@ watchdog.unref && 0;
   check("site.js VIDEOS and the wall agree, both directions",
     paths.every((p) => listed.includes(p)) && listedPaths.length === paths.length,
     paths.length + " cards / " + listedPaths.length + " listed");
+  check("and site.js lists the embedded clip too",
+    listed.indexOf("drive.google.com/file/d/" + DRIVE + "/view") >= 0
+      && listed.indexOf("drive.google.com/file/d/" + DRIVE + "/preview") < 0,
+    "the registry holds the link a person opens, not the frame this page embeds");
+  /* The wall's one card that is not a file. No test on this site had ever opened an <iframe>, and the
+     repository's own history says that is a hole worth closing: a wall of youtube-nocookie embeds sat
+     returning 404 to every visitor until they were deleted. An embed cannot be checked by bytes, only by
+     contract — the URL must be a form a browser can actually render, the card must name its host and the
+     sharing mode it depends on, it must claim no codec nobody read, and it must offer a way out when the
+     frame stays blank. The same three hygiene rules are then applied to every iframe on the site. */
+  {
+    const ebad = [];
+    embCards.forEach((c) => {
+      const name = c.querySelector(".vid-t").textContent.trim();
+      const f = c.querySelector(".clip iframe");
+      const src = f.getAttribute("src") || "";
+      const m = src.match(/^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/preview$/);
+      if (!m) ebad.push(name + ": src is not a Drive /preview url → " + src.slice(0, 70));
+      else if (m[1] !== DRIVE) ebad.push(name + ": embeds file id " + m[1] + ", not the one videos/readme.md records");
+      if (f.getAttribute("loading") !== "lazy") ebad.push(name + ": the frame loads eagerly, unlike every other embed here");
+      if (!f.getAttribute("title")) ebad.push(name + ": the frame has no title");
+      if (c.querySelector("[data-clip]")) ebad.push(name + ": carries both an iframe and a data-clip, so two players fight over it");
+      const specs = c.querySelector(".vid-m").textContent;
+      if (!/drive/i.test(specs)) ebad.push(name + ": .vid-m never names the host the footage lives on");
+      if (/not in `videos\/`|not in videos\//.test(specs) === false) ebad.push(name + ": .vid-m does not say the file is absent from this repository");
+      if (/H\.264|fast-start/.test(specs)) ebad.push(name + ": .vid-m asserts a container fact nobody read off the file");
+      const out = [...c.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"));
+      if (!out.some((h) => /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/view/.test(h))) {
+        ebad.push(name + ": no direct Drive link for a visitor whose frame stays blank");
+      }
+      if (!/anyone with the link/.test(c.textContent)) ebad.push(name + ": states no sharing mode, so a blank frame reads as a dead clip");
+      if (!/not archived here|never brought into this repository|not in this repository/i.test(
+        rd.querySelector("#videos .sub").textContent + c.textContent)) ebad.push(name + ": the wall never admits the footage is not archived here");
+    });
+    check("the embedded card names its host, its sharing mode and a way out", ebad.length === 0,
+      ebad[0] || embCards.length + " embed checked against " + DRIVE.slice(0, 8) + "…");
+  }
+  {
+    const pages = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).map((f) => ["", f])
+      .concat(fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html")).map((f) => ["cases/", f]));
+    const badI = [];
+    let iCount = 0;
+    pages.forEach(([dir, f]) => {
+      const html = fs.readFileSync(path.join(ROOT, dir, f), "utf8");
+      (html.match(/<iframe[^>]*>/g) || []).forEach((tag) => {
+        iCount++;
+        const src = (tag.match(/src="([^"]*)"/) || [, ""])[1];
+        const player = /^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/
+          || /^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[\w-]+(\?rel=0)?$/
+          || /^https:\/\/player\.vimeo\.com\/video\/\d+$/
+          || /^https:\/\/www\.instagram\.com\/(reel|reels|p|tv)\/[\w-]+\/embed\/?$/;
+        if (!/^https:\/\/drive\.google\.com\/file\/d\/[\w-]+\/preview$/.test(src)
+          && !/^https:\/\/www\.youtube(-nocookie)?\.com\/embed\/[\w-]+(\?rel=0)?$/.test(src)
+          && !/^https:\/\/player\.vimeo\.com\/video\/\d+$/.test(src)
+          && !/^https:\/\/www\.instagram\.com\/(reel|reels|p|tv)\/[\w-]+\/embed\/?$/.test(src)) {
+          badI.push(dir + f + " → unrecognised player url " + src.slice(0, 58));
+        }
+        if (!/loading="lazy"/.test(tag)) badI.push(dir + f + " → embed loads eagerly: " + src.slice(0, 42));
+        if (!/title="/.test(tag)) badI.push(dir + f + " → embed has no title: " + src.slice(0, 42));
+      });
+    });
+    check("every iframe on the site is a recognisable player, lazy and titled",
+      badI.length === 0 && iCount >= 6,
+      badI.length ? badI[0] : iCount + " iframes across " + pages.length + " pages");
+  }
   check("no clip name carries a stray space before its extension",
     !/[ ]\.(mp4|MP4)$/.test(fs.readdirSync(path.join(ROOT, "videos")).join("\n")));
   check("the trailing-space upload is gone", !fs.existsSync(path.join(ROOT, "videos/4hr setup .mp4")));
@@ -800,7 +878,7 @@ watchdog.unref && 0;
   const dig = (p) => crypto.createHash("sha256").update(fs.readFileSync(path.join(ROOT, p))).digest("hex");
   const first = {};
   paths.forEach((p) => { const k = dig(p); if (!(k in first)) first[k] = p; });
-  const lies = cards.map((c, i) => ({
+  const lies = fileCards.map((c, i) => ({
     file: paths[i],
     isCopy: first[dig(paths[i])] !== paths[i],
     saysSo: /same footage as/.test(c.textContent)
@@ -820,7 +898,7 @@ watchdog.unref && 0;
     // in wall order, the first of a group is the canonical one; every other member has to declare it
     const onWall = g.map((f) => ({ f, i: paths.indexOf(f) })).filter((o) => o.i >= 0).sort((a, b) => a.i - b.i);
     g.filter((f) => !onWall.some((o) => o.f === f)).forEach((f) => undeclared.push(f + " (not on the wall)"));
-    onWall.slice(1).forEach((o) => { if (!/same footage as/.test(cards[o.i].textContent)) undeclared.push(o.f); });
+    onWall.slice(1).forEach((o) => { if (!/same footage as/.test(fileCards[o.i].textContent)) undeclared.push(o.f); });
   });
   check("no clip hides in videos/ as an undeclared second copy", undeclared.length === 0,
     undeclared.map((g) => g.join(" = ")).join(" · ") || "every duplicate is declared on its card");
@@ -831,6 +909,16 @@ watchdog.unref && 0;
   // no row of videos/readme.md is a clip whose provenance nobody will remember next month
   const unled = fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4"))
     .filter((f) => dupNote.indexOf(f) < 0);
+  // and its converse: the ledger may not name a file this folder does not hold. `EURUSD CASE STUDY.mp4`
+  // is recorded here as a Drive embed, so the name must be flagged as absent or a reader goes looking
+  // for bytes that were never committed.
+  const ghost = (dupNote.match(/`([A-Za-z0-9][A-Za-z0-9 ._\-]*\.mp4)`/g) || [])
+    .map((s) => s.replace(/`/g, ""))
+    .filter((f) => f !== "IN.mp4" && !fs.existsSync(path.join(ROOT, "videos", f)))
+    .filter((f) => !/not in this folder|not committed|no `videos\/|does not exist yet|not on disk|uploaded as|renamed|trimmed|deleted|gone/i
+      .test(dupNote.slice(Math.max(0, dupNote.indexOf("`" + f + "`") - 600), dupNote.indexOf("`" + f + "`") + 600)));
+  check("the ledger names no file this folder does not hold", ghost.length === 0,
+    ghost.join(", ") || "every mp4 the readme names is on disk or marked as elsewhere");
   check("videos/readme.md has a row for every clip in the folder", unled.length === 0,
     unled.join(", ") || fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4")).length + " clips, all recorded");
   check("and it flags the upload whose extension does not match its bytes",
@@ -872,13 +960,20 @@ watchdog.unref && 0;
   // the tab's own numbers must describe the wall that is actually rendered
   const sub = rd.querySelector("#videos .sub").textContent.replace(/\s+/g, " ");
   const unclassified = cards.filter((c) => /no topic on record/i.test(c.textContent)).length;
-  const nums = sub.match(/\b(ten|nine|eight|seven|six|five|four|three|two|one)\b/gi) || [];
-  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+  // eleven, six, five, ten, eleven — the totals the prose states, in the order it states them, each
+  // recomputed from the rendered wall. Adding or deleting any card fails this without further edits.
+  const nums = sub.match(/\b(eleven|twelve|ten|nine|eight|seven|six|five|four|three|two|one)\b/gi) || [];
+  const word = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
   check("the intro counts the wall correctly",
-    nums.length === 3 && word[nums[0].toLowerCase()] === cards.length
+    nums.length === 5 && word[nums[0].toLowerCase()] === cards.length
       && word[nums[1].toLowerCase()] === cards.length - unclassified
-      && word[nums[2].toLowerCase()] === unclassified,
-    nums.join(", ") + " vs " + cards.length + " cards / " + unclassified + " undescribed");
+      && word[nums[2].toLowerCase()] === unclassified
+      && word[nums[3].toLowerCase()] === fileCards.length && /are files/.test(sub)
+      && word[nums[4].toLowerCase()] === cards.length && /the exception/.test(sub),
+    nums.join(", ") + " vs " + cards.length + " cards / " + fileCards.length + " files / "
+      + (cards.length - unclassified) + " described / " + unclassified + " undescribed");
+  check("the intro cannot promise a file while one card is an embed",
+    embCards.length === 0 || !/nothing streams from a platform|every one is a file/i.test(sub));
   check("the undescribed cards claim no lesson",
     cards.filter((c) => /no topic on record/i.test(c.textContent))
       .every((c) => /no description in the repository|nothing about what is on screen|no lesson is guessed/i.test(c.textContent)));

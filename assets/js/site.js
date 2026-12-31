@@ -532,7 +532,11 @@ const VIDEOS = {
   "mastery.html": ["videos/mastery.mp4", "videos/INTERNAL AND SWING STRUCTURE.mp4",
     "videos/top down.mp4", "videos/setup tf.mp4", "videos/4hr setup.mp4",
     "videos/trendforge.mp4", "videos/Video by flipping markets.mp4",
-    "videos/step by step.mp4", "videos/eurusd.mp4", "videos/guide.mp4"],
+    "videos/step by step.mp4", "videos/eurusd.mp4", "videos/guide.mp4",
+    // the wall's one card that is not a file here: the EUR/USD case study, on the owner's Drive.
+    // Not a videos/ path because 53.9 MB does not belong in a repository of text — videos/readme.md
+    // records the id, the sharing mode and what it would take to commit the bytes.
+    "https://drive.google.com/file/d/1OC2QT4Tcb2h65SraVBPxdw3247XD0iBb/view"],
   "structure-entries.html": [
     "https://youtu.be/Pd9ASRCHWmQ",
     "https://youtu.be/ygleB1CLhUE",
@@ -1015,7 +1019,7 @@ const STUDY_PATH = [
 ];
 
 window.SMC_SITE = { k: "VERiQm1vQ2Uzbm16S1Q=" };
-window.SMC_CHAT = window.SMC_CHAT || { v: "176" };
+window.SMC_CHAT = window.SMC_CHAT || { v: "177" };
 
 (function () {
   const root = document.documentElement.dataset.root || "";

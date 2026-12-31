@@ -1041,11 +1041,14 @@
        on this page was altered to make room for it. -->
   <section id="videos" class="tab">
     <h1>VIDEOS</h1>
-    <p class="sub">Every clip this page carries, in the wall below — ten of them. Six belong to a step and run in the
-    order of the method; four are clips with no description in the repository yet, so they wait at the end. Other pages
-    hold their own reels and reference clips; this wall is the strategy&rsquo;s. The files live in <code>videos/</code> in this repository and
-    play here — nothing streams from a platform, so a blocked network, a dead account or a taken-down post
-    cannot cost you the lesson.</p>
+    <p class="sub">Every clip this page carries, in the wall below &mdash; eleven of them. Six belong to a step and run in the
+    order of the method; five have no description in the repository yet, so they wait at the end. Other pages
+    hold their own reels and reference clips; this wall is the strategy&rsquo;s. <b>Ten of the eleven are files in
+    <code>videos/</code> in this repository</b>, so a blocked network, a dead account or a taken-down post cannot cost you
+    the lesson. <b>The eleventh is the exception, and its card says so</b>: the EUR/USD case study plays out of the
+    owner&rsquo;s Google Drive in an embedded frame, because that file is 53.9 MB and was never brought into this repository.
+    An embed is a different promise from a file &mdash; it can be closed, it can refuse another site, and it is not
+    archived here &mdash; so that card carries a direct link beside the frame.</p>
 
     <div class="vids">
 
@@ -1198,6 +1201,33 @@
         audio track &mdash; a separate recording, with no page yet to put it on.</p>
       </article>
 
+      <!-- The eleventh card, added on the owner's instruction. The bytes are not in this repository, so this card is
+           a Google Drive embed and not a data-clip: it states its hosting in .vid-m, and the intro above names it as
+           the one exception, so a blank frame can never read as a dead clip. Codec and fast-start are deliberately
+           unstated — Drive reports a mimetype, not a sample entry, and this site asserts nothing it has not read. -->
+      <article class="vid">
+        <span class="vid-t">EURUSD CASE STUDY</span>
+        <p class="vid-m">5:05 &middot; 1920&times;1080 &middot; 53.9 MB &middot; <b>not in <code>videos/</code></b> &mdash; Google Drive &middot; <code>EURUSD CASE STUDY.mp4</code></p>
+        <p class="vid-d">Five minutes of EUR/USD case-study work from the owner, held in Google Drive and played here in an
+        embedded Drive player &mdash; the only clip on this wall that is not a file in this repository. Read the frame as
+        <b>a copy of the recording</b>: there is <b>no topic on record yet</b> for what it shows, nothing about what is on
+        screen has ever been transcribed into this repository, and <b>no lesson is guessed</b> from a frame nobody here has
+        been able to open.</p>
+        <div class="clip" id="clip-v-eurusd-case">
+          <iframe src="https://drive.google.com/file/d/1OC2QT4Tcb2h65SraVBPxdw3247XD0iBb/preview"
+                  title="EURUSD CASE STUDY.mp4 &mdash; the owner's Google Drive copy, a EUR/USD case study" loading="lazy"
+                  referrerpolicy="strict-origin-when-cross-origin"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+        </div>
+        <p class="vid-x">Shared <b>anyone with the link &middot; viewer</b> and left out of search, so this frame works for
+        any visitor with no Google sign-in. If it stays blank, the link has been closed or Drive is refusing to render
+        inside another site &mdash; it is not this page failing: <a href="https://drive.google.com/file/d/1OC2QT4Tcb2h65SraVBPxdw3247XD0iBb/view"
+        rel="noopener">open <code>EURUSD CASE STUDY.mp4</code> on Drive</a> for the download button and full-screen controls.
+        The alternative is a file on this site: put the bytes in <code>videos/</code> and this becomes
+        an ordinary card &mdash; <code>videos/readme.md</code> records what Drive reported and the edits that takes. Not pinned
+        beside a rule, because nobody has described what the five minutes show.</p>
+      </article>
+
     </div>
 
     <div class="step">
@@ -1263,7 +1293,7 @@
   <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
   <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
 
-  <script src="assets/js/pictures.js?v=176"></script>
+  <script src="assets/js/pictures.js?v=177"></script>
   <script>
   /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
      hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
@@ -2044,7 +2074,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=176"></script>
-<script src="assets/js/journal.js?v=176"></script>
+<script src="assets/js/journal-pdf.js?v=177"></script>
+<script src="assets/js/journal.js?v=177"></script>
 </body>
 </html>
