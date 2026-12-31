@@ -694,6 +694,97 @@ watchdog.unref && 0;
   }).filter(([, , ok]) => !ok);
   check("the specs each card states are the file's real ones", wrong.length === 0,
     wrong.length ? wrong[0][0] + " vs " + wrong[0][1].slice(0, 40) : paths.length + " of " + paths.length + " match");
+
+  /* The duration and the frame size above come out of mvhd and stsd. Two further claims decide whether
+     a clip plays at all — "H.264 + AAC" and "fast-start" — and until now nothing had ever opened a file
+     to agree with them, on the wall or in videos/readme.md. fast-start means the moov box precedes mdat,
+     so the browser learns the geometry before it streams picture; H.264 means the video track's sample
+     entry is avc1, because Safari will not decode a VP9 track at all. Both are read from the bytes here,
+     with no ffmpeg on the machine, which is what the suite has to run on. */
+  const container = (file) => {
+    const buf = fs.readFileSync(file);
+    const top = [];
+    const fmts = [];
+    // depth 0 gives the box order that decides fast-start; the sample entries live four levels down
+    // inside moov > trak > mdia > minf > stbl > stsd, so the descent is by name, not by depth.
+    const scan = (off, end, isTop) => {
+      let i = off;
+      while (i + 8 <= end) {
+        let size = buf.readUInt32BE(i);
+        const typ = buf.toString("latin1", i + 4, i + 8);
+        let hdr = 8;
+        if (size === 1) { size = Number(buf.readBigUInt64BE(i + 8)); hdr = 16; }
+        else if (size === 0) size = end - i;
+        if (size < 8 || i + size > end || !/^[\w-]+$/.test(typ)) break;
+        if (isTop) top.push(typ);
+        if (typ === "stsd") {
+          let k = i + hdr + 8;
+          while (k + 8 <= i + size) {
+            const esz = buf.readUInt32BE(k);
+            if (esz < 8 || k + esz > i + size) break;
+            fmts.push(buf.toString("latin1", k + 4, k + 8));
+            k += esz;
+          }
+        }
+        if (["moov", "trak", "mdia", "minf", "stbl", "mvex"].includes(typ)) scan(i + hdr, i + size, false);
+        i += size;
+      }
+    };
+    scan(0, buf.length, true);
+    const V = ["avc1", "hev1", "hvc1", "mp4v", "vp09", "av01"];
+    return {
+      fast: top.includes("moov") && top.includes("mdat") ? top.indexOf("moov") < top.indexOf("mdat") : null,
+      video: fmts.find((f) => V.includes(f)) || "", audio: fmts.find((f) => ["mp4a", "ac-3", "alac", "opus", "twos", "sowt"].includes(f)) || "",
+    };
+  };
+  const claimFaults = [];
+  let claimCount = 0;
+  const checkClaims = (label, rel, said) => {
+    const abs = path.join(ROOT, rel.replace(/%20/g, " "));
+    if (!fs.existsSync(abs)) return; // "every card points at a file that is in the repository" owns that
+    const c = container(abs);
+    if (/H\.264 \+ AAC/.test(said)) {
+      claimCount++;
+      if (c.video !== "avc1" || c.audio !== "mp4a") {
+        claimFaults.push(label + " claims H.264 + AAC, the file is " + (c.video || "no video") + " / " + (c.audio || "no audio"));
+      }
+    }
+    if (/fast-start/.test(said)) {
+      claimCount++;
+      if (c.fast !== true) claimFaults.push(label + " claims fast-start, moov is " + (c.fast === false ? "after mdat" : "not beside mdat"));
+    }
+  };
+  cards.forEach((card, n) => checkClaims("wall card " + (n + 1) + " (" + paths[n] + ")", paths[n],
+    card.querySelector(".vid-m").textContent));
+  // the ledger makes the same two claims about clips that never reach the wall
+  const ledger = fs.readFileSync(path.join(ROOT, "videos/readme.md"), "utf8");
+  ledger.split("\n").forEach((line, n) => {
+    const m = line.match(/^\|\s*`([^`]+\.mp4)`\s*\|(.*)$/);
+    if (m) checkClaims("readme row " + (n + 1) + " (" + m[1] + ")", "videos/" + m[1], m[2]);
+  });
+  check("the codec and fast-start claims about every clip are the file's real ones", claimFaults.length === 0 && claimCount > 16,
+    claimCount + " claims read off " + fs.readdirSync(path.join(ROOT, "videos")).filter((f) => f.endsWith(".mp4")).length
+      + " files · " + (claimFaults.length ? claimFaults.join(" · ") : "avc1 + mp4a, moov before mdat, every time"));
+
+  // One clip is VP9. It will not play in Safari, so it is allowed on the site only while the ledger says so.
+  const embedded = new Set();
+  const pageFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html"))
+    .concat(fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html")).map((f) => "cases/" + f));
+  pageFiles.forEach((f) => {
+    const html = fs.readFileSync(path.join(ROOT, f), "utf8").replace(/<!--[\s\S]*?-->/g, "");
+    for (const m of html.matchAll(/(?:data-clip|src)="(videos\/[^"]+\.mp4)"/g)) embedded.add(m[1]);
+  });
+  const silent = [...embedded].filter((rel) => {
+    const abs = path.join(ROOT, rel.replace(/%20/g, " "));
+    return fs.existsSync(abs) && container(abs).video !== "avc1";
+  }).filter((rel) => {
+    const name = rel.replace(/%20/g, " ").replace("videos/", "");
+    const row = ledger.split("\n").find((l) => l.indexOf("`" + name + "`") >= 0) || "";
+    return !/VP9|vp09/i.test(row);
+  });
+  check("a clip that is not H.264 is named as an exception in videos/readme.md", silent.length === 0,
+    embedded.size + " clips embedded across " + pageFiles.length + " pages · " + (silent.length
+      ? silent.join(", ") + " plays in no Safari" : "every non-avc1 clip is called out"));
   const siteJs = fs.readFileSync(path.join(ROOT, "assets/js/site.js"), "utf8");
   const listed = (siteJs.match(/"mastery\.html": \[([\s\S]*?)\]/) || ["", ""])[1];
   const listedPaths = (listed.match(/videos\/[^"]+\.mp4/g) || []);
