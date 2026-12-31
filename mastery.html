@@ -99,6 +99,15 @@
   .step .add b{color:var(--text)}
   .step .add a{color:var(--accent2)}
   .step .add.mini{padding:11px 15px}
+  /* STEPS: Flipping Markets' slides, filed as one row of cards. The slides are 714x881 portrait,
+     so the grid keeps them tall and legible instead of cropping a carousel into squares. */
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin:16px 0 2px}
+  .steps figure{margin:0;background:#0a0e14;border:1px solid var(--line);border-radius:12px;padding:11px}
+  .steps img{width:100%;display:block;border-radius:8px;background:#141922}
+  .steps figcaption{font-size:12.5px;line-height:1.55;color:#9fb0c6;margin-top:9px}
+  .steps figcaption b{color:var(--text)}
+  .steps figcaption i{display:block;color:var(--accent2);font-style:normal;margin-top:4px}
+  @media (max-width:640px){.steps{grid-template-columns:1fr 1fr;gap:11px}.steps figcaption{font-size:11.5px}}
 
   /* Site plumbing, added: the pinned ladder's rung chips and its table, sized for a sticky note. */
   .note .rungs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
@@ -469,7 +478,8 @@
       <!-- Site addition, at the owner's instruction: the targets are the weak points from Step 2 -->
       <div class="add mini">
         <span class="add-t">The targets are the weak points</span>
-        <p>The previous highs before the retracement — the lows, for sells — are the <b>weak points</b> marked in Step 2: the ones that have not broken anything. Nearest weak point first for the partials, then the next, with the Step 1 draw as the ceiling.</p> The deck on the sweep playbook puts its take-profit at exactly that row — “TP at the high”, “Target the old low, the next liquidity sits there” — and books the whole leg as one exit; this site takes the nearer weak point first (<a href="cases/flipping-sweep-deck.html#same">read against slide 7 and slide 12</a>).
+        <p>The previous highs before the retracement — the lows, for sells — are the <b>weak points</b> marked in Step 2: the ones that have not broken anything. Nearest weak point first for the partials, then the next, with the Step 1 draw as the ceiling.</p>
+        <p>The deck on the sweep playbook puts its take-profit at exactly that row — “TP at the high”, “Target the old low, the next liquidity sits there” — and books the whole leg as one exit; this site takes the nearer weak point first (<a href="cases/flipping-sweep-deck.html#same">read against slide 7 and slide 12</a>).
       </div>
     </div>
 
@@ -482,6 +492,118 @@
       <label><input type="checkbox"> Lower TF shift confirmed away from the block (Step 3)</label>
       <label><input type="checkbox"> Stop beyond the protected level, target set at previous highs (Steps 4–5)</label>
     </div>
+
+    <section class="step" id="steps">
+      <div class="num">+</div>
+      <span class="tf">STEPS · FLIPPING MARKETS · “LIQUIDITY SWEEP SETUP”</span>
+      <h2>The same four beats, drawn by somebody else</h2>
+      <p>Six slides from a <b>Flipping Markets</b> carousel that teaches this page’s sequence in four steps:
+      <b>find the liquidity, wait for the shift, mark the block the shift leaves, place the order at the .71</b>.
+      That is Step 2’s sweep, Step 3’s shift and Step 4’s zone in another teacher’s words — with one addition this
+      site keeps from the deck: the retracement as a <i>coordinate</i> inside the block.</p>
+      <p>They are filed here, not in a case study, because nothing on them can be journaled: <b>no symbol, no
+      timeframe, no price axis and no date appears on any of the six</b>. The dot row under every slide counts
+      seven, so these are slides 1–6 of a seven-slide post and <b>the last slide was not supplied</b> — nothing
+      below guesses what was on it. Every quoted phrase is transcribed as printed, spelling included.</p>
+
+      <div class="steps">
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/01-liquidity-sweep-setup.png" alt="A portrait slide on a near-black ground titled LIQUIDITY SWEEP SETUP in heavy red capitals. A legend at the left reads BSL – BuySideLQ, $ – Liquidity, MSS – MarketStructureShift, OB – OrderBlock, FVG – FairValueGap, each abbreviation in red and its meaning in white italic. The board carries no symbol, no price axis and no date. Red and white candles rise from the bottom left to a mid-board peak, fall in two drops, then climb again at the right. A thin line runs across the top labelled BSL – Target above it with a 0 tag at its right end; another runs across the bottom labelled protected low – SL with a 1 tag. A blue box tagged FVG sits left of centre with a short line tagged mss at its upper left, and below it a wide dark box tagged OB reaches to a third fibo tag at its right edge. On the right third of the board a translucent grey column falls from the top line to that middle tag and a dark red column falls from the middle tag past the bottom line. At the lower left a bracket tagged LQ Sweep spans two lows, and a teal hand-drawn word LIQUIDITY has an arrow pointing down and left into the swept low. Under the board: a globe and flippingmarketsfx.com, the account chip Flipping Markets with a blue verified badge and the handle at flipping_markets, a row of seven carousel dots with the first lit, and a Swipe hand icon.">
+          <figcaption><b>Slide 1 · “LIQUIDITY SWEEP SETUP”</b> — the whole model on one board, with its five
+          abbreviations defined at the left. Two lines frame the leg: <i>BSL – Target</i> above at the fibo’s 0,
+          <i>protected low – SL</i> below at its 1. <i>FVG</i>, <i>mss</i> and <i>OB</i> sit between them.
+          <i>The teal handwriting is the author pointing at the fuel.</i></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/02-step-1-identify-liquidity.png" alt="The same deck's second slide, titled STEP 1: IDENTIFY LIQUIDITY in heavy red capitals. Bold white text reads Liquidity areas are usually found: above three bullets: At previous swing highs or lows; Above equal high / below equal lows; Around strong support / resistance levels. Below, a candle board with no symbol, axis or date: red and white candles climb from the lower left to a peak and fall away. A bracket tagged LQ Sweep spans the two lows under the up-leg, and a white arrow comes from the right to point at the low the fall takes out, labelled in bold Previous swing low swept. The footer repeats flippingmarketsfx.com, the Flipping Markets account chip, seven carousel dots with the second lit, and the Swipe icon.">
+          <figcaption><b>Slide 2 · “STEP 1: IDENTIFY LIQUIDITY”</b> — where the pools live: previous swing highs and
+          lows, above equal highs and below equal lows, around strong support and resistance. The board shows the
+          third of those taken: <i>Previous swing low swept</i>, the bracket reading <i>LQ Sweep</i>.
+          <i>Nothing is entered on this slide; the first job is only to find the row.</i></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/03-step-2-wait-for-mss.png" alt="The third slide, titled STEP 2: WAIT FOR MSS in heavy red capitals. Bold white text reads Market Structure Shift is when: above two bullets: Price aggressively reverses after the sweep; Breaks the previous high that made the sweep. On the board the same leg is drawn taller, rising in red and white candles to a peak at the upper right. A label reading Market Structure Shift, its three initials in red, has a white arrow pointing down to a short horizontal line tagged mss drawn across the high the up-leg breaks; the LQ Sweep bracket sits under the lows at the foot of the move. The footer shows seven carousel dots with the third lit.">
+          <figcaption><b>Slide 3 · “STEP 2: WAIT FOR MSS”</b> — the two conditions are printed: an aggressive reverse
+          <i>after</i> the sweep, and a break of the previous high that made it. The <i>mss</i> line is drawn across
+          that high, which is the difference between this mark and a bos.
+          <i>Order matters: sweep, then shift. A shift with no sweep before it is this slide applied to the wrong leg.</i></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/04-step-3-ob-fvg-fibo.png" alt="The fourth slide, titled STEP 3: IDENTIFY OB & FVG & FIBO in heavy red capitals. Bold white text reads You need an Order Block & Fair Valu Gap & Fibonacci Retracement .71 level: above three bullets: Pull a Fibo retracement from the low to high; Identify the OB around the .71 retracement; Mark the FVG started from the OB. On the board the retracement ladder is now drawn end to end: a line across the top tagged 0 and one across the bottom tagged 1. A blue box tagged FVG sits above a wide dark box tagged OB, whose right edge carries the middle tag; a short line tagged mss crosses at the FVG's upper left. Three white labels point at the marks: Fair Value Gap with an arrow left into the blue box, Order Block with an arrow up into the wide box, Fibonacci Retracement with an arrow up and left at the middle tag. The LQ Sweep bracket sits at the lower left. Seven carousel dots, the fourth lit.">
+          <figcaption><b>Slide 4 · “STEP 3: IDENTIFY OB &amp; FVG &amp; FIBO”</b> — the pull is from the low to the high,
+          so 1 lands on the swept origin and 0 on the extreme; the OB is then found <i>around the .71</i> and the FVG
+          is marked as the gap that starts from it. Three tools, one instruction.
+          <i>The slide prints “Fair Valu Gap”; quoted as drawn.</i></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/05-step-4-limit-on-071.png" alt="The fifth slide, titled STEP 4: SET THE LIMIT ORDER ON THE .71 in heavy red capitals, with no bullets. The board is the finished plan: FVG box, mss line, OB box and LQ Sweep bracket as before, and on the right a translucent grey column from the top line down to the middle fibo tag with a dark red column from that tag past the bottom line. Three white labels with arrows name the ticket: TP at the High pointing up inside the grey column, Limit Set pointing up at the OB's level inside the red column, and SL at the low pointing up from under the protected-low line. Seven carousel dots, the fifth lit.">
+          <figcaption><b>Slide 5 · “STEP 4: SET THE LIMIT ORDER ON THE .71”</b> — the whole trade named in three
+          arrows: a limit at the block, the stop under the protected low, the target at the high. The grey and red
+          columns are the reward and the risk, drawn as areas rather than as numbers.
+          <i>The board already shows the rise running to the top line, so this is a worked example — and with no axis, it is a worked example of nothing you can measure.</i></figcaption>
+        </figure>
+        <figure>
+          <img src="assets/img/flipping-liquidity-sweep-steps/06-simple-and-easy-model.png" alt="The sixth slide, titled SIMPLE AND EASY TO USE MODEL in heavy red capitals. The complete board with no legend, no bullets and no handwriting: BSL – Target along the top line tagged 0, the blue FVG box with its mss line, the wide OB box meeting the middle tag, protected low – SL along the bottom line tagged 1, the LQ Sweep bracket under the lows, the grey and dark-red columns stacked on the right, and a dotted diagonal rising from the swept low towards the high. Seven carousel dots, the sixth lit.">
+          <figcaption><b>Slide 6 · “SIMPLE AND EASY TO USE MODEL”</b> — the setup stripped back to its marks, which is
+          the useful version to memorise: <b>pool, sweep, shift, block, coordinate, stop</b>, in that order.
+          <i>The seventh dot is lit-out: one slide of this post was not supplied.</i></figcaption>
+        </figure>
+      </div>
+
+      <ul>
+        <li><b>BSL – Target (the 0 line).</b> Buy-side liquidity sitting above the highs — and the retracement’s zero.
+        One level does both jobs here: it is where the fibo starts and where the trade is closed, which is exactly why
+        the site draws the target before the entry (<a href="key-points.html#origin">origin decides the target</a>).</li>
+        <li><b>LQ Sweep (the bracket).</b> Drawn under the two lows, then <i>Previous swing low swept</i> on slide 2:
+        the toll. In this method the bracket is the first mark of the sequence, never an afterthought on a zone.</li>
+        <li><b>mss.</b> Slide 3 defines it in two conditions — reverse aggressively <i>after</i> the sweep, then break
+        the high that <i>made</i> the sweep — and the line is drawn across that high. That is the
+        <a href="sweep-model.html#s4">shift</a> in this site’s Step 3, same gate, different name for it.</li>
+        <li><b>FVG.</b> The blue box: a gap between candles left by the move out of the OB. The site teaches it as the
+        <i>imbalance</i> in <a href="#mastery">Step 1</a>’s draw list and names it in
+        <a href="cases/xauusd-sweep-mss-fvg-ob.html">the XAU/USD sweep case</a>.</li>
+        <li><b>OB.</b> The wide box, found <i>around the .71</i> rather than drawn first — the post is explicit that
+        the retracement comes before the block. This site’s version is the block the shift leaves
+        (<a href="sweep-model.html#s5">mark the zone the sweep created</a>); the difference is only which tool you
+        reach for first.</li>
+        <li><b>protected low – SL (the 1).</b> The retracement is anchored 1 on the swept low and 0 on the high — the
+        same pair <a href="cases/flipping-sweep-deck.html#fib">the deck page</a> records, and the reason a number off
+        a fibo is only a fact about the two points you chose.</li>
+        <li><b>Limit Set / TP at the High / SL at the low.</b> Three arrows and no ticket: the order is placed
+        <i>into</i> the block before price returns, which is
+        <a href="entry-models.html#aggressive">the aggressive entry</a> — not this page’s Step 4, which waits for the
+        lower-timeframe shift. Both are in the library; they are not the same instruction.</li>
+      </ul>
+
+      <div class="add mini">
+        <span class="add-t">What the .71 buys, measured on the slide’s own labels</span>
+        <p>Read off the ladder the post draws — entry at <b>.71</b>, stop at <b>1</b> on the protected low, target at
+        <b>0</b> on the high — the risk is <b>0.29</b> of the leg and the reward is <b>0.71</b> of it:
+        <b>0.71 ÷ 0.29 ≈ 1:2.45</b>. That clears this site’s <b>1:2</b> floor, before spread and before the buffer this
+        page adds to the stop in Step 4. The arithmetic is the same one
+        <a href="cases/flipping-sweep-deck.html#arithmetic">the deck’s 2.5R</a> turns on, and it fails the same way:
+        widen the stop past the protected low and the ratio collapses on a slide that still looks perfect.</p>
+      </div>
+
+      <div class="add mini">
+        <span class="add-t">This is not the deck — same author, different post</span>
+        <p><a href="cases/flipping-sweep-deck.html">The Sweep, Both Ways</a> is a twelve-slide deck that works the sweep
+        in both directions and never places a fibo on a ticket. These six slides are a seven-slide carousel that ends
+        with a limit order at the .71. Both are Flipping Markets, both are on this site now, and the mark names overlap;
+        the plan differs. Where they agree is the part worth keeping: <b>the 0.71 is only traded where it lands inside a
+        block</b>, and the anchors are the protected point and the extreme that the shift made.</p>
+      </div>
+
+      <div class="add mini">
+        <span class="add-t">What the slides will not carry, and what would cancel this one</span>
+        <p>No pair, no timeframe, no price and no date are printed on any of the seven-slide set, so nothing here can be
+        put on the <a href="results.html">results wall</a>, and no pip value appears in this subsection — the only
+        numbers quoted above are the ladder’s own labels. What would cancel the setup is the same test the site applies
+        to its own entries: a <b>mss</b> that does not break the high which made the sweep, an <b>OB</b> whose edge the
+        .71 does not fall inside, or a <b>swept low</b> that turns out to be the low the leg starts from rather than one
+        liquidity rested under. Any of the three and there is no trade to place, however tidy the boxes look.</p>
+      </div>
+    </section>
 
     <!-- Site plumbing, added at the owner's instruction: the reference-setups card. These two
          boards are the page's reference setups; the card is the index that holds them. -->
@@ -1105,7 +1227,7 @@
   <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
   <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
 
-  <script src="assets/js/pictures.js?v=174"></script>
+  <script src="assets/js/pictures.js?v=175"></script>
   <script>
   /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
      hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
@@ -1375,7 +1497,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=174"></script>
-<script src="assets/js/journal.js?v=174"></script>
+<script src="assets/js/journal-pdf.js?v=175"></script>
+<script src="assets/js/journal.js?v=175"></script>
 </body>
 </html>

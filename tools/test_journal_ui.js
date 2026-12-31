@@ -851,6 +851,32 @@ watchdog.unref && 0;
   const caps = [...deckHtml.matchAll(/<figcaption>Slide (\d+) ·/g)].map((m) => +m[1]);
   check("the captions number the slides in the order the files are named",
     caps.length === 12 && caps.every((n, i) => n === i + 1), caps.join(",").slice(0, 40));
+
+  // mastery's STEPS subsection is a copy of a folder: six cards, six files, six caption numbers and
+  // one spelled count in the prose. Any of the four drifting alone is invisible to a reader, so they
+  // are checked against each other. (The slides themselves print a seven-dot carousel row, measured
+  // off the pixels: slide 7 of the post was never supplied, and the page says so rather than guessing.)
+  {
+    const mh = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+    const sec = (mh.match(/<section class="step" id="steps">[\s\S]*?\n    <\/section>/) || [""])[0];
+    const dir = path.join(ROOT, "assets", "img", "flipping-liquidity-sweep-steps");
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => f.endsWith(".png")).sort() : [];
+    const used = [...sec.matchAll(/flipping-liquidity-sweep-steps\/([^"]+\.png)/g)].map((m) => m[1]);
+    const labels = [...sec.matchAll(/<b>Slide (\d+) \u00b7/g)].map((m) => +m[1]);
+    const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+    const said = words[(((sec.match(/(\w+) slides from a <b>Flipping Markets<\/b> carousel/) || [])[1]) || "").toLowerCase()];
+    const stepsFaults = [];
+    if (!sec) stepsFaults.push("no #steps section on mastery.html");
+    if (!files.length) stepsFaults.push("the steps folder holds no .png");
+    if (used.join(",") !== files.join(","))
+      stepsFaults.push("cards are not the folder in order: " + (used.join(",") || "none") + " vs " + files.join(","));
+    if (labels.join(",") !== files.map((_, i) => i + 1).join(","))
+      stepsFaults.push("captions out of order: " + labels.join(","));
+    if (said !== files.length) stepsFaults.push("the prose counts " + said + ", the folder holds " + files.length);
+    check("the steps subsection is the slides folder, counted and in order", stepsFaults.length === 0,
+      files.length + " slides \u00b7 " + (stepsFaults.length ? stepsFaults.join(" \u00b7 ")
+        : "cards, caption numbers and the claimed count agree"));
+  }
   // the site's own claim about how big the library is
   const idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const caseFiles = fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html"));
