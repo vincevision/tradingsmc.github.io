@@ -972,6 +972,16 @@ watchdog.unref && 0;
       && word[nums[4].toLowerCase()] === cards.length && /the exception/.test(sub),
     nums.join(", ") + " vs " + cards.length + " cards / " + fileCards.length + " files / "
       + (cards.length - unclassified) + " described / " + unclassified + " undescribed");
+  // the "how a clip gets here" rules below the wall say every clip is a file in videos/. They are the
+  // house rule, and the eleventh card breaks it — so the block has to admit the exception in words, or a
+  // contributor reads the rules, sees the wall disagree, and trusts neither.
+  {
+    const howto = (rd.getElementById("videos").textContent.match(/Six things, then it plays[\s\S]{0,2600}/) || [""])[0];
+    check("the upload rules admit the route the wall itself uses",
+      embCards.length === 0 || (/exception|breaks the fourth/i.test(howto) && /Google Drive/.test(howto)
+        && /not archived here|cannot be closed|can be closed/i.test(howto)),
+      embCards.length + " embed card(s) and " + (/breaks the fourth/i.test(howto) ? "the rules name the exception" : "the rules still promise a file"));
+  }
   check("the intro cannot promise a file while one card is an embed",
     embCards.length === 0 || !/nothing streams from a platform|every one is a file/i.test(sub));
   check("the undescribed cards claim no lesson",
