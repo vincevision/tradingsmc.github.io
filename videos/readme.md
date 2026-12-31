@@ -28,36 +28,46 @@ tens of MB — it is served from this repository, so it costs the same bytes as 
 | `audio.mp3` | **nothing yet — and the name is wrong.** 68.7 s, 490,542 bytes, sha `06b1212e3d`: the bytes begin with an `ftyp isom` box and carry a single `mp4a` track (2ch, 44.1 kHz), so this is an **M4A wearing a `.mp3` extension**. A server answers `audio/mpeg` for that name and a browser will not decode those bytes as MP3 — the same trap the `top down` clip nearly fell into, in reverse. Rename it to `audio.m4a` before any page references it. It is not any clip's soundtrack either: its 1,479 AAC frames match no audio track in this folder, so it is a separate recording waiting for a home *(uploaded alongside `guide.mp4`)* |
 | `reels/` | the reels wall, listed in `reels/reels.json` |
 
-> **Waiting to be committed: `EURUSD CASE STUDY.mp4`, from Google Drive.** The owner's Drive folder
-> **CASE STUDY TRADES** holds exactly one file, `EURUSD CASE STUDY.mp4`, and it is meant for the VIDEOS
-> tab of `mastery.html`. It is not in this folder yet, so it has no card on the wall — and it must not get
-> one before the bytes arrive: the suite refuses a card whose file is absent
-> (`every card points at a file that is in the repository`) and refuses a card whose specs were not read
-> off that file (`the specs each card states are the file's real ones`, which parses the `mvhd` and `stsd`
-> boxes). This note records what Drive's metadata API reported on 31 December 2026 — **not** a reading of the
-> container: **56,551,335 bytes · 1920×1080 · 305,445 ms (5 min 05 s) · md5
-> `b4a1397893c055512d3d861f725a998b` · modified 2026-12-31T18:48:17Z.** Drive gives no codec and no
-> `moov`-placement information, so **H.264 + AAC** and **fast-start** are deliberately unstated here: whoever
-> lands the file reads them from the file, with `ffmpeg -i` or by parsing the boxes.
+> **`EURUSD CASE STUDY.mp4` lives on Google Drive, not in this folder — and the wall embeds it.**
+> The VIDEOS tab of `mastery.html` carries it as its eleventh card and its only non-file card: a Drive `/preview`
+> iframe, not a `data-clip`. The bytes are deliberately absent here, because at 53.9 MB it is thirteen times the
+> largest clip committed in this folder and a git repository cannot undo that history again. What Drive's metadata
+> API reported on 2026-12-31, verbatim:
 >
-> - **It is not `eurusd.mp4` under a second name.** That clip is md5 `9327b2644f70874df01a45df0b013b8f`, 64 s,
->   720×1280; this one is 5 min 05 s, 1920×1080, and no md5 in this folder matches it. Different footage, so it
->   is not the duplicate case above. It does collide on *name*: this file is already documented as "named after
->   a market, not a lesson", and a second EUR/USD file whose name says only what pair it is on will make that
->   worse. If the owner ever says what the five minutes demonstrate, the card should carry that and be pinned
->   beside the rule it teaches; until then it is a fifth `no topic on record` card and, by the wall's own
->   ordering rule, it goes **after** every described one — last.
-> - **Its size is outside the rule at the top of this file** ("keep a clip to a few minutes and a few tens of
->   MB"): 53.9 MiB is thirteen times the largest clip here (`step by step.mp4`, 4.1 MB) and would more than
->   double this repository's git history permanently, for a page whose other ten cards cost 1–4 MB each. Ship
->   it as exported, or re-encode first — x264 CRF ~28 + AAC with `-movflags +faststart` at 1080p lands near
->   10–18 MB for five minutes, 1280×720 nearer 6–10 MB, and the wall's box is already `aspect-ratio: 16/9`
->   with `object-fit: contain`, so a landscape clip fits that frame better than the six vertical ones do.
->   Whichever ships, the card states the shipped file's own numbers.
-> - **Landing it is one commit, eight changes:** the bytes at `videos/EURUSD CASE STUDY.mp4` (this folder keeps
->   upload names, spaces and all); the new `<article class="vid">` card with specs read from the file; the VIDEOS
->   intro sentence `ten of them` and the `Six belong to a step / four are clips with no description` split; the
->   `mastery.html` list in `VIDEOS` in `assets/js/site.js`, because the wall and that registry are checked against
->   each other in both directions; the `the wall lists ten clips` count in `tools/test_journal_ui.js`; a row in
->   the table above; the cache-buster in every page plus `site.js` and `reels.js`; and `python3
->   tools/build_knowledge.py`, which indexes the page's prose.
+> - File id `1OC2QT4Tcb2h65SraVBPxdw3247XD0iBb`, in the folder `CASE STUDY TRADES` (`1tDfOpHP4FnpQxnHYNisKwxz9g3IRrM8A`).
+> - 56,551,335 bytes (53.9 MiB), md5 `b4a1397893c055512d3d861f725a998b`, `video/mp4`, created 2026-12-31T18:51:32Z,
+>   modified 2026-12-31T19:18:36Z, owner Kleiber / vincentomondi449@gmail.com.
+> - `durationMillis` 305445 → **5:05**; reported `resolution` **1920×1080**.
+> - **`H.264`, `AAC` and `fast-start` appear nowhere about this file — not in the table above and not on the card.**
+>   Drive reports a MIME type, never a sample entry or a `moov` position, and no row here may imply a byte this
+>   folder has never held. Reading those three off the file is step 1 of the list below.
+> - **Sharing was changed on 2026-12-25** from private (`shared: false`) to **`anyone with the link`, role `reader`,
+>   file-discovery off** — the minimum that lets a visitor's iframe render with no Google sign-in. That is a real
+>   change in who can read the file: close the link in Drive and the card's frame goes blank for everyone but the
+>   owner, which is exactly why the card states its sharing mode and links out to Drive beside the frame.
+> - Not a copy of anything committed here: `eurusd.mp4` shares only the currency pair — 64 s against 305 s, 2.8 MB
+>   against 53.9 MB, and a different md5.
+>
+> **To make it an ordinary card instead of an embed** — the file's own rule is "a few minutes and a few tens of MB":
+>
+> 1. Download it and read the container: `ffprobe -v error -show_entries format=duration -show_entries
+>    stream=codec_name,width,height -of default=nw=1 IN.mp4`, and confirm `moov` precedes `mdat`.
+> 2. Re-encode to fit the folder rather than to be maximally faithful — a screen recording of candles survives
+>    `ffmpeg -i IN.mp4 -c:v libx264 -crf 28 -vf scale=1280:720 -c:a aac -movflags +faststart OUT.mp4`, roughly
+>    10–18 MB; the raw 1080p file at ~54 MB does not belong in a repository of text.
+> 3. Give the file a clean name — this folder keeps upload names with spaces, but no brackets, no `@`, no ` (2)`,
+>    and no space before the extension (that is what `4hr setup .mp4` and `Video by flipping markets [@download_it_bot
+>    720p] (2).mp4` were, and the suite now refuses both), then keep ten places in step: the bytes in this folder; a row
+>    in the table above; the card (drop the `<iframe>`, add `data-clip`, `data-clip-preload="none"`,
+>    `data-clip-title`, the `.clip-len` paragraph, and only once they are true the `H.264 + AAC · fast-start`
+>    claims); the counts in the VIDEOS intro (`eleven of them`, `Ten of the eleven are files`, `The eleventh is the
+>    exception`); `"mastery.html"` in `VIDEOS` in `assets/js/site.js`, because the wall and that registry are checked
+>    against each other in both directions; `tools/test_journal_ui.js` (`eleven clips, ten files and one embed`, the
+>    intro's number list, the `Drive` id constant, and this folder's count of uncommitted names); the cache-buster in
+>    every page plus `site.js` and `reels.js`; `python3 tools/build_knowledge.py`; and the suite itself,
+>    `node tools/test_journal_ui.js`.
+>
+> Until every one of those is done the card stays an embed, and `tools/test_journal_ui.js` is what keeps it honest
+> about being one: it refuses an embed whose URL is not a Drive `/preview`, whose `.vid-m` does not name the host,
+> whose `.vid-m` asserts a codec nobody read, or which carries no direct link out for a visitor whose frame is blank.
+> There is no `videos/EURUSD CASE STUDY.mp4`, so that row in the table above still does not exist either.
