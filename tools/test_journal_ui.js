@@ -936,6 +936,7 @@ watchdog.unref && 0;
       pcFaults.push("the tab never names the folder it is drawn from");
     // the levels table is the one place the tab reduces the session to a list, and a list with a
     // number in its heading is the oldest way a page goes stale.
+    const pip = (a, b) => Math.round((parseFloat(a) - parseFloat(b)) * 1e4 * 10) / 10;
     const lv = (sec.match(/<section class="step" id="pc-levels">[\s\S]*?\n    <\/section>/) || [""])[0];
     const lvRows = (lv.match(/<tr><td>/g) || []).length;
     const lvWords = { two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12 };
@@ -944,6 +945,60 @@ watchdog.unref && 0;
     if (!lv) lvFaults.push("no #pc-levels table section");
     else if (lvSaid !== lvRows) lvFaults.push("its heading counts " + lvSaid + ", the table holds " + lvRows);
     else if ((lv.match(/<i>measured<\/i>/g) || []).length < 2) lvFaults.push("a measured level is not marked as measured");
+    // A pip figure is the easiest number on the page to get wrong, because it is calculated
+    // rather than read off the chart. Every distance the tab states has to be the difference of
+    // two levels the tab itself quotes, measured in the text around it; if a figure stops
+    // corresponding to any pair on the board, the prose has drifted from the pixels.
+    const ZONE_EDGE = "1.63537";
+    const LEVEL = /1\.6\d{4}|1\.6\d{3}(?![\d])/g;
+    const txt = sec.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ");
+    // The table column declares its own anchor in its header, so a row may be measured against
+    // it from further away than a sentence can reach; prose has to name both numbers beside it.
+    const tblHtml = (sec.match(/<table>[\s\S]*?<\/table>/) || [""])[0];
+    const tblTxt = tblHtml.replace(/<[^>]+>/g, " ").replace(/&[a-z]+;/g, " ").replace(/\s+/g, " ").trim();
+    const tFrom = txt.indexOf(tblTxt.slice(0, 160));
+    const tTo = tFrom < 0 ? -1 : txt.indexOf(tblTxt.slice(-160), tFrom) + 160;
+    const dists = [];
+    for (const m of txt.matchAll(/(\d{1,3}(?:\.\d)?)\s+(?:pips?\b|points\b|above\b|below\b)/g)) {
+      const said = parseFloat(m[1]);
+      if (said > 200) continue; // 31 December, 1920x1080 and 7x are not distances
+      const inTable0 = tFrom > -1 && tTo > tFrom && m.index > tFrom && m.index < tTo;
+      const inTable = inTable0;
+      if (inTable) continue; // rows get the exact row-wise test below
+      const near = [...new Set(txt.slice(Math.max(0, m.index - (inTable ? 300 : 1500)), m.index + 300).match(LEVEL) || [])];
+      // A table row is measured against the column header's declared anchor and nothing else,
+      // so 64.4 is only true of a printed level that is 64.4 pips from 1.63537.
+      const ok = inTable
+        ? near.some((b) => Math.abs(Math.abs(pip(ZONE_EDGE, b)) - said) < 0.06)
+        : near.some((a) => near.some((b) => Math.abs(Math.abs(pip(a, b)) - said) < 0.06));
+      dists.push([m[0], said, ok]);
+    }
+    const pipBad = dists.filter((d) => !d[2]);
+    // Every row of the levels table states its own level and its own distance, so the row can be
+    // closed on the spot: the distance must be that level minus the zone edge the column names,
+    // and the word must be the side that subtraction lands on.
+    const rowBad = [];
+    const rowN = [];
+    for (const row of sec.matchAll(/<tr><td>([\s\S]*?)<\/td><td>[\s\S]*?<\/td><td>[\s\S]*?<\/td><td>([\s\S]*?)<\/td><\/tr>/g)) {
+      const lvl = (row[1].match(/1\.6\d{3,4}/) || [])[0];
+      const dist = row[2].match(/([\d.]+)(?:<\/b>)?\s*(?:pips?\s*)?(above|below)/);
+      if (!lvl || !dist) continue;
+      const said = parseFloat(dist[1]), dir = dist[2];
+      const above = parseFloat(lvl) > parseFloat(ZONE_EDGE);
+      const d = Math.round(Math.abs(pip(ZONE_EDGE, lvl)) * 10) / 10;
+      rowN.push(lvl + "=" + said + dir);
+      if (Math.abs(d - said) > 0.06 || above !== (dir === "above")) {
+        rowBad.push(lvl + " is " + d + " pips " + (above ? "above" : "below") + ", the row says " + said + " " + dir);
+      }
+    }
+
+    check("every pip distance the tab states is the difference of two levels it quotes", dists.length >= 8 && pipBad.length === 0,
+      dists.length + " prose distances \u00b7 " + (pipBad.length
+        ? "unmatched: " + pipBad.map((d) => d[0]).join(" ; ")
+        : "each one ties to a pair of levels named around it"));
+    check("each row of the levels table is its own subtraction from the column anchor", rowN.length === 10 && rowBad.length === 0,
+      rowN.length + " distance rows \u00b7 " + (rowBad.length ? rowBad.join(" ; ") : "all measured from 1.63537 and on the side they claim"));
+
     check("the levels table counts its own rows and marks what it measured", lvFaults.length === 0,
       lvRows + " levels \u00b7 " + (lvFaults.length ? lvFaults.join(" \u00b7 ") : "heading, rows and the measured flags agree"));
 
