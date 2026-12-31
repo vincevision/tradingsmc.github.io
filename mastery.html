@@ -1048,7 +1048,7 @@
     the lesson. <b>The eleventh is the exception, and its card says so</b>: the EUR/USD case study plays out of the
     owner&rsquo;s Google Drive in an embedded frame, because that file is 53.9 MB and was never brought into this repository.
     An embed is a different promise from a file &mdash; it can be closed, it can refuse another site, and it is not
-    archived here &mdash; so that card carries a direct link beside the frame.</p>
+    archived here &mdash; so that card states its sharing mode and carries a direct link beside the frame.</p>
 
     <div class="vids">
 
@@ -1257,6 +1257,14 @@
       </ul>
       <p class="small" style="margin-top:12px">New clips land in this tab first. The ones already pinned inside a rule —
       Step 2, the ladder note — stay pinned there, because a clip that explains a step belongs beside it.</p>
+      <p class="small">The six above are the house rule, and <b>one card on the wall breaks the fourth of them</b>:
+      <code>EURUSD CASE STUDY.mp4</code> plays out of the owner&rsquo;s Google Drive instead of sitting in
+      <code>videos/</code>, because 53.9 MB is not something this repository should have to carry forever. That is what an
+      embed is for, and it is also what an embed costs &mdash; the footage is not archived here, the link can be closed, and
+      Drive can refuse to render inside another site. So an embedded card states its host, its sharing mode and a direct
+      link out in the card itself, and claims no codec nobody read off the file. <code>tools/test_journal_ui.js</code>
+      fails the build if any of that goes missing, and <code>videos/readme.md</code> holds the steps that would turn such a
+      card into an ordinary one.</p>
     </div>
   </section>
   <!-- =============== END VIDEOS TAB =============== -->
