@@ -138,6 +138,40 @@
   .refs .f{font-size:13px;color:var(--muted)}
   @media(max-width:560px){.refs{padding:20px 16px}}
 
+  /* Site plumbing, added: the sixth tab — PROFITABILITY CASE STUDIES. The nav row already scrolls
+     (nav{overflow-x:auto}), so its long label needs no special treatment; these classes draw the
+     walk-through itself: a wide screenshot inside a numbered step, its caption, the row of price
+     chips, and the table the levels are read out of. Nothing above is altered. */
+  .pc-fig{margin:16px 0 0}
+  .pc-fig img{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:#000}
+  .pc-fig figcaption{font-size:12.8px;line-height:1.6;color:#9fb0c6;margin-top:9px}
+  .pc-fig figcaption b{color:var(--text)}
+  .pc-fig figcaption i{display:block;color:var(--accent2);font-style:normal;margin-top:5px}
+  .pc-lv{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+  .pc-lv span{background:#0a0e14;border:1px solid var(--line);border-radius:999px;padding:4px 11px;
+    font-size:12.5px;font-weight:700;color:#c4cddb}
+  .pc-lv span b{color:var(--accent)}
+  .pc-h{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px 24px;margin:0 0 18px}
+  .pc-h h2{margin:0 0 8px;font-size:20px}
+  .pc-h p{margin:8px 0;color:#c4cddb}
+  #profitability .pc-h ul,#profitability .step ul{margin:10px 0 0;padding-left:18px;color:#c4cddb}
+  #profitability .step li{margin:5px 0}
+  #profitability .pc-h a,#profitability .step a{color:var(--accent2)}
+  #profitability .step .num{background:linear-gradient(135deg,var(--accent2),var(--accent))}
+  /* Scoped to this tab on purpose: the note card already styles a .tw table for yellow paper, and
+     two rules of equal specificity would leave the later one winning inside those notes. */
+  #profitability .pc-tw{overflow-x:auto;margin:14px 0 2px}
+  #profitability .pc-tw table{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+  #profitability .pc-tw th,#profitability .pc-tw td{text-align:left;padding:7px 9px;
+    border-bottom:1px solid var(--line);vertical-align:top;color:#c4cddb}
+  #profitability .pc-tw th{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+    color:var(--muted);white-space:nowrap}
+  #profitability .pc-tw tbody tr:last-child td{border-bottom:0}
+  #profitability .pc-tw td b{color:var(--text)}
+  #profitability .pc-tw td code,.pc-h code,.step code{color:var(--accent);font-size:12.5px}
+  @media(max-width:560px){.step figure.pc-fig{margin-left:-12px;margin-right:-12px}
+    .step figure.pc-fig img{border-radius:0;border-left:0;border-right:0}}
+
   /* Site plumbing, added: the journal tab. Its own button, styled as the MASTERY button's
      sibling, plus the classes assets/js/journal.js renders with. Nothing above is altered. */
   .jr{--jr-line:#1c2430;--jr-card:#0e1219;--jr-in:#0a0e14;--jr-text:#e6ebf2;--jr-mut:#8794a7;--jr-acc:#00e0a4;--jr-acc2:#27a7ff;--jr-bad:#ff8f8f;--jr-ok:#7ee0b0}
@@ -319,6 +353,8 @@
   <button data-tab="videos" class="jr-jnav">VIDEOS</button>
   <!-- Site plumbing, added: the fifth tab — every picture the site carries, in one place. -->
   <button data-tab="pictures" class="jr-jnav">PICTURES</button>
+  <!-- Site plumbing, added: the sixth tab — the owner's own replay sessions, walked frame by frame. -->
+  <button data-tab="profitability" class="jr-jnav">PROFITABILITY CASE STUDIES</button>
   <!-- Site plumbing, added: search covers every page, this one included. -->
   <a class="sibling" href="search.html">SEARCH</a>
 </nav>
@@ -1227,7 +1263,7 @@
   <!-- One shared viewer for the wall; the script below fills it in and shows it. -->
   <div id="picbox" role="dialog" aria-modal="true" aria-label="Picture enlarged"></div>
 
-  <script src="assets/js/pictures.js?v=175"></script>
+  <script src="assets/js/pictures.js?v=176"></script>
   <script>
   /* Site plumbing, added: the PICTURES wall, drawn from window.PICTURES. Nothing is written by
      hand here on purpose: counts, folders, sizes and captions are read off the files, so the tab
@@ -1398,6 +1434,499 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') box.classList.remove('on'); });
   })();
   </script>
+
+  <!-- =============== PROFITABILITY CASE STUDIES TAB =============== -->
+  <!-- Site plumbing, added: the sixth tab. It is a tab and not a subsection because the frames it
+       carries are a case study of the owner's own charting, which is a different job from the
+       MASTERY steps (the method), the JOURNAL (booked tickets) and the VIDEOS / PICTURES walls.
+       The screenshots are filed in assets/img/profitability-euraud-supply-replay/ and every price
+       quoted below is printed on the frame it is attributed to. -->
+  <section id="profitability" class="tab">
+    <h1>PROFITABILITY CASE STUDIES</h1>
+    <p class="sub">Case studies of the one chart this site can speak for: the owner&rsquo;s own board, drawn live, with the
+    replay running. A case study here is <b>not a ticket</b>. It earns its place by carrying what a ticket cannot show &mdash;
+    the marks in the order they were actually drawn, the timeframe each one was drawn on, and the levels a plan was built
+    against &mdash; and it stays out of the results wall for exactly the reason the wall exists: <b>nothing in these frames
+    states a size, an entry given to a broker, a balance or a profit</b>. What is on screen is a plan being built, level by
+    level, in eleven frames that are each stamped with the second they were taken.
+    <b>One session, one pair, eleven frames, read in order.</b> The pair is <b>EUR/AUD on OANDA</b>, the board is
+    <code>thefreechart</code> with the <code>SMC MARKET STRUCTURE BOS,CHoCH VINCEVISION</code> indicator loaded, and the
+    eleven frames run from <b>15:26:27 UTC to 15:34:06 UTC on Thursday 31 December 2026</b> &mdash; seven minutes and
+    thirty-nine seconds, spent across four timeframes. Every number below was read off the frame it is
+    quoted with: the legend line, the price chips printed on the right-hand scale, the crosshair tooltip and the clock in the
+    status bar. Nothing is measured off a ruler and nothing is rounded up into a rounder number than the one printed.</p>
+
+    <div class="pc-h" id="pc-how">
+      <span class="sn-title" style="display:block;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:8px">HOW TO READ A CASE HERE</span>
+      <h2>Four things a frame has to prove before it is quoted</h2>
+      <p><b>One: the print, not the impression.</b> A level only enters this page when the chart itself prints it &mdash; a
+      price chip on the scale, a legend line, a tooltip with a date in it. Where a mark has no printed value it is described
+      by its position against the axis labels it sits beside, and the page says so instead of inventing a figure.</p>
+      <p><b>Two: whose mark it is.</b> The red <b>BOS</b> and green and red <b>MSS</b> rows are drawn by the indicator, which
+      is this site&rsquo;s own; the boxes, the arrows, the dashed dashes and the two handwritten notes are drawn by hand.
+      The difference matters when something is wrong, so it is stated at each step.</p>
+      <p><b>Three: that it is a replay, and proof of that rather than a claim.</b> The replay toolbar &mdash;
+      <code>Select bar</code>, play, step, the speed readout, <code>Auto</code> &mdash; is on screen in all eleven frames. And
+      in the last two the evidence is arithmetic: at 15:32:53 UTC the newest five-minute bar on the board is
+      <b>10:15</b>; seventy-three seconds later, at 15:34:06 UTC, the newest bar is <b>about 15:00</b> and the speed readout
+      reads <b>7x</b>. Four and three-quarter hours of bars do not arrive in seventy-three seconds on a live feed. This is
+      Bar Replay, so the outcome was already known while the marks were being made &mdash; which is the single most important
+      thing to hold on to about everything below.</p>
+      <p><b>Four: what it does not prove.</b> Each step ends with the limit on it. A replay walk-through can prove that the
+      method was <i>followed</i> in the right order; it cannot prove the trade was taken, and it cannot prove the method
+      repeats.</p>
+      <div class="flow">
+        <span><b>2h</b> the fall, and its two breaks</span><i>&rarr;</i>
+        <span>the <b>SUPPLY</b> box</span><i>&rarr;</i>
+        <span>the <b>DRAW ON LIQUIDITY</b> below</span><i>&rarr;</i>
+        <span>the bar that knocks on it</span><i>&rarr;</i>
+        <span><b>2m</b> the run into it</span><i>&rarr;</i>
+        <span><b>1m</b> protected high + entry zone</span><i>&rarr;</i>
+        <span><b>5m</b> target = the 2h low</span><i>&rarr;</i>
+        <span><b>7x</b> the delivery</span>
+      </div>
+    </div>
+
+    <section class="step" id="pc-1">
+      <div class="num">1</div>
+      <span class="tf">2H · EUR/AUD · OANDA · THEFREECHART · 15:26:27 UTC · THU 31 DEC &rsquo;26</span>
+      <h2>The board before the idea: two breaks and a row of fuel</h2>
+      <p>Nothing has been drawn by hand yet. The 2h board shows the fall from above 1.64300 down through 1.63002, and the
+      legend reads <b>O1.63060 H1.63186 L1.62976 C1.63002 &minus;0.00058 (&minus;0.04%)</b> with the <b>EURAUD 1.63002</b>
+      chip on the scale at the dotted last-price line. Two <b>BOS 2H</b> rows are already on it in the indicator&rsquo;s own
+      red, and one hand-drawn mark survives from an earlier sitting: a magenta line with a small <b>x</b> in it, lying on the
+      axis&rsquo;s bold <b>1.64000</b> label.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/01-2h-two-bos-lines-and-the-x-line.png"><img src="assets/img/profitability-euraud-supply-replay/01-2h-two-bos-lines-and-the-x-line.png" alt="A wide dark chart of Euro / Australian Dollar on the 2h timeframe from OANDA, carrying the indicator line SMC MARKET STRUCTURE BOS,CHoCH VINCEVISION and the thefreechart watermark at the lower left. Blue and grey candles fall from the upper left to the lower right across a price scale that runs from 1.64300 down to 1.62600 in steps of 0.001, bold at 1.64000 and 1.63500. A magenta horizontal line marked with a small x lies along the bold 1.64000 label and touches the two highs in the middle of the board. Two red rows labelled BOS 2H sit under two broken lows: the upper one just above the 1.63800 label, the lower one exactly along the 1.63300 label. A dotted white line reaches the grey EURAUD 1.63002 chip at the right, and the Bar Replay toolbar reading Select bar, play, step, 1x and Auto is open along the bottom above a status bar clocked 15:26:27 UTC."></a>
+        <figcaption><b>Frame 1 · 15:26:27 UTC &middot; the 2h board as found</b> &mdash; the fall, the two structure
+        breaks the indicator printed on it, and the magenta <i>x</i> line still lying on the round 1.64000. The axis runs
+        1.64300 down to 1.62600; the price chip says 1.63002. <i>Tap any frame on this tab to open it at its full
+        1920&times;1080.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>The two BOS 2H rows are the indicator&rsquo;s, not the hand&rsquo;s.</b> They are red, thin, labelled in the
+        same red capitals, and each ends where the low it marks was broken. The upper one measures just above the
+        <b>1.63800</b> label and the lower one lands on the <b>1.63300</b> label &mdash; which is worth remembering,
+        because that same level comes back as a target three frames later.</li>
+        <li><b>The x line is the fuel, not a level to trade.</b> It is drawn across the two highs that sit on the round
+        1.64000, which is what the <i>x</i> means on this site: a row of resting orders <a href="sweep-model.html#three-steps">the
+        move has to collect</a>. It is above everything happening on screen, so it is a note about where price came from.</li>
+        <li><b>The fall itself is not the lesson.</b> A supply only exists because something fell out of an area fast enough
+        to leave orders behind. Frames 2 to 5 are the drawing of that area.</li>
+      </ul>
+      <div class="pc-lv"><span>legend <b>1.63002</b></span><span>x line on <b>1.64000</b></span><span>BOS 2H &asymp;<b>1.6381</b></span><span>BOS 2H on <b>1.63300</b></span></div>
+    </section>
+
+    <section class="step" id="pc-2">
+      <div class="num">2</div>
+      <span class="tf">2H · 15:26:45 UTC · EIGHTEEN SECONDS LATER</span>
+      <h2>The box gets drawn, and it is drawn into empty space</h2>
+      <p>Eighteen seconds later the legend has not moved &mdash; still <b>O1.63060 H1.63186 L1.62976 C1.63002</b> &mdash; but
+      there is now a shaded rectangle labelled <b>SUPPLY</b> in italics. Its top edge sits a couple of pips under the
+      <b>1.63800</b> label and its lower edge a couple of pips above <b>1.63500</b>: measured against the axis across three
+      different zooms it comes out at roughly <b>1.6355 down from 1.6378</b>, about twenty-three pips thick.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/02-2h-supply-box-drawn.png"><img src="assets/img/profitability-euraud-supply-replay/02-2h-supply-box-drawn.png" alt="The same 2h board eighteen seconds later with one addition: a wide shaded rectangle labelled SUPPLY in italic white capitals, drawn from the middle of the falling candles rightwards into the empty space at the right of the board. Its top edge lies just below the 1.63800 label and its lower edge just above the 1.63500 label. Everything else is unchanged: the legend still reads O1.63060 H1.63186 L1.62976 C1.63002 minus 0.00058, the two red BOS 2H rows, the magenta x line on 1.64000, the EURAUD 1.63002 chip, and the status bar now clocked 15:26:45 UTC."></a>
+        <figcaption><b>Frame 2 · 15:26:45 UTC &middot; the SUPPLY box</b> &mdash; one rectangle, one word, and the
+        whole plan now has a place to happen. Its lower edge is the edge that matters, because that is where a bar has to
+        go to be knocked on. <i>The box is drawn out into the blank replay margin rather than boxed around candles: it is a
+        level, not a period of time.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>Why the top edge is not the interesting one.</b> Price is at 1.63002, nearly eighty pips under the box.
+        The only edge a trade can meet first is the underside. Everything later on this tab &mdash; the entry zone, the
+        protected high &mdash; is built off that underside.</li>
+        <li><b>No arrow yet, no target yet.</b> The frame carries the <i>where</i> and nothing else. Compare <a href="entry-models.html#choose">the
+        two entry models</a>: an area is half a setup, and the half that decides whether you take it is the response.</li>
+      </ul>
+      <div class="pc-lv"><span>SUPPLY &asymp;<b>1.6355</b> &rarr; <b>1.6378</b></span><span>price still <b>1.63002</b></span></div>
+    </section>
+
+    <section class="step" id="pc-3">
+      <div class="num">3</div>
+      <span class="tf">2H · 15:27:21 UTC · ZOOMED OUT TO 11 DEC &rarr; 7 JAN</span>
+      <h2>The other half of the trade: what the supply is drawing price to</h2>
+      <p>Thirty-six seconds in, the board is zoomed out until the time axis reads from <b>11</b> December to <b>7</b> January
+      with the year label <b>2027</b> sitting between them, and two new things appear. A blue arrow is drawn from the SUPPLY
+      box pointing down and right; and out below the candles, in empty space, a white line carries the yellow italic label
+      <b>DRAW ON LIQUIDITY</b> along it, just under the <b>1.62900</b> label.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/03-2h-draw-on-liquidity-and-the-arrow.png"><img src="assets/img/profitability-euraud-supply-replay/03-2h-draw-on-liquidity-and-the-arrow.png" alt="The same 2h chart zoomed out so the time axis runs from 11 December to 7 January with a 2027 year label between them, and the price scale now from 1.64200 down to 1.62400. The SUPPLY box is unchanged but now has a blue arrow drawn from its underside pointing down and to the right. Far below the candles, in the empty space above the thefreechart watermark, a white horizontal line carries the yellow italic label DRAW ON LIQUIDITY, sitting just under the 1.62900 label. The two red BOS 2H rows, the magenta x line and the EURAUD 1.63002 chip are all still there, and the replay toolbar reads Select bar, 1x and Auto above a status bar clocked 15:27:21 UTC."></a>
+        <figcaption><b>Frame 3 · 15:27:21 UTC &middot; supply above, draw below</b> &mdash; the arrow says where the
+        box pushes; the yellow label says where the board is being pulled to, just under <b>1.62900</b>. <i>The zoom out is
+        the tell: a supply that is only interesting against the low underneath it.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>The line is drawn under the candles on purpose.</b> It is not a level price is sitting at; it is a level price
+        is being <i>drawn</i> to. That is the site&rsquo;s <a href="inducement.html#orders">draw on liquidity</a>, and it is
+        the difference between owning a move and guessing at one.</li>
+        <li><b>Hold the number.</b> This line is the one the last five frames will land on. Frame 10 prints the same line
+        with a chip on it: <b>1.62893</b>. The 2h plan and the 1m entry are the same trade, seen from two heights.</li>
+        <li><b>The 2h bar&rsquo;s own low is lower still</b> &mdash; frames 4 and 5 print <b>L1.62882</b> for the bar in the
+        legend, a shade over a pip under that line. The drawing is anchored on the earlier low, the one the drop printed before
+        it bounced, not on the newest wick.</li>
+      </ul>
+      <div class="pc-lv"><span>DRAW ON LIQUIDITY &asymp;<b>1.6286&ndash;1.6290</b></span><span>axis spans <b>1.64200&ndash;1.62400</b></span><span>speed <b>1x</b></span></div>
+    </section>
+
+    <section class="step" id="pc-4">
+      <div class="num">4</div>
+      <span class="tf">2H · 15:28:06 UTC · THE LEGEND BAR CHANGES</span>
+      <h2>A bar goes to knock on the underside</h2>
+      <p>The legend line is a different bar now, printed in blue instead of grey: <b>O1.63004 H1.63560 L1.62882 C1.63532
+      +0.00530 (+0.33%)</b>, with the scale chip reading <b>EUR AUD 1.63532</b> on a blue dotted line. The newest candle on
+      the board is that bar &mdash; a long blue one that opened at 1.63004, dug to 1.62882 and closed at 1.63532. Its printed
+      high, <b>1.63560</b>, is right at the SUPPLY box&rsquo;s lower edge, which measured about 1.6355.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/04-2h-the-supply-is-tapped.png"><img src="assets/img/profitability-euraud-supply-replay/04-2h-the-supply-is-tapped.png" alt="The 2h board with a tall blue candle as the newest bar, its body running from about 1.6300 up to 1.6353 and its wick reaching just into the underside of the SUPPLY box. The legend reads O1.63004 H1.63560 L1.62882 C1.63532 plus 0.00530 plus 0.33 percent and the scale chip reads EUR AUD 1.63532 on a blue dotted line. A second, larger shaded SUPPLY band lies across the very top of the board above 1.64400, labelled SUPPLY at its right end. The two red BOS 2H rows, the magenta x line, the blue arrow from the box and the lower white line are all still on the board, the axis runs from 1.64600 down to 1.62200, and the status bar is clocked 15:28:06 UTC."></a>
+        <figcaption><b>Frame 4 · 15:28:06 UTC &middot; the tap</b> &mdash; a bar with a printed high of <b>1.63560</b>
+        standing at the box&rsquo;s underside, having already taken out a low at <b>1.62882</b> on the way up. A second
+        SUPPLY band waits above 1.64400. <i>One bar that both swept a low and touched supply: the fuel and the area in the
+        same candle.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>Read the bar in order, not as a shape.</b> Open 1.63004 &rarr; low 1.62882 &rarr; high 1.63560 &rarr; close
+        1.63532. The low came first, so the up-leg travelled after collecting it. That is the sequence
+        <a href="cases/flipping-sweep-deck.html">the sweep deck</a> calls fuel, printed here as four numbers instead of a
+        drawing.</li>
+        <li><b>The close is inside the box by a whisker, not through it.</b> 1.63532 against an underside of about 1.6355:
+        the bar reached the box and could not get above it. On the 2h that is a first response, not a confirmation &mdash;
+        the confirmation is what happens on the lower timeframes in frames 6 to 9.</li>
+        <li><b>The second supply band at the top is older history</b>, above 1.64400, where the fall began. It stays on the
+        board because it is the reason the price is where it is.</li>
+      </ul>
+      <div class="pc-lv"><span>O <b>1.63004</b></span><span>H <b>1.63560</b></span><span>L <b>1.62882</b></span><span>C <b>1.63532</b> +0.33%</span></div>
+    </section>
+
+    <section class="step" id="pc-5">
+      <div class="num">5</div>
+      <span class="tf">2H · 15:28:26 UTC · THE LOW IS DRAWN OUT TO THE RIGHT</span>
+      <h2>The low stops being a wick and becomes a road</h2>
+      <p>The same bar, the same legend. What changes is that the white line at the low now has its yellow
+      <b>DRAW ON LIQUIDITY</b> label in view, drawn <i>from</i> the low of that fall and running rightwards into the empty
+      replay margin &mdash; the plan written as a horizontal line. The mouse is parked out in that margin: the tooltip on the
+      time axis reads <b>Wed 6 Jan &rsquo;27 00:00</b> and the crosshair chip on the scale reads <b>+ 1.62540</b>, both of
+      them dates and prices that have not happened yet.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/05-2h-the-low-drawn-out-as-the-target.png"><img src="assets/img/profitability-euraud-supply-replay/05-2h-the-low-drawn-out-as-the-target.png" alt="The same 2h board a moment later. The line at the low now carries its yellow italic DRAW ON LIQUIDITY label and is drawn as a segment running from the low of the fall rightwards into the empty margin, with a short vertical tick where it meets that low. The crosshair is parked in the empty space at the right: its tooltip on the time axis reads Wed 6 Jan 27 00:00 and its chip on the price scale reads plus 1.62540. The SUPPLY box with its blue arrow, the two red BOS 2H rows, the magenta x line and the tall blue bar closing at 1.63532 are unchanged, and the status bar is clocked 15:28:26 UTC."></a>
+        <figcaption><b>Frame 5 · 15:28:26 UTC &middot; the draw, drawn out</b> &mdash; the low gets a line and the
+        line gets a name. The crosshair sits at <b>Wed 6 Jan &rsquo;27 00:00</b> / <b>+ 1.62540</b>: the future, where the
+        board is expected to end up. <i>Both of those numbers are in the replay margin, which is a polite way of saying the
+        plan is written before the move happens.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>Why draw it at all?</b> Because a target you only know in your head moves when price moves. A line drawn from
+        the low keeps its price while the candles do whatever they like. See
+        <a href="key-points.html">the key points</a> on writing the exit before the entry.</li>
+        <li><b>The 2h work is finished here.</b> Five frames, four marks: the two breaks, the box, the arrow, the line. Every
+        remaining frame is the same trade asked of a smaller timeframe.</li>
+      </ul>
+      <div class="pc-lv"><span>crosshair <b>+ 1.62540</b></span><span>at <b>Wed 6 Jan &rsquo;27 00:00</b></span><span>target line &asymp;<b>1.6290</b></span></div>
+    </section>
+
+    <section class="step" id="pc-6">
+      <div class="num">6</div>
+      <span class="tf">2M · 15:29:20 UTC · FIRST DROP OF TIMEFRAME</span>
+      <h2>&ldquo;TAP INTO THE 2HR SUPPLY SO WE WAIT FOR A SHIFT IN THIS TF&rdquo;</h2>
+      <p>One minute further on the board is a <b>2m</b> chart &mdash; the timeframe chip in the toolbar moves from
+      <b>2h</b> to <b>2m</b>, and the axis now spans <b>1.63050 to 1.63800</b> in fives. The plan is written on the board in a
+      blue-bordered note box, in the frame&rsquo;s own capitals: <b>&ldquo;TAP INTO THE 2HR SUPPLY SO WE WAIT FOR A SHIFT IN
+      THIS TF&rdquo;</b>. Below it the 2m leg climbs from about 1.63050 at 07:00 to the 1.63532 chip at 10:00, and the
+      indicator has been printing all morning: a red <b>BOS 2Min</b> near 1.63030, a green <b>MSS 2Min</b> near 1.63170, then
+      green <b>BOS 2Min</b> rows at about <b>1.63310</b> and <b>1.63470</b>.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/06-2m-the-shift-inside-the-2h-supply.png"><img src="assets/img/profitability-euraud-supply-replay/06-2m-the-shift-inside-the-2h-supply.png" alt="A 2-minute chart of the same pair, the timeframe chip 2m highlighted in the toolbar, the axis running from 1.63050 to 1.63800 and the time axis from 07:00 to 13:15. Blue-bordered text box at the top reads TAP INTO THE 2HR SUPPLY SO WE WAIT FOR A SHIFT IN THIS TF in white capitals. Candles climb steadily from the lower left to a high at 10:00 that reaches the blue dotted line and the EUR AUD 1.63532 chip. The indicator has drawn a red BOS 2Min row near 1.63030 at the foot of the move, a green MSS 2Min row near 1.63170, and green BOS 2Min rows near 1.63310 and 1.63470 on the way up. The replay toolbar reads Select bar, 1x and Auto and the status bar is clocked 15:29:20 UTC."></a>
+        <figcaption><b>Frame 6 · 15:29:20 UTC &middot; the instruction on the board</b> &mdash; the note is
+        transcribed exactly as printed, capitals and all, including the awkward grammar of a line typed in a hurry. The
+        structure on this timeframe is still <b>green and pointing up</b>. <i>Which is the point: nothing is shortable yet,
+        however good the 2h box looks.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>&ldquo;A shift in this TF&rdquo; means a shift down.</b> The up-shifts already printed &mdash; the green
+        <b>MSS 2Min</b> and the two green <b>BOS 2Min</b> rows are the leg that carried price into the box. The shift he is
+        waiting for has not been drawn yet, and the frame is honest about that: the board is a wait, not a trigger. Compare
+        <a href="sweep-model.html#three-steps">the three steps</a>, where step two is the shift and not the area.</li>
+        <li><b>The climb is the inducement.</b> Green break after green break, each one a fresh high for buyers to believe,
+        ending at 1.63532 under a supply box &mdash; that climb is what supplies the sell-side trade with something to take
+        out. <a href="inducement.html#tell">How to tell inducement from a trend</a> is the whole difficulty, and the answer
+        the site gives is: <i>the height above the previous high, not the shape of the leg</i>.</li>
+        <li><b>Note what is not here.</b> No box, no arrow, no target copied down onto this timeframe. At 2m he is still
+        reading, not planning.</li>
+      </ul>
+      <div class="pc-lv"><span>legend <b>C1.63532</b> +0.02%</span><span>MSS 2Min &asymp;<b>1.6317</b></span><span>BOS 2Min &asymp;<b>1.6331</b></span><span>BOS 2Min &asymp;<b>1.6347</b></span></div>
+    </section>
+
+    <section class="step" id="pc-7">
+      <div class="num">7</div>
+      <span class="tf">2M · 15:30:18 UTC · ZOOMED IN ON THE TOP</span>
+      <h2>The high is made, and the body comes back inside</h2>
+      <p>Fifty-eight seconds later the same 2m chart is zoomed in on the top of the leg: the axis is now
+      <b>1.63400 to 1.63680</b> in steps of <b>0.0002</b>, and the legend reads <b>O1.63490 H1.63492 L1.63461 C1.63472
+      &minus;0.00017 (&minus;0.01%)</b> with the <b>EUR AUD 1.63472</b> chip on the scale. The high is behind him, the SUPPLY
+      box&rsquo;s underside is above him at about <b>1.6354</b>, and the newest prints are grey instead of blue: the up-leg is
+      losing. A white <b>MSS</b> bracket is drawn under the top and the indicator&rsquo;s green <b>BOS 2Min</b> row sits at
+      about <b>1.6344</b>, just under the closing price.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/07-2m-rejected-under-the-box.png"><img src="assets/img/profitability-euraud-supply-replay/07-2m-rejected-under-the-box.png" alt="The 2-minute chart zoomed in on the top of the leg, its axis from 1.63400 to 1.63680 in steps of 0.0002 and its time axis from 08:50 to 11:30. Candles climb steeply to a high just under the shaded underside of the SUPPLY box and then fall away in grey. A short magenta line marked x lies along the highs at the top, and a white MSS label between two short bars sits under the turn. A green BOS 2Min row runs just below the last candle, whose close is printed by the EUR AUD 1.63472 chip on the scale. A white crosshair chip reads 1.63492. The blue-bordered note TAP INTO THE 2HR SUPPLY SO WE WAIT FOR A SHIFT IN THIS TF is still at the top and the status bar is clocked 15:30:18 UTC."></a>
+        <figcaption><b>Frame 7 · 15:30:18 UTC &middot; rejected under the box</b> &mdash; the high is made under the
+        underside at about <b>1.6354</b>, the bodies go back below the <b>MSS</b> bracket, and the newest bar closes at
+        <b>1.63472</b> with the legend in grey. <i>The white <b>1.63492</b> chip on the scale is the <b>MSS</b> line itself, printed on the
+        row of the bracket: exactly where a body has to close to say the shift is real.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>Grey, not blue.</b> The legend&rsquo;s colour follows the bar: <b>+0.33%</b> in blue on the bar that knocked
+        on supply, <b>&minus;0.01%</b> in grey now. A two-minute bar losing after a run that reached supply is the smallest
+        possible version of the response step 3 asks for.</li>
+        <li><b>The x line moves down with him.</b> The magenta <i>x</i> from the 2h is redrawn here along the 2m highs at
+        the top, so the mark&rsquo;s meaning stays constant across timeframes: the row of orders above the last high. This
+        is the same notation the <a href="cases/flipping-sweep-deck.html#same">sweep deck</a> uses for a swept high.</li>
+        <li><b>Why he goes smaller still.</b> On 2m the shift is happening but the risk is still wide. Frames 8 and 9 drop to
+        <b>1m</b> to find the level a stop can sit above.</li>
+      </ul>
+      <div class="pc-lv"><span>O <b>1.63490</b> H <b>1.63492</b></span><span>L <b>1.63461</b> C <b>1.63472</b></span><span>box underside &asymp;<b>1.6354</b></span><span>MSS line <b>1.63492</b></span></div>
+    </section>
+
+    <section class="step" id="pc-8">
+      <div class="num">8</div>
+      <span class="tf">1M · 15:31:26 UTC · THE MODEL IN FOUR WORDS</span>
+      <h2>protected high &middot; ENTRY ZONE</h2>
+      <p>Now a <b>1m</b> chart, the toolbar chip on <b>1m</b>, its price scale running from <b>1.63410</b> up to
+      <b>1.63610</b> in steps of <b>0.0001</b> and the time axis from 09:15 to 11:00. The hand has drawn the whole short in four marks, none of them numbered: a dashed line
+      labelled <i>protected high</i> along the top; a short magenta <b>x</b> line just under it along the last highs; a lilac
+      band labelled <i>ENTRY ZONE</i> with a dotted line running through its middle; and a white <b>MSS</b> bracket under the
+      turn, with the indicator&rsquo;s green <b>BOS 1Min</b> rows on the way up. The legend is flat &mdash;
+      <b>O1.63472 H1.63475 L1.63461 C1.63472 0.00000 (0.00%)</b> &mdash; a white chip prints <b>1.63492</b> on the
+      <b>MSS</b> line, and the crosshair&rsquo;s own grey chip reads <b>1.63469</b> at <b>Thu 31 Dec &rsquo;26 10:53</b>.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/08-1m-protected-high-and-entry-zone.png"><img src="assets/img/profitability-euraud-supply-replay/08-1m-protected-high-and-entry-zone.png" alt="A 1-minute chart of the same pair with the model drawn on it in four marks. A dashed line labelled protected high in italic runs along the top right. Just below it a short magenta horizontal line marked x lies along the highest candles. A lilac shaded band labelled ENTRY ZONE in italic, with a dotted line through its middle, starts at the top of the last up-candle and runs rightwards across the falling candles. A white MSS label between two short bars sits under the turn where the candles broke down. Green BOS 1Min rows from the indicator sit lower down on the way up, a blue dotted line crosses the board at the crosshair level, and the time axis runs from 09:15 to 11:00 with a tooltip reading Thu 31 Dec 26 10:53. The thefreechart watermark is at the lower left and the replay toolbar is open at the bottom."></a>
+        <figcaption><b>Frame 8 · 15:31:26 UTC &middot; the short, drawn</b> &mdash; four words and three lines:
+        <i>protected high</i> above, <i>ENTRY ZONE</i> below it, <b>MSS</b> under the turn. The legend is
+        <b>0.00000 (0.00%)</b>: the market is standing still while the drawing is done. <i>Nothing here is a broker order;
+        it is three levels and a name for each.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>&ldquo;Protected&rdquo; is the site&rsquo;s own word, and it means what the deck says it means.</b> A high that
+        was run and then given back by a <i>body close</i> is a defended high &mdash; see
+        <a href="cases/flipping-sweep-deck.html#fib">the protection slide</a>. The dash is drawn a little above the wick for
+        the same reason the site draws its stops outside the sweep: the tip of a wick is where stops sit, and stops sitting
+        somewhere is precisely why price goes there.</li>
+        <li><b>The dotted line through the zone is the working edge.</b> A band with a line through its middle is a band with
+        a <i>preferred</i> price in it &mdash; the same habit as the 0.71 in
+        <a href="mastery.html#steps">the STEPS subsection</a>, arrived at from a different direction.</li>
+        <li><b>Timeframe discipline, not timeframe magic.</b> 2h for the area, 2m for the response, 1m for the stop. The
+        <a href="mastery.html">five steps</a> put the same load on different charts on purpose: each question is asked of the
+        smallest chart that can answer it.</li>
+      </ul>
+      <div class="pc-lv"><span>legend <b>1.63472</b> 0.00%</span><span>MSS chip <b>1.63492</b></span><span>crosshair <b>1.63469</b> at <b>10:53</b></span><span>axis <b>1.63410&ndash;1.63610</b></span></div>
+    </section>
+
+    <section class="step" id="pc-9">
+      <div class="num">9</div>
+      <span class="tf">1M · 15:32:25 UTC · THE SAME BOARD, NOW WITH ITS NUMBERS PRINTED</span>
+      <h2>1.63575 &middot; 1.63537 &middot; 1.63492 &middot; 1.63472</h2>
+      <p>One minute later the drawing has been asked what it costs, and the scale answers with chips: a red
+      <b>1.63575</b> printed on the row of the <i>protected high</i> dash; a grey <b>1.63537</b> printed on the lower edge of
+      the lilac <i>ENTRY ZONE</i>; the white <b>1.63492</b> on the <b>MSS</b> line; the <b>EUR AUD 1.63472</b> chip at the
+      replay close; a crosshair chip of <b>+ 1.63393</b> at <b>Thu 31 Dec &rsquo;26 11:33</b>; and a teal <b>1.63311</b>
+      near the bottom of the visible range. A maroon band is shaded between the protected high and the entry zone &mdash;
+      the risk &mdash; and a dark green block is shaded below the zone, running off the bottom of this zoom. The second note
+      box is on the board: <b>&ldquo;ENTRY FROM SUPPLY THEN TARGET THE LOW OF THE 2H BEFORE RETRACEMENT&rdquo;</b>.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/09-1m-the-boxes-and-their-price-tags.png"><img src="assets/img/profitability-euraud-supply-replay/09-1m-the-boxes-and-their-price-tags.png" alt="The 1-minute board again, now with its levels printed on the price scale: a red chip reading 1.63575 on the row of the dashed protected high, a grey chip reading 1.63537 on the lower edge of the lilac ENTRY ZONE, a white chip reading 1.63492 on the MSS line, the EUR AUD 1.63472 chip at the replay close, a grey crosshair chip reading plus 1.63393 and a teal chip reading 1.63311 lower down. A maroon shaded band lies between the protected high and the entry zone, and a dark green block is shaded below the entry zone and runs off the bottom of the frame. A blue-bordered note at the top right reads ENTRY FROM SUPPLY THEN TARGET THE LOW OF THE 2H BEFORE RETRACEMENT in white capitals. Candles rise to the high under the supply and fall away through the MSS line, and the status bar is clocked 15:32:25 UTC."></a>
+        <figcaption><b>Frame 9 · 15:32:25 UTC &middot; the numbers, printed</b> &mdash; four chips, each on the row of
+        the mark it belongs to: <b>1.63575</b> on the protected high, <b>1.63537</b> on the zone&rsquo;s lower edge,
+        <b>1.63492</b> on the MSS, <b>1.63472</b> at the replay close. The maroon above is the risk, the green below is the
+        reward. <i>And the plan, in the owner&rsquo;s capitals: entry from supply, target the low of the 2h, before the
+        retrace.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>Read the four chips as one sentence.</b> Above <b>1.63575</b> the idea is wrong. From <b>1.63537</b> the idea
+        is live. The <b>MSS</b> at <b>1.63492</b> is the reason it is live. Price at <b>1.63472</b> is already past it. Four
+        numbers, and no judgement left in them.</li>
+        <li><b>The zone&rsquo;s upper edge has no chip.</b> It measures about <b>1.6355</b> against the axis, but the frame
+        prints no value for it, so this page gives it no value of its own beyond &ldquo;about 1.6355&rdquo;. Where the drawing
+        is silent, the writing stays silent too.</li>
+        <li><b>The teal 1.63311 is the same level twice over.</b> It is the 2h <b>BOS 2H</b> row from frame 1, which sat on
+        the <b>1.63300</b> label, and the 2m <b>BOS 2Min</b> row from frame 6, at about <b>1.63310</b>. Three timeframes
+        printing one level is the honest reason a level is worth aiming at &mdash; not the number itself.</li>
+        <li><b>&ldquo;BEFORE RETRACEMENT&rdquo; is the part that cannot be verified here.</b> It is a claim about what the
+        board expects after the target: that price takes the low and then gives some of it back. Frames 10 and 11 reach the
+        low. What happens after it is not in this set, and nothing below pretends otherwise.</li>
+      </ul>
+      <div class="pc-lv"><span>protected high <b>1.63575</b></span><span>zone edge <b>1.63537</b></span><span>MSS <b>1.63492</b></span><span>replay close <b>1.63472</b></span><span>line <b>1.63311</b></span></div>
+    </section>
+
+    <section class="step" id="pc-10">
+      <div class="num">10</div>
+      <span class="tf">5M · 15:32:53 UTC · TARGET THE LOW OF THE 2H</span>
+      <h2>The green block, extended all the way down to 1.62893</h2>
+      <p>Twenty-eight seconds later the board is a <b>5m</b> chart and the whole day fits on it: 08:00 to 12:50, its price scale printed from
+      <b>1.63600</b> at the top down to the <b>1.62893</b> chip at the foot of it. The four chips from the minute chart are still printed &mdash;
+      <b>1.63575</b> on the protected-high dash, <b>1.63537</b> on the zone&rsquo;s lower edge, <b>1.63492</b> on the MSS,
+      <b>EUR AUD 1.63472</b> at the replay close &mdash; and the dark green target block now runs to the very bottom of the
+      frame, where a teal chip prints <b>1.62893</b>. That chip is on the row of a white line that runs rightwards across the
+      board: <b>the DRAW ON LIQUIDITY line from frame 3, carried down onto the 5m</b>. A second full-width line sits at about
+      <b>1.63300</b>, the 2h break. The indicator adds a green <b>MSS 5Min</b> row on the left, and the crosshair reads
+      <b>+ 1.63273</b> at <b>Thu 31 Dec &rsquo;26 12:10</b>.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/10-5m-target-the-low-of-the-2h.png"><img src="assets/img/profitability-euraud-supply-replay/10-5m-target-the-low-of-the-2h.png" alt="A 5-minute chart of the same pair with the time axis from 08:00 to 12:50 and the price scale from 1.63600 down to 1.62893. The protected high dash and the maroon risk band lie at the top, with a lilac ENTRY ZONE band under them, and a long dark green block runs from the zone down to the bottom of the frame where a teal chip reads 1.62893 on a white line drawn across the board. A second full-width line sits at about 1.63300. The indicator has drawn a green MSS 5Min row at the left of the up-leg, the note ENTRY FROM SUPPLY THEN TARGET THE LOW OF THE 2H BEFORE RETRACEMENT is at the top right, and the chips on the scale read 1.63575 in red, 1.63537 in grey, 1.63492 in white, EUR AUD 1.63472 and a crosshair chip of plus 1.63273. The status bar is clocked 15:32:53 UTC."></a>
+        <figcaption><b>Frame 10 · 15:32:53 UTC &middot; the target is the 2h line</b> &mdash; the green block&rsquo;s
+        floor carries the teal chip <b>1.62893</b>, on the same white line that carried the yellow DRAW ON LIQUIDITY label on
+        the 2h. <i>So the 1m entry and the 2h draw are one trade: sell the tap of the box, get paid at the low it is drawn
+        to.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>The plan survives the zoom.</b> Nothing is redrawn on the 5m and nothing is contradicted: the supply tap, the
+        shift, the protected high and the draw are all present on one board at once, which is the whole argument for
+        multi-timeframe work instead of three separate charts.</li>
+        <li><b>The 1.63300 line is the intermediate floor.</b> It is where the 1m target was printed (1.63311) and where the
+        2h indicator row sat. A trade aimed at 1.62893 has to cross it, which is why a full-size position at a full-size
+        target is a different trade from a partial at the first floor &mdash; see
+        <a href="entry-models.html#confirmation">the confirmation model</a>.</li>
+        <li><b>Why the 5m and not the 2m for the final drawing:</b> the target is a 2h low, and a target drawn from a 2h low
+        is best kept on a chart whose candles are the same family. The retrace the note promises would also be read here, not
+        on the 1m.</li>
+      </ul>
+      <div class="pc-lv"><span>target floor <b>1.62893</b></span><span>mid line &asymp;<b>1.6330</b></span><span>risk edge <b>1.63575</b></span><span>replay close <b>1.63472</b></span></div>
+    </section>
+
+    <section class="step" id="pc-11">
+      <div class="num">11</div>
+      <span class="tf">5M · 15:34:06 UTC · REPLAY AT 7x · THE DAY AFTER THE PLAN</span>
+      <h2>Delivery: the low prints 1.62829, under the line</h2>
+      <p>Seventy-three seconds after frame 10 the same 5m board has been played forward. Its newest bar is now <b>about
+      15:00</b> where it was <b>10:15</b>, the speed readout has moved from <b>1x</b> to <b>7x</b>, and the legend reads
+      <b>O1.62856 H1.62908 L1.62829 C1.62850 &minus;0.00006 (&minus;0.00%)</b> with the <b>EUR AUD 1.62850</b> chip on the
+      scale. The day is visible whole: the run into the supply, the turn under the protected high, the fall, a bounce that
+      reaches back to about <b>1.6330</b> &mdash; the mid line &mdash; and a second leg that breaks the
+      <b>1.62893</b> line and prints <b>L1.62829</b>. The indicator has drawn its own <b>MSS 5Min</b> in red after the top,
+      and a dashed diagonal is drawn down the fall. The crosshair is out in the margin at <b>Thu 31 Dec &rsquo;26 18:10</b>
+      reading <b>+ 1.63211</b>.</p>
+      <figure class="pc-fig">
+        <a href="assets/img/profitability-euraud-supply-replay/11-5m-delivery-to-1-62893.png"><img src="assets/img/profitability-euraud-supply-replay/11-5m-delivery-to-1-62893.png" alt="The same 5-minute board with the replay played forward to about 15:00 and the speed readout showing 7x. The whole day is visible: a rise into the maroon risk band and lilac ENTRY ZONE under the protected high chip 1.63575, a turn, a fall through the MSS line, a bounce back to about 1.63300, and a second leg down that breaks the white line at the teal chip 1.62893 and prints a low below it. The dark green target block spans from the entry zone down to that line, a dashed diagonal is drawn down the fall, the indicator shows three red BOS 5Min rows on the left, a green MSS 5Min row on the up-leg and a red MSS 5Min row after the top. The legend reads O1.62856 H1.62908 L1.62829 C1.62850 minus 0.00006, the EUR AUD 1.62850 chip sits below the 1.62893 line, the crosshair chip reads plus 1.63211 at Thu 31 Dec 26 18:10, and the status bar is clocked 15:34:06 UTC."></a>
+        <figcaption><b>Frame 11 · 15:34:06 UTC &middot; 7x, and the low under the line</b> &mdash; the delivery
+        reaches the target line and prints through it: legend low <b>1.62829</b>, close <b>1.62850</b>, both under the
+        <b>1.62893</b> the plan drew. <i>Reached by a wick on a replayed board, with no ticket on it: that is the most this
+        frame will support.</i></figcaption>
+      </figure>
+      <ul>
+        <li><b>The bounce off the mid line is the frame&rsquo;s quiet lesson.</b> Price returned to about <b>1.6330</b> &mdash;
+        the 1.63311 line from frame 9, the 2h break &mdash; and was sold again from inside the green block. The intermediate
+        level held as a sell, which is what makes a partial there worth deciding about in advance rather than in the moment.</li>
+        <li><b>The indicator agrees, in its own colour.</b> On the way up it printed <b>MSS 5Min</b> in green; after the top
+        it printed <b>MSS 5Min</b> in red. Same rule, opposite direction, drawn without a hand touching anything &mdash; which
+        is the point of the tool: the shift is defined, not felt.</li>
+        <li><b>What this frame proves and what it does not.</b> It proves the line was reached: a printed low of
+        <b>1.62829</b> under a printed <b>1.62893</b>. It does not prove a trade was open, because no size, no entry order and
+        no balance appear on this or any of the eleven frames &mdash; and because the replay had already played the day before
+        the marks were drawn.</li>
+      </ul>
+      <div class="pc-lv"><span>O <b>1.62856</b> H <b>1.62908</b></span><span>L <b>1.62829</b> C <b>1.62850</b></span><span>plan target <b>1.62893</b></span><span>speed <b>7x</b></span></div>
+    </section>
+
+    <section class="step" id="pc-levels">
+      <div class="num">&pound;</div>
+      <span class="tf">THE WHOLE SESSION · EVERY PRINTED LEVEL · AND THE ARITHMETIC ON THEM</span>
+      <h2>Eleven levels, in the order the frames show them</h2>
+      <p>Read as a list this is the session in one place. Every value was printed on a frame: a chip on the price scale, a
+      legend line or a tooltip. The two measured values are labelled as measured, because no chip was printed for them.</p>
+      <div class="pc-tw">
+        <table>
+          <thead><tr><th>Level</th><th>What the chart prints it as</th><th>Frame</th><th>Distance from the zone edge, in pips</th></tr></thead>
+          <tbody>
+            <tr><td><b>1.63575</b></td><td>red chip on the row of the dashed <i>protected high</i></td><td>8, 9, 10, 11</td><td><b>3.8</b> pips above</td></tr>
+            <tr><td><b>1.63560</b></td><td>the 2h bar&rsquo;s printed <b>H</b> &mdash; the tap of the box</td><td>4, 5</td><td>2.3 above</td></tr>
+            <tr><td><b>1.63537</b></td><td>grey chip on the lower edge of the lilac <i>ENTRY ZONE</i></td><td>9, 10, 11</td><td><b>the edge itself</b></td></tr>
+            <tr><td>1.6355 <i>measured</i></td><td>the zone&rsquo;s upper edge, against the axis &mdash; no chip printed</td><td>8, 9</td><td>1.3 above</td></tr>
+            <tr><td><b>1.63492</b></td><td>white chip on the <b>MSS</b> line (and the crosshair&rsquo;s price in frames 7&ndash;8)</td><td>7, 8, 9, 10</td><td>4.5 below</td></tr>
+            <tr><td><b>1.63472</b></td><td><b>EUR AUD</b> chip at the replay close, and the 2m / 1m legend close</td><td>7&ndash;10</td><td>6.5 below</td></tr>
+            <tr><td><b>1.63311</b></td><td>teal chip on a line inside the green block &mdash; the 1m target</td><td>9</td><td>22.6 below</td></tr>
+            <tr><td>1.6330 <i>measured</i></td><td>a full-width line on the <b>1.63300</b> label: the 2h <b>BOS 2H</b> row</td><td>1, 10</td><td>23.7 below</td></tr>
+            <tr><td><b>1.62893</b></td><td>teal chip on the white <b>DRAW ON LIQUIDITY</b> line &mdash; the plan&rsquo;s target</td><td>10, 11</td><td><b>64.4 below</b></td></tr>
+            <tr><td><b>1.62882</b></td><td>the 2h bar&rsquo;s printed <b>L</b> &mdash; a pip under the target line</td><td>4, 5</td><td>65.5 below</td></tr>
+            <tr><td><b>1.62829</b></td><td>the 5m bar&rsquo;s printed <b>L</b> &mdash; the replay&rsquo;s delivery, under the line</td><td>11</td><td>70.8 below</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul>
+        <li><b>The arithmetic the drawing implies.</b> Room from the zone&rsquo;s printed edge to the printed target is
+        <b>1.63537 &minus; 1.62893 = 0.00644</b>. The printed distance from that edge up to the printed invalidation is
+        <b>1.63575 &minus; 1.63537 = 0.00038</b>. Divided: <b>64.4 pips against 3.8</b>, which divides to
+        <b>roughly seventeen to one</b>; against the 1m line at <b>1.63311</b> it is <b>22.6 pips against 3.8</b>, or
+        <b>5.9 to one</b>.</li>
+        <li><b>Why seventeen to one is a warning, not a prize.</b> The whole ratio stands on an invalidation
+        <b>3.8 pips</b> from the fill. The run that made the high covered a dozen pips on this same one-minute board, so a
+        wick twice the width of the stop is not a bad luck story, it is ordinary weather on a 1m chart. And the number is
+        not even stable in the direction you would expect: fill at the zone&rsquo;s <i>upper</i> edge, measured at about
+        1.6355, and the risk shrinks to 2.5 pips while the room to the target grows to 65.7 &mdash; twenty-six to one from
+        the same drawing. <b>What that measures is the drawing, not a fill.</b> A ratio that moves by ten on barely more
+        than a pip of entry price is a description of how the box was drawn, and it is the stop&rsquo;s thinness rather than the
+        ratio&rsquo;s size that a real session has to survive.</li>
+        <li><b>The number worth keeping is not the ratio.</b> It is the <b>order</b>: the target (1.62893) existed on the board
+        at 15:27:21, five frames before the entry zone was drawn at 15:31:26 and nearly four minutes before the zone got its
+        price chip. The exit was decided before the entry had a number.</li>
+      </ul>
+    </section>
+
+    <section class="step" id="pc-verdict">
+      <div class="num">!</div>
+      <span class="tf">WHAT THIS CASE STUDY DOES AND DOES NOT ESTABLISH</span>
+      <h2>Held to the same standard as a ticket</h2>
+      <div class="add">
+        <span class="add-t">Established, frame by frame</span>
+        <p>The <b>sequence</b>: area first, then the draw below it, then the bar that taps, then the lower-timeframe response,
+        then the zone, then the invalidation. Marks appear in that order on the frames and their timestamps can be checked
+        against each other.</p>
+        <p>The <b>cross-timeframe consistency</b>: the line the 2h labelled DRAW ON LIQUIDITY and the line the 5m targets are
+        the same line, printed at <b>1.62893</b>; the 2h break at about <b>1.6330</b> and the 1m target at <b>1.63311</b> are the
+        same level within the print.</p>
+        <p>The <b>tool&rsquo;s discipline</b>: the indicator printed a green <b>MSS 2Min</b> on the way up and a red
+        <b>MSS 5Min</b> after the top, from one rule, without a hand drawing either.</p>
+      </div>
+      <div class="add">
+        <span class="add-t">Not established, and not to be quoted as if it were</span>
+        <p><b>No ticket exists in this set.</b> No lot, no submitted order, no entry given to a broker, no balance, no
+        P&amp;L, in any of the eleven frames. Nothing here adds a case to <a href="results.html">the results wall</a>, which
+        counts booked trades with a pair and a date and a number on them; this session is deliberately kept off it.</p>
+        <p><b>The replay knows the answer.</b> The bars being marked had already printed. A replay can prove the method was
+        followed in order and nothing else about whether it pays &mdash; see
+        <a href="failed-trade.html">the lesson kept for exactly that</a>.</p>
+        <p><b>One instrument, one day, one direction.</b> EUR/AUD, 31 December 2026, a sell. The board also ran past the
+        target, and the frame&rsquo;s own crosshair at 18:10 sits in blank space: the retraction the note promises is
+        <i>expected</i>, not shown.</p>
+        <p><b>The account is the owner&rsquo;s and the indicator is the owner&rsquo;s</b> &mdash; <code>SMC MARKET STRUCTURE
+        BOS,CHoCH VINCEVISION</code> on <code>thefreechart</code>, OANDA feed. That is why this is a case study and not an
+        attributed third-party board; where a mark is the indicator&rsquo;s, the step says so.</p>
+      </div>
+    </section>
+
+    <div class="refs" id="pc-links">
+      <h3>Where each beat of this session is taught</h3>
+      <p>The frames are the evidence. The rules they were drawn under are written out on the pages below, and every step above
+      links to the one that governs it.</p>
+      <ul class="rl">
+        <li><a href="sweep-model.html#three-steps"><strong>The sweep model &middot; the three steps</strong>Sweep, shift, zone &mdash; the sequence frames 6 to 9 are an example of.<i>Read this first: the frames assume it.</i></a></li>
+        <li><a href="cases/flipping-sweep-deck.html#fib"><strong>Protected highs, and the 0.71</strong>Where the word <i>protected</i> on the dash comes from, and the dotted line through the zone.<i>Another teacher&rsquo;s drawing of the same rule.</i></a></li>
+        <li><a href="inducement.html#orders"><strong>The draw on liquidity</strong>The yellow label in frames 3 and 5, defined as a rule rather than written on a board.<i>Why the exit was drawn before the entry.</i></a></li>
+        <li><a href="entry-models.html#choose"><strong>Aggressive and confirmation entries</strong>Which of the two this session is actually waiting for at frame 7.<i>And what each one pays and risks.</i></a></li>
+        <li><a href="mastery.html#steps"><strong>STEPS &middot; the same four beats, drawn by somebody else</strong>The six slides this site carries from Flipping Markets.<i>Compare the notation: same marks, no axis.</i></a></li>
+        <li><a href="results.html"><strong>The results wall &middot; why this session is not on it</strong>The wall counts booked trades; this session carries no ticket.<i>The honest reason for the separate tab.</i></a></li>
+        <li><a href="failed-trade.html"><strong>The lesson kept for the trade that did not pay</strong>What a replay cannot tell you, said plainly.<i>Read it against frame 11.</i></a></li>
+        <li><a href="#journal"><strong>JOURNAL</strong>The tab that carries the booked cases, pair and date and number.<i>This tab is the drawing room; that one is the ledger.</i></a></li>
+        <li><a href="#pictures"><strong>PICTURES</strong>All eleven frames are indexed on the wall, filed under the folder they live in.<i>The wall is generated from the files, so they are there.</i></a></li>
+      </ul>
+      <div class="use">
+        <span>Using this case study</span>
+        <p>Copy the order of the marks, not the numbers. Take a pair, a session and a timeframe, and do not draw the entry
+        zone until the target line is already on the board &mdash; if you cannot say what price the move is being drawn to,
+        you do not have a trade, you have an area. Then journal whatever happens in the <a href="#journal">JOURNAL tab</a>,
+        where it becomes a case with a number on it instead of a drawing with a nice ratio.</p>
+      </div>
+      <p class="f">Files: <code>assets/img/profitability-euraud-supply-replay/</code>, eleven PNGs at 1920&times;1080. Every
+      quoted figure was read from those files; the two levels with no printed chip are marked as measured.</p>
+    </div>
+  </section>
+  <!-- =============== END PROFITABILITY CASE STUDIES TAB =============== -->
 </main>
 
 <script>
@@ -1409,7 +1938,24 @@
     history.replaceState(null, '', '#' + id);
   }
   btns.forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
-  show(location.hash.slice(1) || 'mastery');
+
+  /* Site plumbing, added: a hash may now name an anchor *inside* a tab, not only a tab of its own.
+     Search results and the case studies' own cross-links point at sections (#steps, #pc-9,
+     #cases-ny-…); before this, such a hash matched no tab, every tab hid, and the safety net below
+     reopened MASTERY without ever reaching the mark the link promised. The tab's own button is
+     clicked rather than show() being called, because that is what builds the PICTURES wall — and a
+     hash that names nothing at all still lands on MASTERY, exactly as it always did. */
+  const want = decodeURIComponent(location.hash.slice(1) || '');
+  const mark = want ? document.getElementById(want) : null;
+  const host = mark ? (mark.classList.contains('tab') ? mark : mark.closest('.tab')) : null;
+  if (host) {
+    const btn = document.querySelector('nav button[data-tab="' + host.id + '"]');
+    if (btn) btn.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    else show(host.id);
+    if (mark !== host && typeof mark.scrollIntoView === 'function') mark.scrollIntoView();
+  } else {
+    show(want || 'mastery');
+  }
 </script>
 <script>
   /* Safety net, added by the site: a hash that no longer matches a tab (a link to an
@@ -1497,7 +2043,7 @@
 <!-- Site plumbing, added: the journal tab. journal-pdf.js lays the pages out, journal.js
      runs the form. jsPDF (420 KB) is not loaded here — journal.js pulls it in the first
      time a PDF is actually built, so reading the strategy never pays for it. -->
-<script src="assets/js/journal-pdf.js?v=175"></script>
-<script src="assets/js/journal.js?v=175"></script>
+<script src="assets/js/journal-pdf.js?v=176"></script>
+<script src="assets/js/journal.js?v=176"></script>
 </body>
 </html>

@@ -338,6 +338,26 @@ watchdog.unref && 0;
   check("the app mounted inside the real section", !!rd.querySelector("#journal .jr-bar") && rd.querySelectorAll("#journal .jr-step").length === 6);
   check("the strategy tab is untouched, reference boards and all", /Reference setups · the two boards/.test(rd.getElementById("mastery").textContent)
     && /Pinned reference 1/.test(rd.getElementById("mastery").textContent));
+  // Site plumbing, added with the sixth tab: a hash may now name an anchor inside a tab. Search
+  // results and the case study's own cross-links do exactly that, so loading mastery.html#pc-9 has
+  // to land on the reader's frame — not on MASTERY with the anchor hidden inside a closed tab —
+  // while a hash that names nothing at all must keep the behaviour it always had.
+  const deep = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html#pc-9", runScripts: "dangerously", pretendToBeVisual: true, beforeParse: stubInto });
+  await sleep(150);
+  const dd = deep.window.document;
+  check("a deep link to one frame opens the tab that holds it",
+    dd.getElementById("profitability").classList.contains("show")
+    && !dd.getElementById("mastery").classList.contains("show")
+    && !dd.getElementById("journal").classList.contains("show")
+    && dd.querySelector('nav button[data-tab="profitability"]').classList.contains("active"),
+    dd.getElementById("profitability").classList.contains("show") ? "#pc-9 opened PROFITABILITY" : "it stayed on another tab");
+  const lost = new JSDOM(masteryHtml,
+    { url: SITE + "mastery.html#no-such-anchor-on-this-page", runScripts: "dangerously", pretendToBeVisual: true, beforeParse: stubInto });
+  await sleep(150);
+  check("and a hash naming nothing still falls back to MASTERY, as it always did",
+    lost.window.document.getElementById("mastery").classList.contains("show"));
+
   // the trend-timeframe rule, pinned where the trend timeframe is named
   const tzone = (masteryHtml.match(/<span class="add-t">The trend timeframe is where the zone is made<\/span>([\s\S]*?)<\/div>/) || [])[1] || "";
   check("the trend timeframe section is on the page", !!tzone);
@@ -877,6 +897,79 @@ watchdog.unref && 0;
       files.length + " slides \u00b7 " + (stepsFaults.length ? stepsFaults.join(" \u00b7 ")
         : "cards, caption numbers and the claimed count agree"));
   }
+  // PROFITABILITY CASE STUDIES is the same kind of claim as STEPS, only larger: eleven frames,
+  // eleven numbered captions, one spelled count, a folder behind them — and about forty prices,
+  // every one of which has to be a price the chart itself printed. A case study that quietly
+  // invents a level is worse than one that quotes none, so the two lists below record what was
+  // read off the eleven PNGs when they were filed: PRINTED values are a price chip on the scale, a
+  // legend OHLC or a tooltip on the frame named in the prose; AXIS values are labels of that
+  // frame's own price scale; MEASURED values were never printed, so the page has to hedge each one
+  // ("about", "near", "roughly", "measured", ≈) wherever it appears.
+  {
+    const mh = fs.readFileSync(path.join(ROOT, "mastery.html"), "utf8");
+    const sec = (mh.match(/\n  <section id="profitability" class="tab">[\s\S]*?\n  <\/section>/) || [""])[0];
+    const nav = (mh.match(/<nav>[\s\S]*?<\/nav>/) || [""])[0];
+    const dir = path.join(ROOT, "assets", "img", "profitability-euraud-supply-replay");
+    const files = fs.existsSync(dir) ? fs.readdirSync(dir).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)).sort() : [];
+    const shots = [...sec.matchAll(/<img src="(assets\/img\/profitability-euraud-supply-replay\/[^"]+)" alt="([^"]*)"/g)]
+      .map((m) => ({ src: m[1].split("/").pop(), alt: m[2] }));
+    const wraps = [...sec.matchAll(/<a href="assets\/img\/profitability-euraud-supply-replay\/([^"]+)"><img src="assets\/img\/profitability-euraud-supply-replay\/([^"]+)"/g)];
+    const labels = [...sec.matchAll(/<b>Frame (\d+) (?:&middot;|\u00b7)/g)].map((m) => +m[1]);
+    const saidWords = { eleven: 11, ten: 10, twelve: 12, nine: 9 };
+    const said = saidWords[(((sec.match(/eleven frames[\s\S]{0,40}?(\w+) frames/) || sec.match(/(\w+) frames that are each stamped/) || [])[1]) || "").toLowerCase()];
+    const btn = (nav.match(/<button data-tab="profitability"[^>]*>([^<]*)<\/button>/) || [])[1];
+    const pcFaults = [];
+    if (!sec) pcFaults.push("no #profitability section on mastery.html");
+    if (!btn) pcFaults.push("no nav button opens it");
+    else if (btn.trim() !== "PROFITABILITY CASE STUDIES") pcFaults.push("the button reads " + btn.trim());
+    if (!/case study|case studies/i.test(sec.slice(0, 4000))) pcFaults.push("the tab never says what it is");
+    if (!files.length) pcFaults.push("the frames folder holds no image");
+    if (shots.map((s) => s.src).join(",") !== files.join(","))
+      pcFaults.push("frames are not the folder in order: " + (shots.map((s) => s.src).join(",") || "none") + " vs " + files.join(","));
+    if (labels.join(",") !== files.map((_, i) => i + 1).join(","))
+      pcFaults.push("Frame captions out of order: " + labels.join(","));
+    if (said !== files.length) pcFaults.push("the prose counts " + said + ", the folder holds " + files.length);
+    if (wraps.length !== shots.length || wraps.some((m) => m[1] !== m[2]))
+      pcFaults.push("a frame is not linked to its own file for the full-size tap");
+    if (shots.some((s) => s.alt.length < 260)) pcFaults.push("a frame's alt text is too thin to be a description");
+    if (!sec.includes("assets/img/profitability-euraud-supply-replay/</code>"))
+      pcFaults.push("the tab never names the folder it is drawn from");
+    // the levels table is the one place the tab reduces the session to a list, and a list with a
+    // number in its heading is the oldest way a page goes stale.
+    const lv = (sec.match(/<section class="step" id="pc-levels">[\s\S]*?\n    <\/section>/) || [""])[0];
+    const lvRows = (lv.match(/<tr><td>/g) || []).length;
+    const lvWords = { two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9, ten:10, eleven:11, twelve:12 };
+    const lvSaid = lvWords[(((lv.match(/<h2>(\w+) levels, in the order/) || [])[1]) || "").toLowerCase()];
+    const lvFaults = [];
+    if (!lv) lvFaults.push("no #pc-levels table section");
+    else if (lvSaid !== lvRows) lvFaults.push("its heading counts " + lvSaid + ", the table holds " + lvRows);
+    else if ((lv.match(/<i>measured<\/i>/g) || []).length < 2) lvFaults.push("a measured level is not marked as measured");
+    check("the levels table counts its own rows and marks what it measured", lvFaults.length === 0,
+      lvRows + " levels \u00b7 " + (lvFaults.length ? lvFaults.join(" \u00b7 ") : "heading, rows and the measured flags agree"));
+
+    check("the profitability tab is the frames folder, counted and in order", pcFaults.length === 0,
+      files.length + " frames · " + (pcFaults.length ? pcFaults.join(" · ")
+        : "button, cards, caption numbers, links and the claimed count agree"));
+
+    const PRINTED = ["1.62540", "1.62829", "1.62850", "1.62856", "1.62882", "1.62893", "1.62908", "1.62976",
+      "1.63002", "1.63004", "1.63060", "1.63186", "1.63211", "1.63273", "1.63311", "1.63393", "1.63461",
+      "1.63469", "1.63472", "1.63475", "1.63490", "1.63492", "1.63532", "1.63537", "1.63560", "1.63575"];
+    const AXIS = ["1.62200", "1.62400", "1.62600", "1.62900", "1.63050", "1.63300", "1.63400", "1.63410",
+      "1.63500", "1.63600", "1.63610", "1.63680", "1.63800", "1.64000", "1.64200", "1.64300", "1.64400", "1.64600"];
+    const MEASURED = ["1.6286", "1.6290", "1.6300", "1.6317", "1.6330", "1.6331", "1.6344", "1.6347",
+      "1.6353", "1.6354", "1.6355", "1.6378", "1.6381", "1.63030", "1.63170", "1.63310", "1.63470"];
+    const seen = [...new Set((sec.match(/\b1\.6\d{3,4}\b/g) || []))];
+    const unlisted = seen.filter((v) => PRINTED.indexOf(v) < 0 && AXIS.indexOf(v) < 0 && MEASURED.indexOf(v) < 0);
+    const bare = MEASURED.filter((v) => [...sec.matchAll(new RegExp("(?<![\\d.])" + v.replace(/\./g, "\\.") + "(?![\\d])", "g"))]
+      .some((m) => !/about|roughly|near|measured|&asymp;/i.test(sec.slice(Math.max(0, m.index - 70), m.index + 40))));
+    const pcfaults2 = [];
+    if (unlisted.length) pcfaults2.push("quoted but never printed on a frame: " + unlisted.join(", "));
+    if (bare.length) pcfaults2.push("measured level stated as if printed: " + bare.join(", "));
+    check("no price on the profitability tab is a number the frames never printed", pcfaults2.length === 0,
+      seen.length + " levels quoted · " + PRINTED.length + " printed, " + AXIS.length + " axis, "
+      + MEASURED.length + " measured · " + (pcfaults2.length ? pcfaults2.join(" · ") : "every one accounted for"));
+  }
+
   // the site's own claim about how big the library is
   const idx = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const caseFiles = fs.readdirSync(path.join(ROOT, "cases")).filter((f) => f.endsWith(".html"));
