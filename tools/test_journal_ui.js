@@ -226,7 +226,17 @@ watchdog.unref && 0;
   const out = d.querySelector(".jr-out").textContent;
   const m = out.match(/([\w.\-]+\.pdf) · (\d+) KB/);
   check("a PDF was built", !!m, out.trim());
-  check("named by date, market and direction", /^2026-\d\d-\d\d-eur-usd-short(-.*)?\.pdf$/.test(m ? m[1] : ""), m && m[1]);
+  // the prefix is today's date, so this guard used to be a countdown: it hardcoded 2026 and died on
+  // 1 January 2027 for no reason but the calendar. What is actually being claimed is that the name
+  // leads with a real date, then the market, then the direction — so validate the date as a date.
+  const pdfStamp = m ? m[1].match(/^(\d{4})-(\d\d)-(\d\d)/) : null;
+  const realDay = !!pdfStamp && (function () {
+    const y = +pdfStamp[1], mo = +pdfStamp[2], da = +pdfStamp[3];
+    const d = new Date(Date.UTC(y, mo - 1, da));
+    return mo >= 1 && mo <= 12 && d.getUTCFullYear() === y && d.getUTCMonth() === mo - 1 && d.getUTCDate() === da;
+  })();
+  check("named by date, market and direction", !!m && /^\d{4}-\d\d-\d\d-eur-usd-short(-.*)?\.pdf$/.test(m[1]) && realDay,
+    (m ? m[1] : "none") + (realDay ? " · a real calendar date" : " · not a real date"));
   check("size is screenshot-sized, not megabytes", m && +m[2] < 400, m && m[2] + " KB");
   check("status reports it", /PDF ready/.test(d.getElementById("jr-status").textContent), d.getElementById("jr-status").textContent.trim());
 
@@ -235,7 +245,7 @@ watchdog.unref && 0;
   await sleep(900);
   const put = reads.github[0];
   check("PUT sent to the contents API", !!put, reads.github.length + " calls");
-  check("into pdf/<file>.pdf", put && /\/contents\/pdf\/2026-.*eur-usd-short.*\.pdf$/.test(put.url), put && put.url.replace("https://api.github.com", ""));
+  check("into pdf/<file>.pdf", put && /\/contents\/pdf\/\d{4}-\d\d-\d\d-.*eur-usd-short.*\.pdf$/.test(put.url), put && put.url.replace("https://api.github.com", ""));
   check("the branch is main", put && put.body.branch === "main", put && put.body.branch);
   check("base64 payload present", put && typeof put.body.content === "string" && put.body.content.length > 100, put && Math.round(put.body.content.length / 1024) + " KB b64");
   check("commit message names the trade", put && /^Journal EUR\/USD 20/.test(put.body.message), put && put.body.message);
@@ -1059,6 +1069,41 @@ watchdog.unref && 0;
     }
   });
   walkPages(ROOT);
+  /* The TrendForge inducement-and-liquidity carousel on liquidity.html: six frames of a seven-frame
+     swipe, reproduced on a concept page. Three things here are assertions that nothing else checks —
+     that the six frames claimed are the six files that exist, that the missing seventh stays named
+     rather than quietly absorbed, and that a page reproducing axis-free drawings does not slip a
+     number into them. All three are recomputed from the page and the folder. */
+  {
+    const liqHtml = fs.readFileSync(path.join(ROOT, "liquidity.html"), "utf8");
+    const dsec = (liqHtml.match(/<section id="idm-deck">[\s\S]*?<\/section>/) || [""])[0];
+    const frames = [...dsec.matchAll(/<img src="assets\/img\/liquidity\/(idm-deck-[^"]+\.png)"/g)].map((m) => m[1]);
+    const absent = frames.filter((f) => !fs.existsSync(path.join(ROOT, "assets/img/liquidity", f)));
+    const shapes = new Set(frames.map((f) => {
+      const d = imgDims(fs.readFileSync(path.join(ROOT, "assets/img/liquidity", f)));
+      return d.w + "x" + d.h;
+    }));
+    // count what actually renders: a frame only exists if it is a <figure> with a player button,
+    // an image and a caption — an <img> loose in the section, or a figure whose tag was mangled,
+    // is a frame the reader never sees while the prose still swears there are six
+    const figs = [...dsec.matchAll(/<figure>([\s\S]*?)<\/figure>/g)].map((m) => m[1]);
+    const malformed = figs.filter((f) => !/class="shot"/.test(f) || !/<figcaption>/.test(f));
+    const caps = [...dsec.matchAll(/<figcaption>([\s\S]*?)<\/figcaption>/g)].map((m) => m[1]);
+    const quoted = caps.filter((c) => /&ldquo;[^”]{8,}/.test(c));
+    const naked = (dsec.replace(/<[^>]+>/g, " ").match(/\b\d+\.\d{3,}\b|\bpips?\b|\b\d{1,2}:\d\d\b/g) || []);
+    check("the carousel section is the six frames it says it is",
+      dsec.length > 0 && frames.length === 6 && absent.length === 0 && caps.length === 6 && shapes.size === 1
+        && figs.length === frames.length && malformed.length === 0,
+      figs.length + " figures / " + frames.length + " images / " + caps.length + " captions · "
+        + [...shapes].join(",") + (absent.length ? " · missing: " + absent.join(",") : " · all six on disk")
+        + (malformed.length ? " · " + malformed.length + " figure(s) without a player or a caption" : ""));
+    check("the missing frame stays declared and every caption quotes its own slide",
+      caps.length > 0 && /seven/.test(dsec) && /not sent/.test(dsec) && quoted.length === caps.length,
+      quoted.length + " of " + caps.length + " captions quote the slide · "
+        + (/not sent/.test(dsec) ? "the seventh frame is named as missing" : "the gap is NOT declared"));
+    check("a drawing with no axis gets no number",
+      naked.length === 0, naked.length ? "stated: " + naked.slice(0, 3).join(", ") : "no prices, no pips, no clock times in the deck");
+  }
   check("no page anywhere declares a shape its image does not have", misBoxes.length === 0,
     allBoxes.length + " shot boxes site-wide · " + (misBoxes.length ? "wrong: " + misBoxes.slice(0, 3).join(" | ") : "all match their files"));
   const hrefs = [...deckHtml.matchAll(/(?:src|href)="\.\.\/((?:assets|cases|mastery|checklist|results|guide|index)[^"]*)"/g)].map((m) => m[1]);
